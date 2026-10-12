@@ -1674,3 +1674,80 @@ textarea.field__input {
     display: none;
   }
 }
+
+/* ==================================================================
+   Completeness band, compact
+
+   Was three stacked rows - label, bar, hint - spanning the full width
+   under the top bar, costing roughly 75px of vertical space on every screen
+   to carry one number. Now a single slim row: label, bar, percentage, and
+   the hint only when there is something to fill in.
+
+   The hint is the one part allowed to shrink, because it is the only text
+   here that is not also available by looking at the form.
+   ================================================================== */
+
+.ws__complete {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-3);
+  flex: none;
+  padding: 6px var(--cv-space-4);
+  border-bottom: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+}
+
+.ws__complete-label,
+.ws__complete-pct {
+  flex: none;
+  font-size: var(--cv-fs-xs);
+  font-weight: 600;
+  color: var(--cv-text-muted);
+}
+
+.ws__complete-pct {
+  color: var(--cv-text);
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: end;
+}
+
+.ws__complete-track {
+  flex: 1;
+  min-width: 60px;
+  max-width: 220px;
+  height: 5px;
+  border-radius: var(--cv-radius-pill);
+  background: var(--cv-surface-sunken);
+  overflow: hidden;
+}
+
+.ws__complete-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cv-primary-solid);
+  transition: width var(--cv-transition);
+}
+
+.ws__complete-hint {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--cv-fs-xs);
+  color: var(--cv-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws__complete--done {
+  display: block;
+  font-size: var(--cv-fs-xs);
+  color: var(--cv-success);
+}
+
+@media (max-width: 900px) {
+  .ws__complete {
+    display: none;
+  }
+}
