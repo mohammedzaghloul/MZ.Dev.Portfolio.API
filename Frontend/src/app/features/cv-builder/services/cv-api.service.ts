@@ -64,9 +64,9 @@ export class CvApiService {
    * The blob is consumed directly so the browser saves exactly the bytes the
    * server produced — re-encoding it in the page would change the layout.
    */
-  pdf(id: string): Observable<Blob> {
+  pdf(id: string, templateId: string): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/${id}/pdf`, {
-      params: new HttpParams().set('template', 'classic'),
+      params: new HttpParams().set('template', templateId),
       responseType: 'blob'
     });
   }

@@ -127,7 +127,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         /// </summary>
         [HttpGet("{id}/pdf")]
         [EnableRateLimiting("UploadPolicy")]
-        public async Task<ActionResult> DownloadPdf(int id, CancellationToken cancellationToken)
+        public async Task<ActionResult> DownloadPdf(int id, [FromQuery] string template = "classic", CancellationToken cancellationToken = default)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
@@ -138,7 +138,7 @@ namespace Link.Dev.Profolie.Api.Controllers
                 var accessToken = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
                     ? authorization[7..].Trim()
                     : string.Empty;
-                var bytes = await _pdfService.RenderCvPdfAsync(id.ToString(), userId, accessToken, cancellationToken);
+                var bytes = await _pdfService.RenderCvPdfAsync(id.ToString(), userId, accessToken, template, cancellationToken);
 
                 // A stable, filesystem-safe file name. The slug is generated on the
                 // server and is already slug-safe; the title is not, so it is only
