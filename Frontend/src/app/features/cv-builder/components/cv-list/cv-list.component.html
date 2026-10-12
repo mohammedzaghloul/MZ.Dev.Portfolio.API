@@ -59,11 +59,26 @@
         <!-- Document Canvas Preview -->
         <div class="card__canvas" (click)="open(record)">
           <div class="card__sheet">
-            <app-cv-preview
-              [data]="dataFor(record)"
-              [design]="designFor(record)"
-              [templateId]="$any(templateOf(record))"
-              [scaleOverride]="thumbScale" />
+            @if (isBlankRecord(record)) {
+              <!-- A draft with nothing in it would otherwise render as a flat
+                   white rectangle, which reads as a broken image. This is a
+                   visual placeholder only - it is not part of the document and
+                   is never saved. -->
+              <div class="card__blank" aria-hidden="true">
+                <span class="card__blank-line card__blank-line--title"></span>
+                <span class="card__blank-line card__blank-line--sub"></span>
+                <span class="card__blank-line"></span>
+                <span class="card__blank-line"></span>
+                <span class="card__blank-line card__blank-line--short"></span>
+                <span class="card__blank-label">Blank resume</span>
+              </div>
+            } @else {
+              <app-cv-preview
+                [data]="dataFor(record)"
+                [design]="designFor(record)"
+                [templateId]="$any(templateOf(record))"
+                [scaleOverride]="thumbScale()" />
+            }
           </div>
 
           <!-- FlowCV Hover Overlay -->
