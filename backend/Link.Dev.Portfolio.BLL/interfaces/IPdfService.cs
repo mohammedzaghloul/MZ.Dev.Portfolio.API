@@ -12,6 +12,7 @@ namespace Link.Dev.Profolie.BLL.interfaces
             string cvId,
             string ownerId,
             string accessToken = "",
+            string template = "classic",
             CancellationToken cancellationToken = default);
     }
 }

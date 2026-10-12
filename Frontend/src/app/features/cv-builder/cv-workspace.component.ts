@@ -933,6 +933,7 @@ export class CvWorkspaceComponent implements OnInit {
 
   downloadPdf(): void {
     const id = this.doc().id;
+    const templateId = this.doc().template;
     if (!id) {
       // A draft has never been written, so downloading saves it first rather
       // than refusing. Refusing left a permanently disabled primary button.
@@ -942,7 +943,7 @@ export class CvWorkspaceComponent implements OnInit {
     }
 
     this.api
-      .pdf(id)
+      .pdf(id, templateId)
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: (blob) => {

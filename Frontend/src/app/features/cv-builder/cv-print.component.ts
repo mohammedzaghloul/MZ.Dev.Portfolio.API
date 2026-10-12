@@ -6,8 +6,8 @@ import { CvApiService } from './services/cv-api.service';
 import { CvData } from './models/cv-data.model';
 import { decodeCv } from './models/cv-data-codec';
 import { DEFAULT_DESIGN, DesignSettings, normalizeDesign } from './models/design-settings.model';
-import { TemplateId, parseTemplateId } from './components/templates';
-import { CvTemplateClassicComponent } from './components/templates/classic/cv-template-classic.component';
+import { parseTemplateId } from './components/templates';
+import { CvPreviewComponent } from './components/cv-preview/cv-preview.component';
 
 /**
  * The internal render target for server-side PDF export.
@@ -17,18 +17,22 @@ import { CvTemplateClassicComponent } from './components/templates/classic/cv-te
  * for `document.fonts.ready` before printing, so the self-hosted fonts are
  * applied rather than the fallback stack.
  *
- * The component is imported directly instead of going through `CvPreviewComponent`
- * because this route must not scale to fit and must not measure overflow; the
- * PDF has to be exactly one A4 sheet at 1:1.
+ * The template is read from the query string (passed by the backend PDF service)
+ * so the PDF matches the CV's selected template.
  */
 @Component({
   selector: 'app-cv-print',
   standalone: true,
-  imports: [CvTemplateClassicComponent],
+  imports: [CvPreviewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (data(); as cv) {
-      <app-cv-template-classic [data]="cv" [design]="design()" [scale]="1" />
+      <app-cv-preview
+        [data]="cv"
+        [design]="design()"
+        [templateId]="template()"
+        mode="fixed"
+      />
     }
   `,
   styles: [
@@ -41,8 +45,10 @@ import { CvTemplateClassicComponent } from './components/templates/classic/cv-te
         padding: 0;
         background: #fff;
       }
-      app-cv-template-classic {
+      app-cv-preview {
         display: block;
+        width: 794px;
+        height: 1123px;
       }
     `
   ]
@@ -53,9 +59,15 @@ export class CvPrintComponent implements OnInit {
 
   readonly data = signal<CvData | null>(null);
   readonly design = signal<DesignSettings>(DEFAULT_DESIGN);
-  readonly template = signal<TemplateId>('classic');
+  readonly template = signal<string>('classic');
 
   ngOnInit(): void {
+    // Template comes from the query string (added by the backend PDF service)
+    const templateFromQuery = this.route.snapshot.queryParamMap.get('template');
+    if (templateFromQuery) {
+      this.template.set(templateFromQuery);
+    }
+
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
 
@@ -65,7 +77,10 @@ export class CvPrintComponent implements OnInit {
       .subscribe({
         next: (record) => {
           this.data.set(decodeCv(record));
-          this.template.set(parseTemplateId(record.templateKey));
+          // Fallback to the CV's stored template if no query param
+          if (!templateFromQuery) {
+            this.template.set(parseTemplateId(record.templateKey));
+          }
           this.design.set(normalizeDesign(readDesignBlob(record.templateKey)));
         }
       });

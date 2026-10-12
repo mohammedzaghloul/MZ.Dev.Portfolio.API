@@ -54,6 +54,7 @@ namespace Link.Dev.Profolie.BLL.Services
             string cvId,
             string ownerId,
             string accessToken = "",
+            string template = "classic",
             CancellationToken cancellationToken = default)
         {
             if (!int.TryParse(cvId, out var numericId))
@@ -70,7 +71,7 @@ namespace Link.Dev.Profolie.BLL.Services
                     throw new PdfRenderException("CV not found or unauthorized.");
             }
 
-            return await RenderUrlAsPdfAsync(BuildPrintUrl(cvId), cancellationToken, accessToken);
+            return await RenderUrlAsPdfAsync(BuildPrintUrl(cvId, template), cancellationToken, accessToken);
         }
 
         /// <summary>
@@ -228,10 +229,10 @@ namespace Link.Dev.Profolie.BLL.Services
         /// Builds the absolute print URL from the request the exporter came in on,
         /// so it works the same on localhost and behind a proxy.
         /// </summary>
-        private string BuildPrintUrl(string cvId)
+        private string BuildPrintUrl(string cvId, string template)
         {
             var baseUrl = _settings.AppBaseUrl.TrimEnd('/');
-            return $"{baseUrl}/cv/print/{Uri.EscapeDataString(cvId)}";
+            return $"{baseUrl}/cv/print/{Uri.EscapeDataString(cvId)}?template={Uri.EscapeDataString(template)}";
         }
 
         public void Dispose()
