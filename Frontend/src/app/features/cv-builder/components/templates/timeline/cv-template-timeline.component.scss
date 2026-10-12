@@ -1,0 +1,244 @@
+/*
+ * "Timeline": a full-width accent header band over a tinted sidebar and a main
+ * column whose experience list hangs off a vertical rail.
+ *
+ * The rail and the markers are pseudo-elements on `.tl` and `.entry`, which is
+ * why the rail is drawn on the list wrapper rather than on each row: one
+ * pseudo-element gives one continuous line, where one per row would leave a
+ * visible gap between every entry.
+ *
+ * `color-mix()` derives the tints from whatever accent the user picked, so the
+ * sidebar, chips and rail stay on-palette instead of hard-coding one colour.
+ * The PDF exporter renders through a real Chrome, which supports it.
+ */
+:host { display: block; }
+
+.page-wrap {
+  --s: 1;
+  width: calc(794px * var(--s));
+  height: calc(1123px * var(--s));
+  overflow: hidden;
+}
+
+.page {
+  width: 794px;
+  height: 1123px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: #fff;
+  color: #111;
+  font-family: var(--font, 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif);
+  font-size: var(--fs, 11.5px);
+  line-height: 1.35;
+  transform: scale(var(--s));
+  transform-origin: top left;
+  overflow: hidden;
+  /* Set by the editor's preview pane only. Printed and exported sheets keep the
+     flat, shadowless edge. */
+  box-shadow: var(--cv-page-shadow, none);
+
+  :where(*) { box-sizing: border-box; margin: 0; padding: 0; }
+}
+
+.name,
+.sec { font-family: inherit; }
+
+/* Per-section overrides. See the note in the Side Panel stylesheet: the wrapper
+   is `display: contents` so it adds no box, but custom properties and
+   font-size still cascade through it. */
+.block {
+  display: contents;
+  font-size: var(--sec-fs, var(--fs, 11.5px));
+}
+
+.sec {
+  color: var(--sec-accent, var(--accent, #000));
+}
+
+.block[data-heading='normal'] .sec,
+.block[data-heading='bold'] .sec { text-transform: none; }
+.block[data-heading='bold'] .sec { font-weight: 800; }
+
+/* ---------- header band ---------- */
+
+.hdr {
+  background: var(--accent, #000);
+  color: #fff;
+  padding: 30px 38px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+}
+
+.name {
+  font-size: var(--name-size, 31px);
+  font-weight: var(--name-weight, 700);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.job {
+  font-size: var(--title-size, 13px);
+  font-weight: var(--title-weight, 400);
+  margin-top: 5px;
+  color: rgb(255 255 255 / 82%);
+}
+
+.contact {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  max-width: 330px;
+  justify-content: flex-end;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9.5px;
+    word-break: break-word;
+    color: rgb(255 255 255 / 92%);
+  }
+  svg { width: 11px; height: 11px; flex: none; fill: #fff; opacity: 0.85; }
+}
+
+/* ---------- body ---------- */
+
+.body { display: grid; grid-template-columns: 252px 1fr; min-height: 0; }
+
+.side {
+  background: color-mix(in srgb, var(--accent, #000) 5%, #fff);
+  border-right: 1px solid color-mix(in srgb, var(--accent, #000) 12%, #fff);
+  padding: 28px 28px 30px;
+}
+
+.main { padding: 28px 36px; }
+
+.sec {
+  font-size: 0.86em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--sec-accent, var(--accent, #000));
+  margin: 0 0 calc(10px * var(--sec-gap, var(--gap, 1)));
+  padding-bottom: 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 22%, #fff);
+  &:not(.first) { margin-top: calc(22px * var(--sec-gap, var(--gap, 1))); }
+}
+
+.summary { font-size: 0.96em; line-height: 1.55; color: #39414d; }
+
+.side .item {
+  margin-bottom: calc(11px * var(--sec-gap, var(--gap, 1)));
+  .b { font-weight: 700; font-size: 0.96em; }
+  div:not(.b) { font-size: 0.91em; line-height: 1.4; color: #5c6675; }
+}
+
+.lang {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: calc(8px * var(--sec-gap, var(--gap, 1)));
+  font-size: 0.91em;
+}
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  i {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 18%, #fff);
+    &.on { background: var(--sec-accent, var(--accent, #000)); }
+  }
+}
+
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  li {
+    font-size: 0.87em;
+    line-height: 1;
+    padding: 5px 9px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 26%, #fff);
+    color: var(--sec-accent, var(--accent, #000));
+  }
+}
+
+/* ---------- timeline ---------- */
+
+.tl {
+  position: relative;
+  padding-left: 19px;
+  &::before {
+    content: '';
+    position: absolute;
+    left: 4.5px; top: 6px; bottom: 6px;
+    width: 2px;
+    background: color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 20%, #fff);
+  }
+}
+
+.entry {
+  position: relative;
+  margin-bottom: calc(17px * var(--sec-gap, var(--gap, 1)));
+  &:last-child { margin-bottom: 0; }
+  /* The marker straddles the rail, so it is centred on the line rather than
+     hanging off the text column. */
+  &::before {
+    content: '';
+    position: absolute;
+    left: -19px; top: 4px;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2.5px solid var(--sec-accent, var(--accent, #000));
+  }
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  .b { font-size: 1.09em; font-weight: 700; letter-spacing: -0.005em; }
+}
+.date {
+  font-size: 0.83em;
+  font-weight: 600;
+  color: #6b7482;
+  white-space: nowrap;
+}
+
+.sub {
+  font-size: 0.91em;
+  font-weight: 600;
+  color: var(--sec-accent, var(--accent, #000));
+  margin-top: 1px;
+}
+.place { font-size: 0.87em; color: #6b7482; margin-top: 1px; }
+
+.bullets {
+  list-style: none;
+  margin-top: 6px;
+  li {
+    position: relative;
+    padding-left: 12px;
+    margin-bottom: calc(3px * var(--sec-gap, var(--gap, 1)));
+    font-size: 0.91em;
+    line-height: 1.5;
+    color: #262b33;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 6px;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--sec-accent, var(--accent, #000));
+      opacity: 0.45;
+    }
+  }
+}

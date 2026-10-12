@@ -29,9 +29,8 @@ export class CvTemplateGalleryComponent {
   readonly thumbScale = THUMB_SCALE;
 
   /**
-   * Only slots that have a component behind them are offered. `template2` and
-   * `template3` are registered but empty, so they stay out of the gallery
-   * until a template is actually written for them.
+   * Only slots that have a component behind them are offered, so a template
+   * that is registered but not yet written never shows as a dead card.
    */
   readonly available = readyTemplateIds();
 

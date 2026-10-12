@@ -4,12 +4,12 @@ import {
   Component,
   ElementRef,
   EventEmitter,
-  Input,
   NgZone,
   OnDestroy,
   Output,
   computed,
   inject,
+  input,
   signal
 } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
@@ -44,20 +44,32 @@ import { CV_TEMPLATES, TemplateId } from '../templates';
   templateUrl: './cv-preview.component.html'
 })
 export class CvPreviewComponent implements AfterViewInit, OnDestroy {
+  /**
+   * These are signal inputs, not `@Input()` properties, and that is load-bearing.
+   *
+   * `renderer` and `scale` below are `computed()`s. A computed only tracks the
+   * *signals* read inside it — reading a plain class property registers no
+   * dependency at all, so the value is computed once and then cached forever.
+   * With `@Input()` fields that made both of them stale: changing the template
+   * did not re-render it, and the editor's zoom buttons moved the percentage
+   * label without ever resizing the sheet. As signal inputs, each read is a
+   * tracked dependency and both recompute when the value they depend on changes.
+   */
+
   /** The structured CV to render. */
-  @Input({ required: true }) data!: CvData;
+  readonly data = input.required<CvData>();
 
   /** Which template slot to render. Unknown ids fall back to `classic`. */
-  @Input() templateId: TemplateId = 'classic';
+  readonly templateId = input<TemplateId>('classic');
 
   /** The saved design. Defaults reproduce the reference look. */
-  @Input() design: DesignSettings = DEFAULT_DESIGN;
+  readonly design = input<DesignSettings>(DEFAULT_DESIGN);
 
   /**
    * `fit` scales the sheet to the available box. `fixed` renders at 1:1, which
    * is what the print route and the PDF exporter need.
    */
-  @Input() mode: 'fit' | 'fixed' = 'fit';
+  readonly mode = input<'fit' | 'fixed'>('fit');
 
   /**
    * Forces a specific scale instead of fitting the pane.
@@ -65,7 +77,7 @@ export class CvPreviewComponent implements AfterViewInit, OnDestroy {
    * Used by the gallery and the list thumbnails, which want a fixed frame
    * rather than one that responds to the container.
    */
-  @Input() scaleOverride: number | null = null;
+  readonly scaleOverride = input<number | null>(null);
 
   /** Emits whenever the natural content height changes. */
   @Output() readonly overflowChange = new EventEmitter<boolean>();
@@ -84,9 +96,9 @@ export class CvPreviewComponent implements AfterViewInit, OnDestroy {
 
   /** The scale handed to the template. */
   readonly scale = computed(() => {
-    const forced = this.scaleOverride;
+    const forced = this.scaleOverride();
     if (forced != null && forced > 0) return forced;
-    if (this.mode === 'fixed') return 1;
+    if (this.mode() === 'fixed') return 1;
 
     const { width, height } = this.paneSize();
     if (!width || !height) return 1;
@@ -94,7 +106,7 @@ export class CvPreviewComponent implements AfterViewInit, OnDestroy {
   });
 
   /** The component that actually renders this template, if it is written yet. */
-  readonly renderer = computed(() => CV_TEMPLATES[this.templateId] ?? CV_TEMPLATES.classic);
+  readonly renderer = computed(() => CV_TEMPLATES[this.templateId()] ?? CV_TEMPLATES.classic);
 
   /** True when the CV does not fit on one A4 page at the current settings. */
   readonly overflows = signal(false);

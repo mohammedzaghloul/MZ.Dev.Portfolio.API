@@ -1,13 +1,14 @@
 import { Type } from '@angular/core';
 import { CvTemplateClassicComponent } from './classic/cv-template-classic.component';
+import { CvTemplateSidePanelComponent } from './side-panel/cv-template-side-panel.component';
+import { CvTemplateTimelineComponent } from './timeline/cv-template-timeline.component';
 
 /**
  * The three template slots the builder ships with.
  *
- * `template2` and `template3` are reserved on purpose: they are registered
- * from day one so the id set, the gallery and the editor all agree on the same
- * three names, but they stay empty until a template is actually written for
- * them. An empty slot is never offered in the gallery.
+ * The ids are a stable contract — they are written onto saved CVs — so a slot is
+ * never renamed or reused for a different design. `template2` and `template3`
+ * were reserved from day one and are now filled: `Side Panel` and `Timeline`.
  */
 export const TEMPLATE_IDS = ['classic', 'template2', 'template3'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
@@ -26,12 +27,12 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
     description: 'Professional two-column layout with clean typography'
   },
   template2: {
-    name: 'Template 2',
-    description: 'Coming soon'
+    name: 'Side Panel',
+    description: 'Accent sidebar, skills as chips, dates in their own column'
   },
   template3: {
-    name: 'Template 3',
-    description: 'Coming soon'
+    name: 'Timeline',
+    description: 'Header band and a vertical experience rail you can scan'
   }
 };
 
@@ -44,8 +45,8 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
  */
 export const CV_TEMPLATES: Record<TemplateId, Type<unknown> | null> = {
   classic: CvTemplateClassicComponent,
-  template2: null,
-  template3: null
+  template2: CvTemplateSidePanelComponent,
+  template3: CvTemplateTimelineComponent
 };
 
 /** A slot is offered only once it has a component behind it. */

@@ -73,6 +73,9 @@
    Left: the way back, then the document. Right: the actions. The title and
    the save state are stacked rather than sat side by side, so the bar reads as
    "here is your document, here is its state" instead of three loose labels.
+
+   The bar floats: a rounded card inset from the edges on the warm background,
+   the way FlowCV sets its header, rather than a full-bleed strip.
    ------------------------------------------------------------------ */
 
 .ws__bar {
@@ -80,11 +83,13 @@
   align-items: center;
   justify-content: space-between;
   flex: none;
-  height: var(--cv-topbar-height, 60px);
-  padding: 0 20px;
+  margin: 12px 14px 0;
+  padding: 8px 14px;
+  min-height: var(--cv-topbar-height, 60px);
   background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-lg);
+  box-shadow: var(--cv-shadow-bar);
   z-index: 10;
   gap: 16px;
 }
@@ -94,7 +99,11 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  flex: 0 1 auto;
+  /* `0 1 auto` let this group shrink to nothing once the tab buttons grew, and
+     the document's name collapsed to 7px behind them. The name is the one thing
+     on this bar that says which CV you are editing, so the group holds its
+     width and the bar wraps instead. */
+  flex: none;
 }
 
 .ws__back-btn {
@@ -132,7 +141,11 @@
   justify-content: center;
   gap: 1px;
   min-width: 0;
-  max-width: 260px;
+  /* Was 260px, then 420px. Both were wrong in the same way: the input's width
+     came from its own content, so the box grew with the text and the flex row
+     then squeezed it. A fixed width stops both. */
+  width: 200px;
+  max-width: 200px;
 }
 
 .ws__title {
@@ -207,62 +220,59 @@
   }
 }
 
-/* FlowCV Centered 3-Step Navigation Tabs */
+/* The workspace's section tabs.
+
+   No step numbers: these are four peers, not a funnel, and numbering three of
+   them left "Import" looking like it had failed to render its badge.
+
+   Shape follows FlowCV: a row of separate rounded-rectangle buttons that sit on
+   the bar itself, with the active one filled in the accent tint. The previous
+   grey pill track with one white chip read as a segmented control, which is a
+   different control entirely. */
 .ws__step-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  gap: 4px;
+  /* Sits between the document and the actions, so it takes the slack and
+     shrinks first. `overflow-x` keeps the labels whole rather than clipping
+     them mid-word on a narrow window. */
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+
+.ws__step-tabs::-webkit-scrollbar { display: none; }
 
 .ws__step-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: none;
+  gap: 8px;
+  padding: 9px 14px;
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: var(--cv-radius);
   background: transparent;
-  color: #64748b;
+  color: var(--cv-text-muted);
   font: 600 13px/1 var(--cv-font, system-ui);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background var(--cv-transition-fast), color var(--cv-transition-fast),
+    border-color var(--cv-transition-fast);
   white-space: nowrap;
 }
 
-.ws__step-tab .step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  transition: all 0.15s ease;
-}
-
 .ws__step-tab:hover {
-  color: #0f172a;
+  background: var(--cv-surface-hover);
+  color: var(--cv-text);
 }
 
 .ws__step-tab.active {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--cv-primary-tint);
+  border-color: var(--cv-primary-ring);
+  color: var(--cv-primary);
   font-weight: 700;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.ws__step-tab.active .step-num {
-  background: #0f172a;
-  color: #ffffff;
-}
+.ws__step-tab.active .step-icon { color: var(--cv-primary); }
 
 .ws__bar-right {
   display: flex;
@@ -271,19 +281,21 @@
   flex: none;
 }
 
+/* FlowCV's primary action is a near-black slab, not a tinted one, so it keeps
+   reading as the weightiest control on the bar. */
 .ws__download-btn {
-  background: #0f172a !important;
+  background: var(--cv-topbar-bg) !important;
   color: #ffffff !important;
-  border-radius: 999px !important;
-  padding: 8px 18px !important;
-  font-weight: 600 !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15) !important;
+  border-radius: var(--cv-radius) !important;
+  padding: 10px 20px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
 }
 
 .ws__download-btn:hover {
   background: #000000 !important;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25) !important;
+  transform: none;
+  box-shadow: var(--cv-shadow) !important;
 }
 
 /* ------------------------------------------------------------------
@@ -291,9 +303,29 @@
    ------------------------------------------------------------------ */
 .ws__body {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: 400px 1fr;
+  gap: 14px;
   flex: 1;
   min-height: 0;
+  padding: 14px;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------
+   4. Body layout
+
+   Both panes are inset as rounded cards on the warm background, which is how
+   FlowCV frames its editor: the page is one surface and the two working areas
+   sit on it as separate panels rather than as full-height columns.
+   ------------------------------------------------------------------ */
+
+.ws__body {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
   overflow: hidden;
 }
 
@@ -303,7 +335,58 @@
   min-height: 0;
   min-width: 0;
   background: #ffffff;
-  border-right: 1px solid #e2e8f0;
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-lg);
+  box-shadow: var(--cv-shadow-card);
+  overflow: hidden;
+}
+
+/* Section rail.
+
+   Sits above the scrolling pane rather than inside it, so it stays put while
+   the cards move underneath — a rail that scrolled away with the content would
+   be no better than not having one. */
+.ws__rail {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: var(--cv-space-2) var(--cv-space-4);
+  overflow-x: auto;
+  background: var(--cv-surface);
+  border-bottom: 1px solid var(--cv-border);
+  scrollbar-width: thin;
+  /* The rail is one scrolling row: without this a flex row refuses to shrink
+     past its content and pushes a horizontal scrollbar onto the whole card. */
+  min-width: 0;
+}
+
+.ws__rail-item {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--cv-radius-pill);
+  background: none;
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: var(--cv-fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--cv-transition-fast), color var(--cv-transition-fast),
+    border-color var(--cv-transition-fast);
+}
+
+.ws__rail-item:hover {
+  background: var(--cv-surface-hover);
+  color: var(--cv-text);
+}
+
+/* Ties the rail to the card it points at, so the two never disagree about
+   which section is open. */
+.ws__rail-item--on {
+  background: var(--cv-primary-tint);
+  border-color: var(--cv-primary-ring);
+  color: var(--cv-primary);
 }
 
 .ws__panel {
@@ -311,8 +394,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px;
-  background: #f8fafc;
+  padding: var(--cv-space-4);
+  background: var(--cv-bg);
 }
 
 /* ------------------------------------------------------------------
@@ -321,10 +404,10 @@
 
 .card {
   border: 1px solid var(--cv-border);
-  border-radius: var(--cv-radius);
+  border-radius: var(--cv-radius-lg);
   background: var(--cv-surface);
   box-shadow: var(--cv-shadow-card);
-  margin-bottom: var(--cv-space-2);
+  margin-bottom: var(--cv-space-3);
   overflow: hidden;
   transition: box-shadow var(--cv-transition), border-color var(--cv-transition);
 }
@@ -343,13 +426,13 @@
   align-items: center;
   gap: var(--cv-space-3);
   width: 100%;
-  padding: var(--cv-space-3);
+  padding: var(--cv-space-4);
   border: 0;
   background: none;
   color: var(--cv-text);
   font: inherit;
-  font-size: var(--cv-fs-md);
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
   transition: background var(--cv-transition-fast);
@@ -372,15 +455,18 @@
 .card__icon {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   flex: none;
-  border-radius: var(--cv-radius-sm);
-  background: var(--cv-surface-sunken);
-  color: var(--cv-text-muted);
+  border-radius: var(--cv-radius);
+  background: var(--cv-primary-tint);
+  color: var(--cv-primary);
   transition: background var(--cv-transition-fast), color var(--cv-transition-fast);
 }
 
+/* The icon is tinted from the start rather than only when the card is open —
+   FlowCV keeps its accent-coloured section icons on collapsed cards too, and
+   the result is a list that reads as navigable at a glance. */
 .card__icon svg {
   width: 16px;
   height: 16px;
@@ -392,8 +478,8 @@
 }
 
 .card:has(.card__body) .card__icon {
-  background: var(--cv-primary-tint);
-  color: var(--cv-primary);
+  background: var(--cv-primary);
+  color: var(--cv-primary-contrast);
 }
 
 .card__title {
@@ -432,7 +518,7 @@
 }
 
 .card__body {
-  padding: var(--cv-space-3);
+  padding: var(--cv-space-4);
   border-top: 1px solid var(--cv-border);
   background: var(--cv-surface);
 }
@@ -601,6 +687,280 @@ textarea.field__input {
   border-color: var(--cv-primary);
   color: var(--cv-primary);
   box-shadow: var(--cv-shadow-sm);
+}
+
+/* ------------------------------------------------------------------
+   9b. Template picker
+
+   Each option renders the real template through the same `app-cv-preview` the
+   gallery and the live pane use, with this CV's own content, so the thumbnail
+   is the document the user is editing rather than a static picture of it.
+   ------------------------------------------------------------------ */
+
+.tpick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--cv-space-2);
+}
+
+.tpick__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cv-space-1);
+  padding: var(--cv-space-1);
+  border: 2px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--cv-transition-fast), box-shadow var(--cv-transition-fast);
+}
+
+.tpick__item:hover {
+  border-color: var(--cv-border-strong);
+}
+
+.tpick__item--on {
+  border-color: var(--cv-primary);
+  box-shadow: 0 0 0 2px var(--cv-primary-ring);
+}
+
+/* The sheet is much taller than the frame, so the frame clips it and the
+   thumbnail shows the top of the page — the part that identifies a layout. */
+.tpick__thumb {
+  display: block;
+  height: 104px;
+  overflow: hidden;
+  border-radius: var(--cv-radius-sm);
+  background: #e2e8f0;
+  pointer-events: none;
+}
+
+.tpick__thumb app-cv-preview {
+  display: block;
+  height: 100%;
+}
+
+.tpick__name {
+  font-size: var(--cv-fs-xs);
+  font-weight: 700;
+  color: var(--cv-text);
+  text-align: center;
+}
+
+.tpick__item--on .tpick__name {
+  color: var(--cv-primary);
+}
+
+/* "applies to every section" under a page-level control, so it is obvious that
+   a per-section card further down is what overrides this. */
+.card__hint {
+  margin-right: 6px;
+  color: var(--cv-text-muted);
+  font-size: var(--cv-fs-xs);
+  font-weight: 500;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+/* Marks a section that has been given its own settings, so a customised CV can
+   be read at a glance without opening every card. */
+.card--customised {
+  border-color: var(--cv-primary-ring);
+}
+
+.card__badge--accent {
+  background: var(--cv-primary);
+  border-color: var(--cv-primary);
+  color: var(--cv-primary-contrast);
+}
+
+/* The "inherit the page default" swatch: deliberately not a colour, because
+   "no colour of my own" is what it means. */
+.swatch--inherit {
+  background: var(--cv-surface-sunken);
+  color: var(--cv-text-muted);
+  font-size: 15px;
+}
+
+.swatch--inherit span {
+  opacity: 1;
+}
+
+.swatch--inherit:hover {
+  color: var(--cv-text);
+}
+
+/* Footer of a per-section card: visibility on the left, ordering and reset on
+   the right. Wraps rather than squeezing when the pane is narrow. */
+.sec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cv-space-2);
+  margin-top: var(--cv-space-3);
+  padding-top: var(--cv-space-3);
+  border-top: 1px solid var(--cv-border);
+}
+
+.sec-actions__move {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-1);
+}
+
+/* ------------------------------------------------------------------
+   6b. Inline section heading + icon picker
+
+   The heading is a real input sitting in the card header, the way FlowCV lays
+   it out, so it is edited where the user is already looking instead of in a
+   different tab. That means the header is no longer one big <button> — it is a
+   row of separate controls, and only the chevron toggles the body.
+   ------------------------------------------------------------------ */
+
+.card__head--plain { cursor: pointer; }
+
+.card__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--cv-radius);
+  background: var(--cv-primary-tint);
+  color: var(--cv-primary);
+  cursor: pointer;
+  transition: background var(--cv-transition-fast), border-color var(--cv-transition-fast);
+}
+
+.card__icon-btn:hover {
+  background: var(--cv-primary);
+  color: var(--cv-primary-contrast);
+}
+
+.card__icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card__heading {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface-sunken);
+  color: var(--cv-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.card__heading:hover { border-color: var(--cv-border-strong); }
+
+.card__heading:focus {
+  background: var(--cv-surface);
+  border-color: var(--cv-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--cv-primary-ring);
+}
+
+/* Present only while a heading is being edited, like FlowCV. */
+.card__done {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--cv-radius);
+  background: var(--cv-primary);
+  color: var(--cv-primary-contrast);
+  font: 700 13px/1 var(--cv-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.card__head:has(.card__heading:focus) .card__done { display: inline-flex; }
+
+.card__chev-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--cv-radius);
+  background: none;
+  color: var(--cv-text-muted);
+  cursor: pointer;
+}
+
+.card__chev-btn:hover { background: var(--cv-surface-hover); color: var(--cv-text); }
+
+/* ------------------------------------------------------------------
+   6c. Icon picker
+   ------------------------------------------------------------------ */
+
+.iconpick {
+  padding: var(--cv-space-3) var(--cv-space-4);
+  border-bottom: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+}
+
+.iconpick__label {
+  margin: var(--cv-space-3) 0 var(--cv-space-2);
+  color: var(--cv-text-muted);
+  font-size: var(--cv-fs-sm);
+  font-weight: 700;
+}
+
+.iconpick__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: var(--cv-space-2);
+}
+
+.iconpick__item {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface-sunken);
+  color: var(--cv-text);
+  cursor: pointer;
+  transition: background var(--cv-transition-fast), border-color var(--cv-transition-fast);
+}
+
+.iconpick__item:hover {
+  background: var(--cv-surface-hover);
+  border-color: var(--cv-border-strong);
+}
+
+.iconpick__item--on {
+  background: var(--cv-primary-tint);
+  border-color: var(--cv-primary);
+  color: var(--cv-primary);
+}
+
+.iconpick__item svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ------------------------------------------------------------------
@@ -774,7 +1134,11 @@ textarea.field__input {
   position: relative;
   min-width: 0;
   min-height: 0;
-  background: var(--cv-canvas);
+  background: var(--cv-surface);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-lg);
+  box-shadow: var(--cv-shadow-card);
+  overflow: hidden;
   /* The page casts a shadow here and nowhere else. The print route and the PDF
      exporter render the same template outside this element, so they keep the
      unshadowed sheet they are measured against. */
@@ -882,6 +1246,7 @@ textarea.field__input {
   flex: 1;
   min-height: 0;
   display: flex;
+  background: var(--cv-canvas);
 }
 
 .ws__preview-canvas app-cv-preview {
@@ -1149,22 +1514,28 @@ textarea.field__input {
     order: 3;
   }
 
-  .ws__actions {
-    margin-left: auto;
-  }
-
   .ws__divider {
     display: none;
   }
 }
 
+/* Below 520px the four tabs no longer fit beside the actions on one row, so
+   they take a row of their own and share it evenly.
+
+   These selectors used to be `.tabs` / `.tab`, which no element in this
+   template carries — the classes were renamed to `ws__step-tabs` /
+   `ws__step-tab` and this block was left behind, so the breakpoint did
+   nothing at all. */
 @media (max-width: 520px) {
-  .tabs {
+  .ws__step-tabs {
+    order: 2;
+    flex: 1 1 100%;
     flex-wrap: wrap;
-    height: auto;
+    justify-content: center;
   }
 
-  .tab {
-    flex: 1 1 40%;
+  .ws__step-tab {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }

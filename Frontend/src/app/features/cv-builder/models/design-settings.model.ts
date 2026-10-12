@@ -17,6 +17,9 @@ export type CvSpacingLevel = 'compact' | 'normal' | 'relaxed';
 export type CvIdentitySize = 'compact' | 'normal' | 'large';
 export type CvIdentityWeight = 'regular' | 'medium' | 'bold';
 
+/** How a section's heading is set: small caps, plain, or plain and bold. */
+export type CvHeadingStyle = 'uppercase' | 'normal' | 'bold';
+
 /** The sections the template can render, in the order the reference lays them out. */
 export type CvSectionKey =
   | 'summary'
@@ -26,6 +29,28 @@ export type CvSectionKey =
   | 'experience'
   | 'projects'
   | 'certificates';
+
+/**
+ * One section's departure from the page defaults.
+ *
+ * Every field is optional and `undefined` means "inherit whatever the page is
+ * set to". That is what makes this additive: a CV saved before per-section
+ * styling existed has no overrides at all and keeps rendering exactly as it did.
+ * The editor shows "Default" on a control the user has never touched, and
+ * clearing an override puts the section back on the page's value.
+ *
+ * Rename (`sectionLabels`) and show/hide (`hiddenSections`) are deliberately not
+ * repeated here — they already existed, and duplicating them would give the two
+ * copies a chance to disagree.
+ */
+export interface SectionOverride {
+  accent?: string;
+  fontSize?: CvFontSizeLevel;
+  spacing?: CvSpacingLevel;
+  heading?: CvHeadingStyle;
+}
+
+export type SectionOverrides = Partial<Record<CvSectionKey, SectionOverride>>;
 
 export interface DesignSettings {
   /** Hex colour applied to the name, headings and heading borders only. */
@@ -44,6 +69,14 @@ export interface DesignSettings {
   hiddenSections: CvSectionKey[];
   /** User-facing heading text for each built-in section. */
   sectionLabels: Record<CvSectionKey, string>;
+  /**
+   * Icon id per section. An empty string means "no icon" — the user switched it
+   * off in the picker — which is distinct from an absent key, which means
+   * "fall back to the built-in default".
+   */
+  sectionIcons: Record<CvSectionKey, string>;
+  /** Per-section departures from the page defaults. Absent means "inherit". */
+  sectionOverrides: SectionOverrides;
 }
 
 export interface CvFontOption {
@@ -83,6 +116,12 @@ export const CV_ACCENT_PALETTE: readonly string[] = [
   '#5b21b6'
 ];
 
+export const HEADING_STYLE_OPTIONS: readonly { id: CvHeadingStyle; label: string }[] = [
+  { id: 'uppercase', label: 'UPPERCASE' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'bold', label: 'Bold' }
+];
+
 export const CV_SECTION_KEYS: readonly CvSectionKey[] = [
   'summary',
   'education',
@@ -92,6 +131,21 @@ export const CV_SECTION_KEYS: readonly CvSectionKey[] = [
   'projects',
   'certificates'
 ];
+
+/**
+ * The icon each section starts with, chosen so a CV that never opens the picker
+ * still reads clearly. Ids only — the paths live in the components layer,
+ * because the model describes the design, not the drawing.
+ */
+export const DEFAULT_SECTION_ICONS: Record<CvSectionKey, string> = {
+  summary: 'document',
+  education: 'graduation',
+  languages: 'globe',
+  skills: 'sparkles',
+  experience: 'briefcase',
+  projects: 'layers',
+  certificates: 'badge'
+};
 
 export const DEFAULT_SECTION_LABELS: Record<CvSectionKey, string> = {
   summary: 'Summary',
@@ -119,7 +173,9 @@ export const DEFAULT_DESIGN: DesignSettings = {
   titleWeight: 'regular',
   sectionOrder: [...CV_SECTION_KEYS],
   hiddenSections: [],
-  sectionLabels: { ...DEFAULT_SECTION_LABELS }
+  sectionLabels: { ...DEFAULT_SECTION_LABELS },
+  sectionIcons: { ...DEFAULT_SECTION_ICONS },
+  sectionOverrides: {}
 };
 
 const IDENTITY_SIZES: readonly CvIdentitySize[] = ['compact', 'normal', 'large'];
@@ -180,8 +236,91 @@ export function normalizeDesign(input: unknown): DesignSettings {
     titleWeight: IDENTITY_WEIGHTS.includes(raw.titleWeight as CvIdentityWeight) ? raw.titleWeight as CvIdentityWeight : DEFAULT_DESIGN.titleWeight,
     sectionOrder: order,
     hiddenSections: [...new Set(hidden)],
-    sectionLabels: normalizeSectionLabels(raw.sectionLabels)
+    sectionLabels: normalizeSectionLabels(raw.sectionLabels),
+    sectionIcons: normalizeSectionIcons(raw.sectionIcons),
+    sectionOverrides: normalizeSectionOverrides(raw.sectionOverrides)
   };
+}
+
+/**
+ * Keeps one icon id per section.
+ *
+ * An empty string is kept as-is: that is how the picker stores "no icon", and
+ * dropping it here would silently give the section its default back on the next
+ * load, so the toggle would appear not to work. An id we do not ship is
+ * replaced with the default, because it would otherwise reach the template and
+ * render an empty square with no indication of which section it belonged to.
+ */
+function normalizeSectionIcons(value: unknown): Record<CvSectionKey, string> {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+
+  return Object.fromEntries(CV_SECTION_KEYS.map((key) => {
+    const stored = raw[key];
+
+    if (typeof stored !== 'string') return [key, DEFAULT_SECTION_ICONS[key]];
+
+    const id = stored.trim();
+    return [key, id === '' || isSectionIconId(id) ? id : DEFAULT_SECTION_ICONS[key]];
+  })) as Record<CvSectionKey, string>;
+}
+
+/**
+ * Whether an icon id is one the builder can draw.
+ *
+ * Duplicated from the icon registry on purpose: the model cannot import it,
+ * because the registry is built on top of the model. The ids are a one-line
+ * list and the test suite asserts they match, so a drift is caught rather than
+ * shipped.
+ */
+function isSectionIconId(id: string): boolean {
+  return CV_SECTION_ICON_IDS.includes(id);
+}
+
+const CV_SECTION_ICON_IDS: readonly string[] = [
+  'document', 'layers', 'briefcase', 'graduation', 'globe', 'badge', 'sparkles',
+  'star', 'target', 'chart', 'heart', 'home', 'building', 'wrench', 'books',
+  'newspaper', 'share', 'palette', 'puzzle', 'pencil', 'megaphone', 'code'
+];
+
+/**
+ * Keeps only override values that are real choices.
+ *
+ * A CV stored before this feature has no `sectionOverrides` at all and comes
+ * back as `{}`, so nothing on it changes. Anything that *is* present is checked
+ * value by value: an unknown accent, a bad enum, or a non-string is dropped so
+ * the page falls back to the default instead of rendering `undefined` into a
+ * CSS custom property.
+ */
+function normalizeSectionOverrides(value: unknown): SectionOverrides {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const result: SectionOverrides = {};
+
+  for (const key of CV_SECTION_KEYS) {
+    const entry = raw[key];
+    if (!entry || typeof entry !== 'object') continue;
+
+    const source = entry as Partial<SectionOverride>;
+    const override: SectionOverride = {};
+
+    if (typeof source.accent === 'string' && /^#[0-9a-f]{3,8}$/i.test(source.accent)) {
+      override.accent = source.accent;
+    }
+    if (CV_FONT_SIZE_OPTIONS.some((option) => option.id === source.fontSize)) {
+      override.fontSize = source.fontSize;
+    }
+    if (CV_SPACING_OPTIONS.some((option) => option.id === source.spacing)) {
+      override.spacing = source.spacing;
+    }
+    if (HEADING_STYLE_OPTIONS.some((option) => option.id === source.heading)) {
+      override.heading = source.heading;
+    }
+
+    // An entry that ends up empty would only make "is this section customised?"
+    // harder to answer, so it is dropped rather than stored as `{}`.
+    if (Object.keys(override).length) result[key] = override;
+  }
+
+  return result;
 }
 
 function normalizeSectionLabels(value: unknown): Record<CvSectionKey, string> {

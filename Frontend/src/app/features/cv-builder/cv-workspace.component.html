@@ -1,4 +1,70 @@
 <div class="ws cv-builder-root">
+  <!-- ================================================================
+       The section header, shared by every Content card.
+
+       Rendered through an outlet rather than repeated seven times: the icon
+       button, the heading input and the chevron are identical for every
+       section, so only the key differs. FlowCV lays the heading out inline and
+       editable like this, with the "Done" button appearing while the input has
+       focus.
+       ================================================================ -->
+  <!-- `let-key="key"` and not a bare `let-key`: a bare one binds the template's
+       implicit context, which is unset when the outlet is given
+       `{ key: '…' }`, so every reference below would silently be undefined. -->
+  <ng-template #sectionHead let-key="key">
+    <div class="card__head">
+      <button type="button" class="card__icon-btn" (click)="toggleIconPicker(key)"
+        [attr.aria-label]="'Icon for ' + sectionLabel(key)" aria-haspopup="true">
+        @if (sectionIconFor(key); as icon) {
+          <svg viewBox="0 0 24 24"><path [attr.d]="icon.d" /></svg>
+        } @else {
+          <!-- Crossed-out eye: the section has its icon switched off. -->
+          <svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9 9 0 0 1 21 12a17 17 0 0 1-2.3 1.6M6.5 7.5A9 9 0 0 0 12 21" /></svg>
+        }
+      </button>
+
+      <label class="cv-sr-only" [for]="'heading-' + key">Section heading</label>
+      <input [id]="'heading-' + key" class="card__heading" type="text" maxlength="48"
+        [ngModel]="headingFor(key)"
+        (ngModelChange)="setSectionLabel(key, $event)"
+        (keydown.enter)="headingDone()" />
+
+      <button type="button" class="card__done" (click)="headingDone()">Done</button>
+
+      <button type="button" class="card__chev-btn" (click)="toggleCard(key)"
+        [attr.aria-expanded]="isCardOpen(key)"
+        [attr.aria-label]="'Toggle ' + sectionLabel(key)">
+        <span class="card__chev" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    @if (isIconPickerOpen(key)) {
+      <div class="iconpick">
+        <label class="toggle">
+          <input type="checkbox" [checked]="!!sectionIconFor(key)" (change)="toggleSectionIcon(key)" />
+          <span>Show icon</span>
+        </label>
+
+        <p class="iconpick__label">Default icons</p>
+        <div class="iconpick__grid">
+          @for (option of sectionIcons; track option.id) {
+            <button type="button" class="iconpick__item"
+              [class.iconpick__item--on]="sectionIcon(key) === option.id"
+              [attr.aria-label]="option.label"
+              [title]="option.label"
+              (click)="setSectionIcon(key, option.id)">
+              <svg viewBox="0 0 24 24"><path [attr.d]="option.d" /></svg>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </ng-template>
+
   <!-- ================= FlowCV Top Bar ================= -->
   <header class="ws__bar">
     <div class="ws__bar-left">
@@ -37,14 +103,17 @@
       </div>
     </div>
 
-    <!-- Center: FlowCV 3-Step Navigation Tabs -->
+    <!-- Center: the workspace's own sections.
+
+         These are four peers the user moves between freely, not a linear flow,
+         so none of them is numbered. Numbering three of four left "Import"
+         stranded at the end with no badge, which read as a rendering bug. -->
     <nav class="ws__step-tabs" role="tablist">
       <button
         type="button" role="tab" class="ws__step-tab"
         [class.active]="tab() === 'content'"
         [attr.aria-selected]="tab() === 'content'"
         (click)="tab.set('content')">
-        <span class="step-num">1</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
         </svg>
@@ -56,7 +125,6 @@
         [class.active]="tab() === 'style'"
         [attr.aria-selected]="tab() === 'style'"
         (click)="tab.set('style')">
-        <span class="step-num">2</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
           <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
         </svg>
@@ -68,7 +136,6 @@
         [class.active]="tab() === 'export'"
         [attr.aria-selected]="tab() === 'export'"
         (click)="tab.set('export')">
-        <span class="step-num">3</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
         </svg>
@@ -88,14 +155,11 @@
     </nav>
 
     <!-- Right: Quick actions -->
+    <!-- No "Sample Data" button here any more: the blank-sheet card in the preview
+         already offers "Load demo content", so the top bar carried the same
+         action twice and the duplication was what crowded the tabs off the
+         bar. -->
     <div class="ws__bar-right">
-      <button type="button" class="btn btn--ghost ws__demo-btn" (click)="loadDemo()" title="Fill with sample data">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
-        </svg>
-        <span>Sample Data</span>
-      </button>
-
       <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="save()">
         <span>Save</span>
       </button>
@@ -104,7 +168,7 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14" />
         </svg>
-        <span>Download PDF</span>
+        <span>Download</span>
       </button>
     </div>
   </header>
@@ -121,12 +185,29 @@
           <button type="button" class="btn btn--secondary" (click)="reload()">Try again</button>
         </div>
       } @else {
-        <div class="ws__panel" role="tabpanel">
+        <!-- Section rail: the pane is one long column of cards, so this is the
+             only way to reach a section without scrolling past every other one. -->
+        @if (tab() === 'content') {
+          <nav class="ws__rail" aria-label="Content sections">
+            @for (item of contentNav; track item.key) {
+              <button
+                type="button"
+                class="ws__rail-item"
+                [class.ws__rail-item--on]="isCardActive(item.key)"
+                (click)="jumpTo(item.key)">{{ item.label }}</button>
+            }
+          </nav>
+        }
+
+        <div class="ws__panel" role="tabpanel" #panelRef>
           @switch (tab()) {
             <!-- ---------- Content ---------- -->
             @case ('content') {
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('profile')">
+              <article class="card" id="card-profile">
+                <!-- Profile has no heading of its own — its fields *are* the
+                     identity block — so it keeps a plain header rather than the
+                     editable-heading one every real section uses. -->
+                <button type="button" class="card__head card__head--plain" (click)="toggleCard('profile')">
                   <span class="card__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24">
                       <circle cx="12" cy="8" r="3.6" />
@@ -181,18 +262,8 @@
                 }
               </article>
 
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('summary')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M5 6.5h14M5 11h14M5 15.5h9" /></svg>
-                  </span>
-                  <span class="card__title">Summary</span>
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
+              <article class="card" id="card-summary">
+                <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'summary' }" />
                 @if (isCardOpen('summary')) {
                   <div class="card__body">
                     <label class="field">
@@ -206,24 +277,8 @@
                 }
               </article>
 
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('experience')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <rect x="3" y="7.5" width="18" height="12" rx="2.5" />
-                      <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 13h18" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Professional experience</span>
-                  @if (data().experience.length) {
-                    <span class="card__badge">{{ data().experience.length }}</span>
-                  }
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
+              <article class="card" id="card-experience">
+                <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'experience' }" />
                 @if (isCardOpen('experience')) {
                   <div class="card__body">
                     <app-entry-list-editor
@@ -234,24 +289,8 @@
                 }
               </article>
 
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('education')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M3 9.5 12 5l9 4.5-9 4.5z" />
-                      <path d="M7 11.8V16c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-4.2" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Education</span>
-                  @if (data().education.length) {
-                    <span class="card__badge">{{ data().education.length }}</span>
-                  }
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
+              <article class="card" id="card-education">
+                <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'education' }" />
                 @if (isCardOpen('education')) {
                   <div class="card__body">
                     <app-entry-list-editor
@@ -262,26 +301,8 @@
                 }
               </article>
 
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('projects')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
-                      <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" />
-                      <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" />
-                      <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Projects</span>
-                  @if (data().projects.length) {
-                    <span class="card__badge">{{ data().projects.length }}</span>
-                  }
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
+              <article class="card" id="card-projects">
+                <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'projects' }" />
                 @if (isCardOpen('projects')) {
                   <div class="card__body">
                     <app-entry-list-editor
@@ -292,25 +313,8 @@
                 }
               </article>
 
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('languages')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <circle cx="12" cy="12" r="8.5" />
-                      <path d="M3.5 12h17" />
-                      <path d="M12 3.5c2.2 2.4 3.4 5.3 3.4 8.5s-1.2 6.1-3.4 8.5c-2.2-2.4-3.4-5.3-3.4-8.5S9.8 5.9 12 3.5z" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Languages</span>
-                  @if (data().languages.length) {
-                    <span class="card__badge">{{ data().languages.length }}</span>
-                  }
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
+              <article class="card" id="card-languages">
+                <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'languages' }" />
                 @if (isCardOpen('languages')) {
                   <div class="card__body">
                     @for (language of data().languages; track $index) {
@@ -344,23 +348,8 @@
                 }
               </article>
 
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('skills')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M13 3 5.8 13.4H11l-1 7.6 8-11H12.2z" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Skills</span>
-                  @if (data().skills.length) {
-                    <span class="card__badge">{{ data().skills.length }}</span>
-                  }
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
+              <article class="card" id="card-skills">
+                <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'skills' }" />
                 @if (isCardOpen('skills')) {
                   <div class="card__body">
                     <label class="field">
@@ -373,24 +362,8 @@
                 }
               </article>
 
-              <article class="card">
-                <button type="button" class="card__head" (click)="toggleCard('certificates')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <circle cx="12" cy="9" r="5.5" />
-                      <path d="M8.6 13.6 7.2 21l4.8-2.5 4.8 2.5-1.4-7.4" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Certificates</span>
-                  @if (data().certificates.length) {
-                    <span class="card__badge">{{ data().certificates.length }}</span>
-                  }
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
+              <article class="card" id="card-certificates">
+                <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'certificates' }" />
                 @if (isCardOpen('certificates')) {
                   <div class="card__body">
                     <label class="field">
@@ -406,6 +379,44 @@
 
             <!-- ---------- Style ---------- -->
             @case ('style') {
+              <!-- Template picker. The layout used to be fixed at creation time,
+                   which meant the only way to escape a template the user did not
+                   like was to abandon the CV and start again. -->
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="2.5" />
+                      <line x1="9" y1="3" x2="9" y2="21" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Template</span>
+                </header>
+                <div class="card__body">
+                  <div class="tpick" role="radiogroup" aria-label="Template">
+                    @for (id of templateIds; track id) {
+                      <button
+                        type="button"
+                        class="tpick__item"
+                        role="radio"
+                        [class.tpick__item--on]="doc().template === id"
+                        [attr.aria-checked]="doc().template === id"
+                        (click)="setTemplate(id)">
+                        <span class="tpick__thumb">
+                          <app-cv-preview
+                            [data]="data()"
+                            [design]="design()"
+                            [templateId]="id"
+                            [scaleOverride]="0.14" />
+                        </span>
+                        <span class="tpick__name">{{ templateInfo[id].name }}</span>
+                      </button>
+                    }
+                  </div>
+                  <p class="hint">Switching keeps everything you have typed.</p>
+                </div>
+              </article>
+
               <article class="card">
                 <header class="card__head card__head--static">
                   <span class="card__icon" aria-hidden="true">
@@ -414,7 +425,8 @@
                       <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" />
                     </svg>
                   </span>
-                  <span class="card__title">Accent colour</span>
+                  <span class="card__title">Page accent</span>
+                  <span class="card__hint">applies to every section</span>
                 </header>
                 <div class="card__body">
                   <div class="swatches" role="radiogroup" aria-label="Accent colour">
@@ -534,50 +546,142 @@
                 </div>
               </article>
 
-              <article class="card">
-                <header class="card__head card__head--static">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M4 7h13M4 12h9M4 17h13M20 5v14m0 0-2.5-2.5M20 19l2.5-2.5" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Section order and visibility</span>
-                </header>
-                <div class="card__body">
-                  <ul class="order-list">
-                    @for (key of design().sectionOrder; track key) {
-                      <li class="order-item">
-                        <label class="order-item__name" style="display:flex; flex:1; flex-direction:column; gap:4px; min-width:90px;">
-                          <span>{{ sectionLabel(key) }}</span>
-                          <input class="field__input" type="text" maxlength="48"
-                            [attr.aria-label]="'Rename section ' + sectionLabel(key)"
-                            [ngModel]="design().sectionLabels[key]"
-                            (ngModelChange)="setSectionLabel(key, $event)" />
+              <!-- One card per section. Each starts collapsed and shows a dot when that
+                     section departs from the page defaults, so a page that has
+                     been customised still reads as "these four are changed"
+                     without opening anything. -->
+              @for (key of styledSections(); track key) {
+                <article class="card" [class.card--customised]="hasOverride(key)">
+                  <button type="button" class="card__head" (click)="toggleStyleCard(key)">
+                    <span class="card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M4 6h16M4 12h10M4 18h13" />
+                      </svg>
+                    </span>
+                    <span class="card__title">{{ sectionLabel(key) }}</span>
+                    @if (hasOverride(key)) {
+                      <span class="card__badge card__badge--accent">Custom</span>
+                    }
+                    <span class="card__chev" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m9 18 6-6-6-6"/>
+                      </svg>
+                    </span>
+                  </button>
+
+                  @if (isStyleCardOpen(key)) {
+                    <div class="card__body">
+                      <!-- No heading field here: the heading is edited inline on
+                           the Content card, next to its icon. Two controls for
+                           one value is how they drift apart. -->
+                      <p class="hint">Heading and icon are edited on the Content tab.</p>
+
+                      <div class="field">
+                        <span class="field__label">Accent colour</span>
+                        <div class="swatches" role="radiogroup" [attr.aria-label]="'Accent for ' + sectionLabel(key)">
+                          <button type="button" class="swatch swatch--inherit"
+                            role="radio"
+                            [attr.aria-checked]="!design().sectionOverrides[key]?.accent"
+                            [class.swatch--on]="!design().sectionOverrides[key]?.accent"
+                            (click)="setSectionOverride(key, 'accent', null)">
+                            <span aria-hidden="true">↺</span>
+                          </button>
+                          @for (colour of accentPalette; track colour) {
+                            <button type="button" class="swatch"
+                              role="radio"
+                              [attr.aria-checked]="design().sectionOverrides[key]?.accent === colour"
+                              [class.swatch--on]="design().sectionOverrides[key]?.accent === colour"
+                              [style.background]="colour"
+                              [attr.aria-label]="sectionLabel(key) + ' accent ' + colour"
+                              (click)="setSectionOverride(key, 'accent', colour)">
+                              <span aria-hidden="true">✓</span>
+                            </button>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="field">
+                        <span class="field__label">Text size</span>
+                        <div class="segmented" role="radiogroup" [attr.aria-label]="sectionLabel(key) + ' text size'">
+                          <button type="button" class="segmented__item"
+                            role="radio"
+                            [attr.aria-checked]="!design().sectionOverrides[key]?.fontSize"
+                            [class.segmented__item--on]="!design().sectionOverrides[key]?.fontSize"
+                            (click)="setSectionOverride(key, 'fontSize', null)">Default</button>
+                          @for (option of fontSizeOptions; track option.id) {
+                            <button type="button" class="segmented__item"
+                              role="radio"
+                              [attr.aria-checked]="design().sectionOverrides[key]?.fontSize === option.id"
+                              [class.segmented__item--on]="design().sectionOverrides[key]?.fontSize === option.id"
+                              (click)="setSectionOverride(key, 'fontSize', option.id)">{{ option.label }}</button>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="field">
+                        <span class="field__label">Spacing</span>
+                        <div class="segmented" role="radiogroup" [attr.aria-label]="sectionLabel(key) + ' spacing'">
+                          <button type="button" class="segmented__item"
+                            role="radio"
+                            [attr.aria-checked]="!design().sectionOverrides[key]?.spacing"
+                            [class.segmented__item--on]="!design().sectionOverrides[key]?.spacing"
+                            (click)="setSectionOverride(key, 'spacing', null)">Default</button>
+                          @for (option of spacingOptions; track option.id) {
+                            <button type="button" class="segmented__item"
+                              role="radio"
+                              [attr.aria-checked]="design().sectionOverrides[key]?.spacing === option.id"
+                              [class.segmented__item--on]="design().sectionOverrides[key]?.spacing === option.id"
+                              (click)="setSectionOverride(key, 'spacing', option.id)">{{ option.label }}</button>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="field">
+                        <span class="field__label">Heading style</span>
+                        <div class="segmented" role="radiogroup" [attr.aria-label]="sectionLabel(key) + ' heading style'">
+                          <button type="button" class="segmented__item"
+                            role="radio"
+                            [attr.aria-checked]="!design().sectionOverrides[key]?.heading"
+                            [class.segmented__item--on]="!design().sectionOverrides[key]?.heading"
+                            (click)="setSectionOverride(key, 'heading', null)">Default</button>
+                          @for (option of headingOptions; track option.id) {
+                            <button type="button" class="segmented__item"
+                              role="radio"
+                              [attr.aria-checked]="design().sectionOverrides[key]?.heading === option.id"
+                              [class.segmented__item--on]="design().sectionOverrides[key]?.heading === option.id"
+                              (click)="setSectionOverride(key, 'heading', option.id)">{{ option.label }}</button>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="sec-actions">
+                        <label class="toggle">
+                          <input type="checkbox" [checked]="!isHidden(key)"
+                            (change)="toggleSectionVisible(key)" />
+                          <span>{{ isHidden(key) ? 'Hidden on the CV' : 'Shown on the CV' }}</span>
                         </label>
-                        <span class="order-item__actions">
-                          <button type="button" class="btn btn--ghost btn--icon" aria-label="Move up"
+
+                        <span class="sec-actions__move">
+                          <button type="button" class="btn btn--ghost btn--icon" [attr.aria-label]="'Move ' + sectionLabel(key) + ' up'"
                             (click)="moveSection(key, -1)">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                               <polyline points="18 15 12 9 6 15"></polyline>
                             </svg>
                           </button>
-                          <button type="button" class="btn btn--ghost btn--icon" aria-label="Move down"
+                          <button type="button" class="btn btn--ghost btn--icon" [attr.aria-label]="'Move ' + sectionLabel(key) + ' down'"
                             (click)="moveSection(key, 1)">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                               <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
                           </button>
-                          <label class="toggle">
-                            <input type="checkbox" [checked]="!isHidden(key)"
-                              (change)="toggleSectionVisible(key)" />
-                            <span>{{ isHidden(key) ? 'Hidden' : 'Shown' }}</span>
-                          </label>
+                          <button type="button" class="btn btn--ghost btn--sm" [disabled]="!hasOverride(key)"
+                            (click)="resetSectionStyle(key)">Reset</button>
                         </span>
-                      </li>
-                    }
-                  </ul>
-                </div>
-              </article>
+                      </div>
+                    </div>
+                  }
+                </article>
+              }
             }
 
             <!-- ---------- Export ---------- -->

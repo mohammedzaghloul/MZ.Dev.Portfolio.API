@@ -52,5 +52,21 @@ Frontend/e2e/test-results/
 Frontend/e2e/screenshots/
 playwright-report/
 
-# Local QA screenshots, not part of the product
+# Local QA output, not product code
 Screenshots/
+
+# Scratch captures and one-off scripts from debugging sessions
+Frontend/*.png
+Frontend/inspect_*.mjs
+Frontend/test_*_design.mjs
+
+# User-uploaded content and local runtime output
+backend/**/wwwroot/avatars/
+backend/**/wwwroot/projects/
+backend/**/wwwroot/resumes/
+backend/**/wwwroot/uploads/
+*.log
+*.err
+
+# Duplicate copies kept only as a scratch reference
+files/

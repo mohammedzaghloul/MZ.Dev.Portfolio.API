@@ -1,0 +1,179 @@
+<div class="page-wrap" [style.--s]="scale">
+  <div
+    class="page"
+    id="cv-page"
+    [style.--accent]="design.accent"
+    [style.--font]="fontStack(design.font)"
+    [style.--fs]="fontSizePx(design.fontSize)"
+    [style.--gap]="spacingScale(design.spacing)"
+    [style.--name-size]="identitySizePx(design.nameSize, 'name')"
+    [style.--name-weight]="identityWeightValue(design.nameWeight)"
+    [style.--title-size]="identitySizePx(design.titleSize, 'title')"
+    [style.--title-weight]="identityWeightValue(design.titleWeight)">
+    <header class="hdr">
+      <div class="who">
+        @if (has(data.fullName)) {
+          <h1 class="name">{{ data.fullName }}</h1>
+        }
+        @if (has(data.title)) {
+          <div class="job">{{ data.title }}</div>
+        }
+      </div>
+
+      @if (has(data.location) || has(data.phone) || has(data.email) || has(data.linkedin)) {
+        <ul class="contact">
+          @if (has(data.location)) {
+            <li><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg><span>{{ data.location }}</span></li>
+          }
+          @if (has(data.phone)) {
+            <li><svg viewBox="0 0 24 24"><path d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11 11 0 0 0 3.500.56 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.200.2 2.400.56 3.500a1 1 0 0 1-.25 1z"/></svg><span>{{ data.phone }}</span></li>
+          }
+          @if (has(data.email)) {
+            <li><svg viewBox="0 0 24 24"><path d="M3 5h18v2l-9 6-9-6zm0 4.500l9 6 9-6V19H3z"/></svg><span>{{ data.email }}</span></li>
+          }
+          @if (has(data.linkedin)) {
+            <li><svg viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2.500 7v8h2.500v-8zm1.250-3.800a1.450 1.450 0 1 0 0 2.900 1.450 1.450 0 0 0 0-2.900zM11 10v8h2.500v-4.200c0-1.100.6-1.800 1.500-1.800s1.400.7 1.400 1.800V18H19v-4.700c0-2.100-1.100-3.500-3-3.500-1.100 0-1.900.5-2.500 1.200V10z"/></svg><span>{{ data.linkedin }}</span></li>
+          }
+        </ul>
+      }
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        @for (key of sideOrder; track key) {
+          @switch (key) {
+            @case ('summary') {
+              @if (hasSummary) {
+                <div class="block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                  <h2 class="sec first">{{ sectionLabel('summary') }}</h2>
+                  <p class="summary">{{ data.summary }}</p>
+                </div>
+              }
+            }
+            @case ('education') {
+              @if (data.education.length) {
+                <div class="block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                  <h2 class="sec">{{ sectionLabel('education') }}</h2>
+                  @for (e of data.education; track $index) {
+                    <div class="item">
+                      @if (has(e.degree)) {
+                        <div class="b">{{ e.degree }}</div>
+                      }
+                      @if (has(e.school)) {
+                        <div>{{ e.school }}</div>
+                      }
+                      @if (meta([e.period, e.place], ' · '); as educationMeta) {
+                        <div>{{ educationMeta }}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            }
+            @case ('languages') {
+              @if (data.languages.length) {
+                <div class="block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                  <h2 class="sec">{{ sectionLabel('languages') }}</h2>
+                  @for (l of data.languages; track $index) {
+                    <div class="lang">
+                      <span>{{ l.name }}</span>
+                      <span class="dots">
+                        @for (d of dots; track d) { <i [class.on]="d <= l.level"></i> }
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            }
+            @case ('skills') {
+              @if (data.skills.length) {
+                <div class="block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                  <h2 class="sec">{{ sectionLabel('skills') }}</h2>
+                  <ul class="chips">
+                    @for (s of data.skills; track $index) { <li>{{ s }}</li> }
+                  </ul>
+                </div>
+              }
+            }
+          }
+        }
+      </aside>
+
+      <main class="main">
+        @for (key of mainOrder; track key) {
+          @switch (key) {
+            @case ('experience') {
+              @if (data.experience.length) {
+                <div class="block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                  <h2 class="sec" [class.first]="$first">{{ sectionLabel('experience') }}</h2>
+                  <div class="tl">
+                    @for (x of data.experience; track $index) {
+                      <div class="entry">
+                        <div class="head">
+                          @if (has(x.role)) {
+                            <span class="b">{{ x.role }}</span>
+                          }
+                          @if (has(x.period)) {
+                            <span class="date">{{ x.period }}</span>
+                          }
+                        </div>
+                        @if (has(x.company)) {
+                          <div class="sub">{{ x.company }}</div>
+                        }
+                        @if (has(x.place)) {
+                          <div class="place">{{ x.place }}</div>
+                        }
+                        @if (x.bullets.length) {
+                          <ul class="bullets">
+                            @for (b of x.bullets; track $index) { <li>{{ b }}</li> }
+                          </ul>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            }
+            @case ('projects') {
+              @if (data.projects.length) {
+                <div class="block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                  <h2 class="sec" [class.first]="$first">{{ sectionLabel('projects') }}</h2>
+                  @for (p of data.projects; track $index) {
+                    <div class="entry">
+                      <div class="head">
+                        @if (has(p.name)) {
+                          <span class="b">{{ p.name }}</span>
+                        }
+                        @if (has(p.period)) {
+                          <span class="date">{{ p.period }}</span>
+                        }
+                      </div>
+                      @if (meta([p.company, p.place], ', '); as projectMeta) {
+                        <div class="sub">{{ projectMeta }}</div>
+                      }
+                      @if (p.bullets.length) {
+                        <ul class="bullets">
+                          @for (b of p.bullets; track $index) { <li>{{ b }}</li> }
+                        </ul>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            }
+            @case ('certificates') {
+              @if (data.certificates.length) {
+                <div class="block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                  <h2 class="sec" [class.first]="$first">{{ sectionLabel('certificates') }}</h2>
+                  <ul class="chips">
+                    @for (c of data.certificates; track $index) { <li>{{ c }}</li> }
+                  </ul>
+                </div>
+              }
+            }
+          }
+        }
+      </main>
+    </div>
+  </div>
+</div>
