@@ -86,7 +86,7 @@
   margin: 12px 14px 0;
   padding: 8px 14px;
   min-height: var(--cv-topbar-height, 60px);
-  background: #ffffff;
+  background: var(--cv-surface);
   border: 1px solid var(--cv-border);
   border-radius: var(--cv-radius-lg);
   box-shadow: var(--cv-shadow-bar);
@@ -112,9 +112,9 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #475569;
+  border: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+  color: var(--cv-text-dim);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -122,16 +122,16 @@
 }
 
 .ws__back-btn:hover {
-  background: #f8fafc;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background: var(--cv-surface-sunken);
+  color: var(--cv-text);
+  border-color: var(--cv-border);
 }
 
 .ws__divider {
   width: 1px;
   height: 22px;
   flex: none;
-  background: #e2e8f0;
+  background: var(--cv-border);
 }
 
 /* Title + save state */
@@ -155,7 +155,7 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: none;
-  color: #0f172a;
+  color: var(--cv-text);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -165,13 +165,13 @@
 }
 
 .ws__title:hover {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+  background: var(--cv-surface-sunken);
+  border-color: var(--cv-border);
 }
 
 .ws__title:focus {
-  background: #ffffff;
-  border-color: #0f172a;
+  background: var(--cv-surface);
+  border-color: var(--cv-text);
   outline: 2px solid rgba(15, 23, 42, 0.1);
 }
 
@@ -180,7 +180,7 @@
   align-items: center;
   gap: 5px;
   padding-left: 6px;
-  color: #64748b;
+  color: var(--cv-text-muted);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -284,8 +284,8 @@
 /* FlowCV's primary action is a near-black slab, not a tinted one, so it keeps
    reading as the weightiest control on the bar. */
 .ws__download-btn {
-  background: var(--cv-topbar-bg) !important;
-  color: #ffffff !important;
+  background: var(--cv-primary-solid) !important;
+  color: var(--cv-surface) !important;
   border-radius: var(--cv-radius) !important;
   padding: 10px 20px !important;
   font-weight: 700 !important;
@@ -293,7 +293,7 @@
 }
 
 .ws__download-btn:hover {
-  background: #000000 !important;
+  background: var(--cv-primary-solid-hover) !important;
   transform: none;
   box-shadow: var(--cv-shadow) !important;
 }
@@ -334,7 +334,7 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  background: #ffffff;
+  background: var(--cv-surface);
   border: 1px solid var(--cv-border);
   border-radius: var(--cv-radius-lg);
   box-shadow: var(--cv-shadow-card);
@@ -732,7 +732,7 @@ textarea.field__input {
   height: 104px;
   overflow: hidden;
   border-radius: var(--cv-radius-sm);
-  background: #e2e8f0;
+  background: var(--cv-border);
   pointer-events: none;
 }
 

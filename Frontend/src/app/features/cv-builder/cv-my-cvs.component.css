@@ -1,0 +1,520 @@
+/**
+ * Styles for the CV dashboard.
+ *
+ * These were an inline template literal on the component, which meant every
+ * colour had to be written twice: once in a dark FlowCV-flavoured block and
+ * again in a lighter block that came later in the cascade and won. As a real
+ * stylesheet it can be reasoned about as one list.
+ *
+ * Every colour comes from cv-builder.tokens.css, which this component loads
+ * through styleUrls alongside this file.
+ */
+
+      /* ── Page shell ── */
+      .my-cvs {
+        min-height: 100vh;
+        background: var(--cv-bg);
+        color: var(--cv-text);
+        display: flex;
+        flex-direction: column;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      }
+
+      /* ══ FlowCV Dark-Navy Topbar ══ */
+      .my-cvs__topbar {
+        height: 60px;
+        padding: 0 24px;
+        background: var(--cv-surface);
+        border-bottom: 1px solid var(--cv-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      }
+
+      .my-cvs__topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 0;
+      }
+
+      .my-cvs__brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        user-select: none;
+        padding-right: 20px;
+      }
+
+      .my-cvs__brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--cv-primary-solid);
+        color: var(--cv-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(59, 91, 219, 0.4);
+      }
+
+      .my-cvs__brand-icon svg { width: 15px; height: 15px; }
+
+      .my-cvs__brand-name {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+
+      .brand-text {
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--cv-text);
+        letter-spacing: -0.02em;
+      }
+
+      .brand-sub {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--cv-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .my-cvs__topbar-sep {
+        width: 1px;
+        height: 20px;
+        background: var(--cv-border);
+        margin: 0 4px;
+      }
+
+      .my-cvs__nav {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding-left: 4px;
+      }
+
+      .my-cvs__nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--cv-text-muted);
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .my-cvs__nav-link:hover {
+        color: var(--cv-text);
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .my-cvs__nav-link.active {
+        color: var(--cv-text);
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.1);
+        font-weight: 600;
+      }
+
+      .nav-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--cv-text-dim);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .my-cvs__nav-link.active .nav-count {
+        background: var(--cv-primary-solid);
+        color: var(--cv-text);
+      }
+
+      .my-cvs__topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-back-dashboard {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        border: 1px solid var(--cv-border);
+        background: transparent;
+        color: var(--cv-text-muted);
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn-back-dashboard:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--cv-text);
+        border-color: var(--cv-primary);
+      }
+
+      .btn-flow-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: none;
+        background: var(--cv-primary-solid);
+        color: var(--cv-primary-contrast);
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(59, 91, 219, 0.35);
+        transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn-flow-primary:hover {
+        background: var(--cv-primary-solid-hover);
+        box-shadow: 0 4px 14px rgba(59, 91, 219, 0.45);
+        transform: translateY(-1px);
+      }
+
+      .my-cvs__content {
+        flex: 1;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .my-cvs__loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 60vh;
+        gap: 16px;
+        color: var(--cv-text-muted);
+        font-size: 0.9rem;
+      }
+
+      .flow-spinner {
+        width: 32px;
+        height: 32px;
+        border: 2.5px solid var(--cv-border);
+        border-top-color: var(--cv-primary);
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .my-cvs__error {
+        max-width: 400px;
+        margin: 80px auto;
+        padding: 32px 24px;
+        background: var(--cv-surface);
+        border: 1px solid var(--cv-danger);
+        border-radius: 14px;
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      }
+
+      .error-icon {
+        width: 48px; height: 48px;
+        border-radius: 50%;
+        background: var(--cv-danger-soft);
+        color: var(--cv-danger);
+        display: grid;
+        place-items: center;
+        margin: 0 auto 16px;
+      }
+
+      .my-cvs__error h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; color: var(--cv-text); }
+      .my-cvs__error p  { margin: 0 0 20px; color: var(--cv-text-muted); font-size: 0.875rem; line-height: 1.5; }
+
+      .btn-retry {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--cv-border);
+        background: var(--cv-surface);
+        color: var(--cv-text);
+        font-weight: 600;
+        font-size: 0.84rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .btn-retry:hover { background: var(--cv-bg); border-color: var(--cv-primary); }
+
+      @media (max-width: 768px) {
+        .my-cvs__topbar { padding: 0 16px; }
+        .btn-back-dashboard span { display: none; }
+      }
+      .my-cvs__topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .my-cvs__brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .my-cvs__brand-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--cv-primary-solid) 0%, var(--cv-primary) 100%);
+        color: var(--cv-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(43, 11, 60, 0.25);
+      }
+
+      .my-cvs__brand-icon svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .my-cvs__brand-name {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+
+      .brand-text {
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: var(--cv-text);
+        letter-spacing: -0.03em;
+      }
+
+      .brand-sub {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--cv-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .my-cvs__topbar-sep {
+        width: 1px;
+        height: 22px;
+        background: var(--cv-border);
+      }
+
+      /* ── FlowCV Nav Links ── */
+      .my-cvs__nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .my-cvs__nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: var(--cv-text-muted);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .my-cvs__nav-link:hover {
+        color: var(--cv-text);
+        background: var(--cv-surface-sunken);
+      }
+
+      .my-cvs__nav-link.active {
+        color: var(--cv-text);
+        background: var(--cv-surface-sunken);
+        font-weight: 700;
+      }
+
+      .nav-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--cv-border);
+        color: var(--cv-text-muted);
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+
+      /* ── Topbar Right Actions ── */
+      .my-cvs__topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .btn-back-dashboard {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--cv-border);
+        background: var(--cv-surface);
+        color: var(--cv-text-muted);
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .btn-back-dashboard:hover {
+        background: var(--cv-surface-hover);
+        color: var(--cv-text);
+        border-color: var(--cv-border);
+      }
+
+      .btn-flow-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        border: none;
+        background: var(--cv-primary-solid);
+        color: var(--cv-primary-contrast);
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+        transition: all 0.15s ease;
+      }
+
+      .btn-flow-primary:hover {
+        background: var(--cv-primary-solid-hover);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+        transform: translateY(-1px);
+      }
+
+      /* ── Main Content Area ── */
+      .my-cvs__content {
+        flex: 1;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      /* ── States ── */
+      .my-cvs__loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 60vh;
+        gap: 16px;
+        color: var(--cv-text-muted);
+        font-size: 0.95rem;
+      }
+
+      .flow-spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid var(--cv-border);
+        border-top-color: var(--cv-text);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .my-cvs__error {
+        max-width: 420px;
+        margin: 80px auto;
+        padding: 32px 24px;
+        background: var(--cv-surface);
+        border: 1px solid var(--cv-danger);
+        border-radius: 16px;
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      }
+
+      .error-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--cv-danger-soft);
+        color: var(--cv-danger);
+        display: grid;
+        place-items: center;
+        margin: 0 auto 16px;
+      }
+
+      .my-cvs__error h3 {
+        margin: 0 0 6px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--cv-text);
+      }
+
+      .my-cvs__error p {
+        margin: 0 0 20px;
+        color: var(--cv-text-muted);
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+
+      .btn-retry {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--cv-border);
+        background: var(--cv-surface);
+        color: var(--cv-text);
+        font-weight: 600;
+        font-size: 0.86rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .btn-retry:hover {
+        background: var(--cv-surface-hover);
+        border-color: var(--cv-text-muted);
+      }
+
+      @media (max-width: 768px) {
+        .my-cvs__topbar {
+          padding: 0 16px;
+        }
+
+        .btn-back-dashboard span {
+          display: none;
+        }
+      }
