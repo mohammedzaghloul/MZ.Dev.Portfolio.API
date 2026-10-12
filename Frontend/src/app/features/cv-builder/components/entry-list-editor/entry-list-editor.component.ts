@@ -41,7 +41,7 @@ type Entry = Record<string, unknown> & { bullets?: string[] };
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './entry-list-editor.component.html',
-  styleUrl: './entry-list-editor.component.css'
+  styleUrls: ['./entry-list-editor.component.css', '../../cv-builder.tokens.css']
 })
 export class EntryListEditorComponent<T extends object = Entry> {
   @Input({ required: true }) items: T[] = [];

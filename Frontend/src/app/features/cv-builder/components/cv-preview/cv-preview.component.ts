@@ -40,7 +40,7 @@ import { CV_TEMPLATES, TemplateId } from '../templates';
   standalone: true,
   imports: [NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './cv-preview.component.css',
+  styleUrls: ['./cv-preview.component.css', '../../cv-builder.tokens.css'],
   templateUrl: './cv-preview.component.html'
 })
 export class CvPreviewComponent implements AfterViewInit, OnDestroy {

@@ -1,87 +1,104 @@
 /**
- * Design tokens for the CV Builder – Authentic FlowCV Color Palette.
+ * Design tokens for the CV Builder.
  *
- * Colors extracted directly from FlowCV's actual app:
- *   - Topbar:      #1e2537  (dark navy)
- *   - Background:  #f5f5f0  (warm off-white)
- *   - Canvas:      #e8e8e3  (warm gray)
- *   - Primary btn: #3b5bdb  (indigo-blue)
- *   - Text:        #212529  (near-black, warm)
- *   - Muted text:  #6c757d
- *   - Border:      #dee2e6
+ * These map onto the site's own `:root` variables (`src/scss/_variables.scss`)
+ * rather than repeating literal colours, so the builder always sits in the same
+ * palette as the dashboard and auth pages it is reached from, and follows them
+ * if they ever change.
+ *
+ * The portfolio themes are deliberately NOT followed. `ThemeService.applyTheme`
+ * removes `data-theme` from <body> so shared application pages keep the system
+ * palette, and the CV Builder is one of those pages. So this file reads the
+ * `:root` values, which are always the default dark palette.
+ *
+ * Dark only — the site has no light mode and no `prefers-color-scheme` branch.
+ *
+ * Every value keeps a literal fallback so the feature still renders if the site
+ * variables are ever absent.
  */
 
+/* ------------------------------------------------------------------
+   1. Contrast
+
+   Measured against the site's default palette (--surface #071827):
+
+     --accent #078BFF on --surface          5.23:1   AA (text, icons)
+     --text   #F3F8FF on --bg  #020B16     18.6:1   AAA
+     --muted  #748DA4 on --bg  #020B16      5.71:1   AA
+     white on --accent #078BFF              3.42:1   FAILS AA for text
+
+   That last one matters: --accent is fine as text and icons on the dark
+   surfaces, but a solid button filled with it cannot carry white text. Solid
+   buttons therefore use --cv-primary-solid, a darker shade of the same blue,
+   which reaches 5.61:1 with white and keeps the hue recognisable.
+   ------------------------------------------------------------------ */
+
 .cv-builder-root {
-  /* ---- Surfaces -------------------------------------------------- */
-  --cv-bg:               #f5f5f0;      /* FlowCV warm off-white page bg   */
-  --cv-surface:          #ffffff;
-  --cv-surface-sunken:   #f0f0eb;      /* warm sunken panels              */
-  --cv-surface-hover:    #eeeee9;
+  /* ---- Surfaces: straight from the site ---- */
+  --cv-bg:             var(--bg, #020B16);
+  --cv-surface:        var(--surface, #071827);
+  --cv-surface-sunken: var(--surface2, #0B2033);
+  --cv-surface-hover:  var(--surface3, #102B43);
 
-  --cv-panel:            #ffffff;
-  /* The preview sits on the same warm off-white as the page, not a dark desk:
-     FlowCV shows the sheet on a light surface inside a white card. */
-  --cv-canvas:           #f2f1ec;      /* warm, light canvas              */
-  --cv-canvas-dot:       rgba(0, 0, 0, 0.04);
+  --cv-panel: var(--surface, #071827);
 
-  /* ---- Lines ----------------------------------------------------- */
-  --cv-border:           #e0e0db;      /* warm border                     */
-  --cv-border-strong:    #c8c8c3;
+  /* Dimming layer behind a modal or a tile's hover overlay. */
+  --cv-scrim: rgb(2 11 22 / 0.62);
 
-  /* ---- Text ------------------------------------------------------ */
-  --cv-text:             #1a1a1a;      /* FlowCV near-black, warm         */
-  --cv-text-muted:       #6b7280;
-  --cv-text-inverse:     #ffffff;
+  /* Kept as a name because the top bar and the download button both ask for a
+     "deep fill". On a dark page that is a raised surface, not a darker one. */
+  --cv-topbar-bg:     var(--surface3, #102B43);
+  --cv-topbar-border: var(--border, #15334D);
+  --cv-topbar-text:   var(--text, #F3F8FF);
+  --cv-topbar-muted:  var(--muted, #748DA4);
 
-  /* ------------------------------------------------------------------
-   Primary (FlowCV magenta-pink)
+  /* The sheet sits on a neutral desk a shade above the page so the white paper
+     reads as paper. Kept deliberately desaturated: any tint here competes with
+     the resume's own accent. */
+  --cv-canvas:      #0b131c;
+  --cv-canvas-dot:  rgb(255 255 255 / 0.03);
 
-   The first pass of this palette used an indigo-blue here, on the assumption
-   that FlowCV's call-to-action was blue. It is not: the active tab, the edit
-   affordances and the selected controls are all a magenta-pink, so the whole
-   "accented" part of the UI is tinted from that hue instead.
-   ------------------------------------------------------------------ */
-  --cv-primary:          #e11d74;      /* FlowCV active-tab / edit pink   */
-  --cv-primary-hover:    #c91862;
-  --cv-primary-soft:     rgba(225, 29, 116, 0.08);
-  --cv-primary-contrast: #ffffff;
-  --cv-primary-tint:     #fce7f3;      /* light pink bg                   */
-  --cv-primary-ring:     rgba(225, 29, 116, 0.18);
-  --cv-primary-hi:       #ec4899;      /* lighter shade for gradient top  */
-  --cv-primary-glow:     rgba(225, 29, 116, 0.20);
+  /* ---- Lines ---- */
+  --cv-border:        var(--border, #15334D);
+  --cv-border-strong: var(--accent, #078BFF);
 
-  --cv-sheen:            rgba(255, 255, 255, 0.18);
-  --cv-sheen-hover:      rgba(255, 255, 255, 0.12);
+  /* ---- Text ---- */
+  --cv-text:          var(--text, #F3F8FF);
+  --cv-text-muted:    var(--muted, #748DA4);
+  --cv-text-dim:      var(--text-dim, #A9BED2);
+  --cv-text-inverse:  #020B16;
 
-  /* ---- Topbar (dark navy, FlowCV style) -------------------------- */
-  --cv-topbar-bg:        #1e2537;
-  --cv-topbar-border:    #2d3548;
-  --cv-topbar-text:      #e2e8f0;
-  --cv-topbar-muted:     #8896b3;
-  --cv-topbar-hover:     rgba(255, 255, 255, 0.08);
-  --cv-topbar-active-bg: rgba(255, 255, 255, 0.12);
+  /* ---- Accent ----
+     --cv-primary is the site accent, used for text, icons, focus and tints.
+     --cv-primary-solid is the darker variant that passes AA under white text,
+     used only as a button/control fill. */
+  --cv-primary:          var(--accent, #078BFF);
+  --cv-primary-hover:    var(--accent2, #35B9FF);
+  --cv-primary-soft:     rgb(var(--accent-rgb, 7, 139, 255) / 0.12);
+  --cv-primary-contrast: #FFFFFF;
+  --cv-primary-tint:     rgb(var(--accent-rgb, 7, 139, 255) / 0.16);
+  --cv-primary-ring:     rgb(var(--accent-rgb, 7, 139, 255) / 0.45);
+  --cv-primary-glow:     rgb(var(--accent-rgb, 7, 139, 255) / 0.35);
+  --cv-primary-hi:       #0a93ff;
 
-  /* ---- Status ---------------------------------------------------- */
-  --cv-danger:           #e03131;
-  --cv-danger-soft:      #fff5f5;
-  --cv-success:          #2f9e44;
-  --cv-success-soft:     #ebfbee;
-  --cv-warning:          #e67700;
-  --cv-warning-soft:     #fff9db;
+  --cv-primary-solid:      #0566c7;
+  --cv-primary-solid-hover: #045aaf;
 
-  /* ------------------------------------------------------------------
-   Radii
+  /* ---- Status ---- */
+  --cv-danger:       var(--danger, #F87171);
+  --cv-danger-soft:  rgb(248 113 113 / 0.14);
+  --cv-success:      var(--success, #22D3A5);
+  --cv-success-soft: rgb(34 211 165 / 0.14);
+  --cv-warning:      var(--warning, #FBBF24);
+  --cv-warning-soft: rgb(251 191 36 / 0.14);
 
-   FlowCV's cards are noticeably rounder than the 10px this started at: the
-   tab buttons, the section cards and the preview card all read as one soft,
-   rounded family rather than a mix of 6/10/14.
-   ------------------------------------------------------------------ */
-  --cv-radius-sm:        8px;
-  --cv-radius:           12px;
-  --cv-radius-lg:        18px;
-  --cv-radius-pill:      999px;
+  /* ---- Radii: the site's own ---- */
+  --cv-radius-sm:   12px;
+  --cv-radius:      16px;
+  --cv-radius-lg:   20px;
+  --cv-radius-pill: 999px;
 
-  /* ---- Spacing (4/8 grid) ---------------------------------------- */
+  /* ---- Spacing (unchanged) ---- */
   --cv-space-1: 4px;
   --cv-space-2: 8px;
   --cv-space-3: 12px;
@@ -90,30 +107,30 @@
   --cv-space-6: 32px;
   --cv-space-7: 48px;
 
-  /* ---- Elevation & Shadows --------------------------------------- */
-  --cv-shadow-sm:        0 1px 2px rgba(0, 0, 0, 0.05);
-  --cv-shadow:           0 4px 12px rgba(0, 0, 0, 0.06);
-  --cv-shadow-lg:        0 12px 28px rgba(0, 0, 0, 0.10);
+  /* ---- Elevation: tuned for a dark page ---- */
+  --cv-shadow-sm:        0 1px 2px rgb(0 0 0 / 0.4);
+  --cv-shadow:           0 4px 12px rgb(0 0 0 / 0.45);
+  --cv-shadow-lg:        0 16px 40px rgb(0 0 0 / 0.6);
+  --cv-shadow-card:      0 1px 3px rgb(0 0 0 / 0.4);
+  --cv-shadow-card-open: 0 6px 18px rgb(0 0 0 / 0.5);
+  --cv-shadow-page:      0 18px 48px -8px rgb(0 0 0 / 0.8), 0 6px 14px rgb(0 0 0 / 0.5);
+  --cv-shadow-bar:       0 2px 10px rgb(0 0 0 / 0.45);
 
-  --cv-shadow-card:      0 1px 3px rgba(0, 0, 0, 0.06);
-  --cv-shadow-card-open: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --cv-shadow-page:      0 12px 36px -6px rgba(0,0,0,0.18), 0 4px 10px rgba(0,0,0,0.06);
-  --cv-shadow-bar:       0 1px 3px rgba(0, 0, 0, 0.08);
-
-  /* ---- Type ------------------------------------------------------ */
-  --cv-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --cv-fs-xs:  11px;
+  /* ---- Type ---- */
+  --cv-font: var(--theme-font, 'Outfit', 'Inter', sans-serif);
+  --cv-fs-xs:  12px;
   --cv-fs-sm:  13px;
   --cv-fs-md:  14px;
-  --cv-fs-lg:  15px;
+  --cv-fs-lg:  16px;
   --cv-fs-xl:  20px;
   --cv-fs-2xl: 24px;
 
+  /* ---- Motion ---- */
   --cv-ease:            cubic-bezier(0.16, 1, 0.3, 1);
   --cv-transition:      200ms var(--cv-ease);
   --cv-transition-fast: 140ms var(--cv-ease);
 
-  /* ---- Layout ---------------------------------------------------- */
+  /* ---- Layout ---- */
   --cv-topbar-height: 60px;
   --cv-tabbar-height: 44px;
   --cv-preview-inset: 40px;
