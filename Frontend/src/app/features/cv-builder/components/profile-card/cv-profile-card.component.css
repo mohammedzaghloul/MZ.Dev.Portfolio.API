@@ -1,0 +1,381 @@
+/* ==================================================================
+   Profile & contact card.
+
+   The card lives inside the workspace, whose own stylesheet is global,
+   so the shared primitives (.card, .field, .btn, .hint) come from there.
+   Everything here is scoped to .pcard and only adds what is specific to
+   this card: the tips popover, the pickers, the link rows and the photo
+   cropper.
+   ================================================================== */
+
+/* The header's main toggle: the same row as .card__head but a real button
+   only as wide as its content, so the Tips button stays a separate control. */
+.card__main {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-3);
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pcard__tips-btn {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-pill);
+  background: var(--cv-surface);
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: var(--cv-fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--cv-transition-fast), color var(--cv-transition-fast), background var(--cv-transition-fast);
+}
+
+.pcard__tips-btn:hover,
+.pcard__tips-btn[aria-expanded='true'] {
+  border-color: var(--cv-primary);
+  color: var(--cv-primary);
+  background: var(--cv-primary-tint);
+}
+
+.pcard__tips {
+  margin: 0 0 var(--cv-space-3);
+  padding: var(--cv-space-3);
+  border: 1px solid var(--cv-primary-ring);
+  border-radius: var(--cv-radius);
+  background: var(--cv-primary-tint);
+}
+
+.pcard__tips p {
+  margin: 0;
+  color: var(--cv-text);
+  font-size: var(--cv-fs-sm);
+  line-height: 1.55;
+}
+
+/* A short line of guidance under an input. */
+.field__helper {
+  display: block;
+  margin-top: var(--cv-space-1);
+  color: var(--cv-text-muted);
+  font-size: var(--cv-fs-xs);
+  line-height: 1.45;
+}
+
+/* Input with a remove button attached to its right. */
+.field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-2);
+}
+
+.field__control .field__input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Sections inside the card ------------------------------------ */
+
+.pcard__section {
+  margin-top: var(--cv-space-4);
+  padding-top: var(--cv-space-4);
+  border-top: 1px solid var(--cv-border);
+}
+
+.pcard__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cv-space-2);
+  margin-bottom: var(--cv-space-2);
+}
+
+/* ---- Pickers (details and links) ----------------------------------- */
+
+.pcard__picker {
+  margin-bottom: var(--cv-space-3);
+  padding: var(--cv-space-3);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface-sunken);
+}
+
+.pcard__picker-search {
+  margin-bottom: var(--cv-space-2);
+}
+
+.pcard__picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--cv-space-1);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.pcard__picker-item {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-2);
+  padding: var(--cv-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  font: inherit;
+  font-size: var(--cv-fs-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--cv-transition-fast), background var(--cv-transition-fast);
+}
+
+.pcard__picker-item:hover {
+  border-color: var(--cv-primary);
+  background: var(--cv-primary-tint);
+}
+
+.pcard__picker-item svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: var(--cv-text);
+}
+
+.pcard__picker-more {
+  margin-top: var(--cv-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-primary);
+  font: inherit;
+  font-size: var(--cv-fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ---- "Not shown in this template" group ----------------------------- */
+
+.pcard__notshown {
+  margin-top: var(--cv-space-3);
+  border: 1px dashed var(--cv-border-strong);
+  border-radius: var(--cv-radius);
+}
+
+.pcard__notshown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cv-space-2);
+  width: 100%;
+  padding: var(--cv-space-2) var(--cv-space-3);
+  border: 0;
+  background: none;
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: var(--cv-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pcard__notshown-head svg {
+  transition: transform var(--cv-transition);
+}
+
+.pcard__notshown-head[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.pcard__notshown .hint {
+  margin: 0 var(--cv-space-3) var(--cv-space-2);
+}
+
+.pcard__notshown .field {
+  margin: 0 var(--cv-space-3) var(--cv-space-2);
+}
+
+/* ---- Link rows ------------------------------------------------------- */
+
+.pcard__link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-2);
+  margin-bottom: var(--cv-space-2);
+  padding: var(--cv-space-2);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface);
+}
+
+/* Rows past the manifest's link limit are kept editable but marked. */
+.pcard__link-row--hidden {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.pcard__link-grip {
+  flex: none;
+  color: var(--cv-text-muted);
+  cursor: grab;
+}
+
+.pcard__link-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-primary-tint);
+  color: var(--cv-text);
+}
+
+.pcard__link-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.pcard__link-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cv-space-1);
+}
+
+.pcard__link-label {
+  font-size: var(--cv-fs-sm);
+}
+
+.pcard__link-fields .field-error {
+  margin-top: 0;
+}
+
+.pcard__link-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hint--warning {
+  color: var(--cv-warning);
+}
+
+/* ---- Photo ----------------------------------------------------------- */
+
+.pcard__photo {
+  margin-bottom: var(--cv-space-3);
+}
+
+.pcard__photo .field__label {
+  margin-bottom: var(--cv-space-2);
+}
+
+.pcard__photo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-3);
+  flex-wrap: wrap;
+}
+
+.pcard__photo-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--cv-border);
+  background: var(--cv-surface-sunken);
+}
+
+.pcard__photo-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-2);
+}
+
+.pcard__photo-upload {
+  cursor: pointer;
+  margin: 0;
+}
+
+.pcard__photo-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pcard__photo-upload:focus-within {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: 2px;
+}
+
+/* The cropper: a square frame with the image dragged under it. */
+.pcard__crop {
+  margin-bottom: var(--cv-space-2);
+  padding: var(--cv-space-3);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface-sunken);
+}
+
+.pcard__crop-frame {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  max-width: 100%;
+  margin: 0 auto var(--cv-space-3);
+  overflow: hidden;
+  border-radius: var(--cv-radius-sm);
+  background: repeating-conic-gradient(var(--cv-surface-hover) 0% 25%, var(--cv-surface) 0% 50%) 50% / 20px 20px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.pcard__crop-frame:active {
+  cursor: grabbing;
+}
+
+.pcard__crop-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform: translate(-50%, -50%) translate(var(--ox, 0px), var(--oy, 0px)) scale(var(--zoom, 1));
+}
+
+.pcard__crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-2);
+  max-width: 260px;
+  margin: 0 auto var(--cv-space-3);
+  color: var(--cv-text-muted);
+  font-size: var(--cv-fs-xs);
+  font-weight: 600;
+}
+
+.pcard__crop-zoom input[type='range'] {
+  flex: 1;
+  accent-color: var(--cv-primary);
+}
+
+.pcard__crop-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--cv-space-2);
+}

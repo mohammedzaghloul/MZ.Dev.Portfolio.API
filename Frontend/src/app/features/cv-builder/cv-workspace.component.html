@@ -306,64 +306,18 @@
           @switch (tab()) {
             <!-- ---------- Content ---------- -->
             @case ('content') {
-              <article class="card" id="card-profile">
-                <!-- Profile has no heading of its own â€” its fields *are* the
-                     identity block â€” so it keeps a plain header rather than the
-                     editable-heading one every real section uses. -->
-                <button type="button" class="card__head card__head--plain" (click)="toggleCard('profile')">
-                  <span class="card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <circle cx="12" cy="8" r="3.6" />
-                      <path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0" />
-                    </svg>
-                  </span>
-                  <span class="card__title">Profile &amp; contact</span>
-                  <span class="card__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                  </span>
-                </button>
-                @if (isCardOpen('profile')) {
-                  <div class="card__body">
-                    <label class="field">
-                      <span class="field__label">Full name</span>
-                      <input #nameInput class="field__input" type="text" placeholder="Full name"
-                        [ngModel]="data().fullName"
-                        (ngModelChange)="patchData({ fullName: $event })" />
-                    </label>
-                    <label class="field">
-                      <span class="field__label">Job title</span>
-                      <input class="field__input" type="text" placeholder="e.g. Frontend Developer"
-                        [ngModel]="data().title"
-                        (ngModelChange)="patchData({ title: $event })" />
-                    </label>
-                    <label class="field">
-                      <span class="field__label">Email</span>
-                      <input class="field__input" type="email" placeholder="name@email.com"
-                        [ngModel]="data().email"
-                        (ngModelChange)="patchData({ email: $event })" />
-                    </label>
-                    <label class="field">
-                      <span class="field__label">Phone</span>
-                      <input class="field__input" type="text" placeholder="+00 000 000 0000"
-                        [ngModel]="data().phone"
-                        (ngModelChange)="patchData({ phone: $event })" />
-                    </label>
-                    <label class="field">
-                      <span class="field__label">Location</span>
-                      <input class="field__input" type="text" placeholder="City, Country"
-                        [ngModel]="data().location"
-                        (ngModelChange)="patchData({ location: $event })" />
-                    </label>
-                    <label class="field">
-                      <span class="field__label">LinkedIn</span>
-                      <input class="field__input" type="text" placeholder="linkedin.com/in/username"
-                        [ngModel]="data().linkedin" (ngModelChange)="patchData({ linkedin: $event })" />
-                    </label>
-                  </div>
-                }
-              </article>
+              <!-- Profile has no heading of its own — its fields *are* the
+                   identity block — so it keeps a plain header rather than the
+                   editable-heading one every real section uses. The card shows
+                   exactly what the selected template's manifest allows and
+                   never deletes what it cannot show. -->
+              <app-cv-profile-card
+                #profileCard
+                [data]="data()"
+                [templateId]="doc().template"
+                [open]="isCardOpen('profile')"
+                (toggle)="toggleCard('profile')"
+                (patchData)="patchData($event)" />
 
               <article class="card" id="card-summary">
                 <ng-container [ngTemplateOutlet]="sectionHead" [ngTemplateOutletContext]="{ key: 'summary' }" />

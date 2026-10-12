@@ -1,0 +1,340 @@
+<article class="card" id="card-profile">
+  <!-- The header is a row of controls, not one big button: the Tips button
+       inside it must stay a real, separately focusable control. The main
+       button toggles the card; the chevron mirrors it for the eye. -->
+  <div class="card__head card__head--plain">
+    <button type="button" class="card__main" (click)="toggle.emit()" [attr.aria-expanded]="open()">
+      <span class="card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="3.6" />
+          <path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0" />
+        </svg>
+      </span>
+      <span class="card__title">{{ strings.cardTitle }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="pcard__tips-btn"
+      [attr.aria-expanded]="tipsOpen()"
+      [attr.aria-label]="strings.tips"
+      (click)="tipsOpen.set(!tipsOpen())">
+      {{ strings.tips }}
+    </button>
+
+    <span class="card__chev" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6"/>
+      </svg>
+    </span>
+  </div>
+
+  @if (open()) {
+    <div class="card__body pcard">
+      <!-- Full name -->
+      <label class="field">
+        <span class="field__label">{{ strings.fullName }}</span>
+        <input #fullNameInput class="field__input" type="text" [placeholder]="strings.fullNamePlaceholder"
+          [ngModel]="data().fullName" (ngModelChange)="patchField('fullName', $event)" />
+        <span class="field__helper">{{ strings.fullNameHelper }}</span>
+      </label>
+
+      <!-- Professional title -->
+      <label class="field">
+        <span class="field__label">{{ strings.title }}</span>
+        <input class="field__input" type="text" [placeholder]="strings.titlePlaceholder"
+          [ngModel]="data().title" (ngModelChange)="patchField('title', $event)" />
+        <span class="field__helper">{{ strings.titleHelper }}</span>
+      </label>
+
+      @if (tipsOpen()) {
+        <div class="pcard__tips" role="note">
+          <p>{{ strings.tipsBody }}</p>
+        </div>
+      }
+
+      <!-- Photo: only when the selected template has a photo slot. -->
+      @if (photoSupported()) {
+        <div class="pcard__photo">
+          <span class="field__label">{{ strings.photo }}</span>
+
+          @if (cropImage(); as image) {
+            <!-- Crop to a square: drag to position, the slider to zoom. -->
+            <div class="pcard__crop">
+              <div
+                class="pcard__crop-frame"
+                (pointerdown)="onCropPointerDown($event)"
+                (pointermove)="onCropPointerMove($event)"
+                (pointerup)="onCropPointerUp($event)"
+                (pointercancel)="onCropPointerUp($event)">
+                <img
+                  class="pcard__crop-img"
+                  [src]="image.url"
+                  alt=""
+                  draggable="false"
+                  [style.width.px]="cropBaseWidth()"
+                  [style.height.px]="cropBaseHeight()"
+                  [style.--ox]="cropOffsets().x + 'px'"
+                  [style.--oy]="cropOffsets().y + 'px'"
+                  [style.--zoom]="cropZoom()" />
+              </div>
+              <label class="pcard__crop-zoom">
+                <span>{{ strings.photoCropZoom }}</span>
+                <input type="range" min="1" max="3" step="0.05"
+                  [ngModel]="cropZoom()" (ngModelChange)="cropZoom.set($event)" />
+              </label>
+              <div class="pcard__crop-actions">
+                <button type="button" class="btn btn--primary btn--sm" [disabled]="photoBusy()" (click)="saveCrop()">
+                  {{ photoBusy() ? strings.photoBusy : strings.photoCropSave }}
+                </button>
+                <button type="button" class="btn btn--secondary btn--sm" [disabled]="photoBusy()" (click)="cancelCrop()">
+                  {{ strings.photoCropCancel }}
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="pcard__photo-row">
+              @if (data().photo?.url; as url) {
+                <img class="pcard__photo-thumb" [src]="url" alt="" />
+              }
+              <div class="pcard__photo-actions">
+                <label class="btn btn--secondary btn--sm pcard__photo-upload">
+                  <input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onPhotoFile($event)" />
+                  {{ data().photo?.url ? strings.photoReplace : strings.photoUpload }}
+                </label>
+                @if (data().photo?.url) {
+                  <button type="button" class="btn btn--ghost btn--danger btn--sm" (click)="removePhoto()">
+                    {{ strings.photoRemove }}
+                  </button>
+                }
+              </div>
+            </div>
+            <p class="hint">{{ strings.photoHelper }}</p>
+            <p class="hint">{{ strings.photoPrivacy }}</p>
+          }
+
+          @if (photoError(); as error) {
+            <p class="field-error" role="alert">{{ error }}</p>
+          }
+        </div>
+      }
+
+      <!-- Email -->
+      <label class="field">
+        <span class="field__label">{{ strings.email }}</span>
+        <input class="field__input" type="email" [placeholder]="strings.emailPlaceholder"
+          [ngModel]="data().email" (ngModelChange)="patchField('email', $event)" />
+      </label>
+
+      <!-- Phone -->
+      <label class="field">
+        <span class="field__label">{{ strings.phone }}</span>
+        <input class="field__input" type="text" [placeholder]="strings.phonePlaceholder"
+          [ngModel]="data().phone" (ngModelChange)="patchField('phone', $event)" />
+      </label>
+
+      <!-- Location -->
+      <label class="field">
+        <span class="field__label">{{ strings.location }}</span>
+        <input class="field__input" type="text" [placeholder]="strings.locationPlaceholder"
+          [ngModel]="data().location" (ngModelChange)="patchField('location', $event)" />
+      </label>
+
+      <!-- Personal details: only the ones the selected template renders. -->
+      <div class="pcard__section">
+        <div class="pcard__section-head">
+          <span class="field__label">Personal details</span>
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm"
+            [attr.aria-expanded]="detailsPickerOpen()"
+            (click)="detailsPickerOpen.set(!detailsPickerOpen())">
+            {{ strings.detailsAdd }}
+          </button>
+        </div>
+
+        @if (detailsPickerOpen()) {
+          <div class="pcard__picker">
+            @for (key of visibleAvailableDetailKeys(); track key) {
+              <button type="button" class="pcard__picker-item" (click)="addDetail(key)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="detailIcon(key)" /></svg>
+                <span>{{ detailLabel(key) }}</span>
+              </button>
+            }
+            @if (availableDetailKeys().length > 4) {
+              <button
+                type="button"
+                class="pcard__picker-more"
+                (click)="detailsExpanded.set(!detailsExpanded())">
+                {{ detailsExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
+              </button>
+            }
+          </div>
+          <p class="hint">{{ strings.detailsNote }}</p>
+        }
+
+        @for (key of shownDetailKeys(); track key) {
+          <label class="field">
+            <span class="field__label">{{ detailLabel(key) }}</span>
+            <span class="field__control">
+              <input class="field__input" type="text"
+                [ngModel]="detailValues()[key]" (ngModelChange)="setDetail(key, $event)" />
+              <button
+                type="button"
+                class="btn btn--ghost btn--danger btn--icon"
+                [attr.aria-label]="strings.detailsRemove + ' ' + detailLabel(key)"
+                (click)="removeDetail(key)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </span>
+          </label>
+        }
+
+        <!-- Details the current template cannot render: kept, still editable. -->
+        @if (hiddenDetailKeys().length) {
+          <div class="pcard__notshown">
+            <button
+              type="button"
+              class="pcard__notshown-head"
+              [attr.aria-expanded]="notShownOpen()"
+              (click)="notShownOpen.set(!notShownOpen())">
+              <span>{{ strings.detailsNotShown }} ({{ hiddenDetailKeys().length }})</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            @if (notShownOpen()) {
+              <p class="hint">{{ strings.detailsNotShownBody }}</p>
+              @for (key of hiddenDetailKeys(); track key) {
+                <label class="field">
+                  <span class="field__label">{{ detailLabel(key) }}</span>
+                  <span class="field__control">
+                    <input class="field__input" type="text"
+                      [ngModel]="detailValues()[key]" (ngModelChange)="setDetail(key, $event)" />
+                    <button
+                      type="button"
+                      class="btn btn--ghost btn--danger btn--icon"
+                      [attr.aria-label]="strings.detailsRemove + ' ' + detailLabel(key)"
+                      (click)="removeDetail(key)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </span>
+                </label>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Links / social profiles -->
+      <div class="pcard__section">
+        <div class="pcard__section-head">
+          <span class="field__label">{{ strings.linksTitle }}</span>
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm"
+            [attr.aria-expanded]="linkPickerOpen()"
+            (click)="linkPickerOpen.set(!linkPickerOpen()); linkSearch.set('')">
+            {{ strings.linksAdd }}
+          </button>
+        </div>
+
+        @if (linkPickerOpen()) {
+          <div class="pcard__picker">
+            <input
+              class="field__input pcard__picker-search"
+              type="search"
+              [placeholder]="strings.linksSearchPlaceholder"
+              [ngModel]="linkSearch()"
+              (ngModelChange)="linkSearch.set($event)" />
+            <div class="pcard__picker-list">
+              @for (type of filteredLinkTypes(); track type.id) {
+                <button type="button" class="pcard__picker-item" (click)="addLink(type.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="type.icon.d" /></svg>
+                  <span>{{ type.label }}</span>
+                </button>
+              }
+              @if (!filteredLinkTypes().length) {
+                <p class="hint">{{ strings.linksSearchEmpty }}</p>
+              }
+            </div>
+          </div>
+        }
+
+        @for (link of links(); track $index; let i = $index) {
+          <div class="pcard__link-row" [class.pcard__link-row--hidden]="i >= linkMax()">
+            <span class="pcard__link-grip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" />
+                <circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" />
+                <circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
+              </svg>
+            </span>
+            <span class="pcard__link-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path [attr.d]="linkIcon(link.type).d" /></svg>
+            </span>
+            <span class="pcard__link-fields">
+              <input
+                class="field__input"
+                type="text"
+                [placeholder]="linkTypeOf(link).placeholder"
+                [ngModel]="link.value"
+                (ngModelChange)="setLinkValue(i, $event)"
+                (blur)="commitLinkValue(i)" />
+              <input
+                class="field__input pcard__link-label"
+                type="text"
+                [placeholder]="strings.linksLabelPlaceholder"
+                [ngModel]="link.label"
+                (ngModelChange)="setLinkLabel(i, $event)" />
+              @if (linkError(i); as error) {
+                <span class="field-error">{{ error }}</span>
+              }
+            </span>
+            <span class="pcard__link-actions">
+              <button
+                type="button"
+                class="btn btn--ghost btn--icon btn--sm"
+                [disabled]="i === 0"
+                [attr.aria-label]="strings.linksMoveUp + ' ' + linkTypeOf(link).label"
+                (click)="moveLink(i, -1)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn--ghost btn--icon btn--sm"
+                [disabled]="i === links().length - 1"
+                [attr.aria-label]="strings.linksMoveDown + ' ' + linkTypeOf(link).label"
+                (click)="moveLink(i, 1)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn--ghost btn--danger btn--icon btn--sm"
+                [attr.aria-label]="strings.linksRemove + ' ' + linkTypeOf(link).label"
+                (click)="removeLink(i)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </span>
+          </div>
+        }
+
+        @if (links().length) {
+          <p class="hint">{{ strings.linksUsing(links().length, linkMax()) }}</p>
+          @if (hiddenLinkCount()) {
+            <p class="hint hint--warning">{{ strings.linksOverflow(linkMax()) }}</p>
+          }
+        }
+      </div>
+    </div>
+  }
+</article>
