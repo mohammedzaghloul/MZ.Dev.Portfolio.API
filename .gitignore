@@ -70,3 +70,8 @@ backend/**/wwwroot/uploads/
 
 # Duplicate copies kept only as a scratch reference
 files/
+
+# Local test credentials for scripts/cv-e2e-provision.ps1 (E2E_EMAIL /
+# E2E_PASSWORD). Never commit these.
+.env.local
+.env.*.local
