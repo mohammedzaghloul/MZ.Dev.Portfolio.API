@@ -178,6 +178,26 @@ export class CvWorkspaceComponent implements OnInit {
   }
 
   /**
+   * Reveals the custom section.
+   *
+   * There is no separate "add section" data model - the section list is the
+   * document's own `sectionOrder`, and a custom section is one of its entries.
+   * This makes it visible and scrolls to it, which is what pressing the button
+   * is asking for.
+   */
+  addCustomSection(): void {
+    const key = 'custom' as CvSectionKey;
+    if (!this.design().sectionOrder.includes(key)) {
+      this.setDesign({ sectionOrder: [...this.design().sectionOrder, key] });
+    }
+    this.openCards.update((open) => new Set(open).add(key));
+    this.tab.set('content');
+    afterNextRender(() => {
+      document.getElementById(`card-${key}`)?.scrollIntoView({ block: 'nearest' });
+    }, { injector: this.injector });
+  }
+
+  /**
    * Which Content cards are expanded.
    *
    * Only the profile card starts open. Opening all eight at once pushes the
@@ -562,6 +582,26 @@ export class CvWorkspaceComponent implements OnInit {
       // The blank-document tip has done its job the moment there is content.
       this.hideTipOnceContentExists();
 
+      // Undo / redo shortcuts. Bound on the document so they work wherever
+      // focus is, including inside a text field, and skipped while the user is
+      // typing in one so Ctrl+Z still means "undo my last word" in a text box.
+      const onKey = (event: KeyboardEvent): void => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        const key = event.key.toLowerCase();
+        if (key !== 'z' && key !== 'y') return;
+        const target = event.target as HTMLElement | null;
+        const typing = !!target && /^(INPUT|TEXTAREA)$/.test(target.tagName);
+        if (typing && key === 'z' && !event.shiftKey) return;
+        if (typing) return;
+        event.preventDefault();
+        if (key === 'y' || event.shiftKey) this.redo();
+        else this.undo();
+      };
+      const unbind = afterNextRender(() => {
+        document.addEventListener('keydown', onKey);
+        this.destroyRef.onDestroy(() => document.removeEventListener('keydown', onKey));
+      }, { injector: this.injector });
+
       // Reading both keeps the effect subscribed to the whole document.
       this.design().accent;
       current.data.fullName;
@@ -744,6 +784,61 @@ export class CvWorkspaceComponent implements OnInit {
       } catch {
         /* ignore */
       }
+    }
+  }
+
+  /** Total number of sections, so the last one's "move down" can be disabled. */
+  readonly sectionCountTotal = computed(() => this.design().sectionOrder.length);
+
+  /** Position of a section in the order, or -1 if it is not in the list. */
+  sectionIndex(key: string): number {
+    return this.design().sectionOrder.indexOf(key as CvSectionKey);
+  }
+
+  /**
+   * How many entries a list section holds, or 0 when it is not a list section.
+   *
+   * Only list sections get a count badge: putting "0" on Summary or Profile
+   * would imply they are missing something.
+   */
+  sectionCount(key: string): number {
+    const d = this.data() as unknown as Record<string, unknown>;
+    const len = (v: unknown): number => (Array.isArray(v) ? v.length : 0);
+    switch (key) {
+      case 'experience':
+        return len(d['experience']);
+      case 'education':
+        return len(d['education']);
+      case 'projects':
+        return len(d['projects']);
+      case 'skills':
+        return len(d['skills']);
+      case 'languages':
+        return len(d['languages']);
+      case 'certificates':
+        return len(d['certificates']);
+      default:
+        return 0;
+    }
+  }
+
+  /**
+   * True when a non-list section already holds something.
+   *
+   * Drives the small filled dot next to the title, so a glance down the list
+   * shows which sections are still empty.
+   */
+  isSectionFilled(key: string): boolean {
+    const d = this.data() as unknown as Record<string, unknown>;
+    const text = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+    switch (key) {
+      case 'profile':
+        return text(d['fullName']) || text(d['title']) || text(d['email']) ||
+               text(d['phone']) || text(d['location']) || text(d['linkedin']);
+      case 'summary':
+        return text(d['summary']);
+      default:
+        return false;
     }
   }
 
