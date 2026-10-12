@@ -52,6 +52,37 @@ type Tab = 'content' | 'style' | 'export' | 'import';
 
 const AUTOSAVE_DELAY_MS = 800;
 
+/**
+ * How many document snapshots undo keeps.
+ *
+ * Sixty is roughly the last few minutes of editing. Unbounded history on a
+ * document object graph is a slow leak, and nobody undoes further back than this.
+ */
+const HISTORY_LIMIT = 60;
+
+/**
+ * localStorage key for "the user closed the blank-document tip".
+ *
+ * A tip that comes back on every visit is noise, so the dismissal is remembered
+ * per browser rather than per session.
+ */
+const TIP_KEY = 'cv.tip.dismissed';
+
+/**
+ * Read the stored dismissal, defensively.
+ *
+ * localStorage throws outright when storage is blocked, which happens in some
+ * private-browsing modes. A tip that cannot be remembered still works; it just
+ * returns next time.
+ */
+function readTipDismissed(): boolean {
+  try {
+    return localStorage.getItem(TIP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 @Component({
   selector: 'app-cv-workspace',
   standalone: true,
@@ -78,6 +109,73 @@ export class CvWorkspaceComponent implements OnInit {
   readonly toast = signal<string | null>(null);
   readonly importError = signal<string | null>(null);
   readonly importing = signal(false);
+
+  /** Set when a save failed, so the status can offer a retry. */
+  readonly saveFailed = signal(false);
+
+  /**
+   * Whether there is an edit that has not reached the server yet.
+   *
+   * Distinct from `saving()`: this is "dirty", meaning changed since the last
+   * successful save, and it stays true through the request itself so the label
+   * does not flicker between two words mid-burst.
+   */
+  private lastPersisted = signal<CvDocument | null>(null);
+  readonly dirty = computed(() => this.doc() !== this.lastPersisted());
+
+  /**
+   * Undo / redo.
+   *
+   * A bounded stack of document snapshots. Snapshot-per-burst rather than
+   * snapshot-per-keystroke: `patch` coalesces, so one burst of typing is one
+   * entry, which is what a person means by "undo that".
+   */
+  private readonly undoStack: CvDocument[] = [];
+  private readonly redoStack: CvDocument[] = [];
+  readonly canUndo = signal(false);
+  readonly canRedo = signal(false);
+
+  /**
+   * Whether Download should be offered.
+   *
+   * Kept as a tooltip rather than a disabled button so there is no dead control
+   * to puzzle over - a disabled Download on an empty draft is exactly the state
+   * that read as broken.
+   */
+  readonly canDownload = computed(() => !!this.data().fullName?.trim() || !!this.doc().id);
+
+  private pushHistory(snapshot: CvDocument): void {
+    this.undoStack.push(snapshot);
+    // Bounded: a long editing session must not grow without limit.
+    if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift();
+    this.redoStack.length = 0;
+    this.canUndo.set(this.undoStack.length > 0);
+    this.canRedo.set(false);
+  }
+
+  undo(): void {
+    const previous = this.undoStack.pop();
+    if (!previous) return;
+    this.redoStack.push(this.doc());
+    this.applySnapshot(previous);
+    this.canUndo.set(this.undoStack.length > 0);
+    this.canRedo.set(true);
+  }
+
+  redo(): void {
+    const next = this.redoStack.pop();
+    if (!next) return;
+    this.undoStack.push(this.doc());
+    this.applySnapshot(next);
+    this.canUndo.set(true);
+    this.canRedo.set(this.redoStack.length > 0);
+  }
+
+  /** Re-runs the save that just failed. */
+  retrySave(): void {
+    this.saveFailed.set(false);
+    this.persist(false);
+  }
 
   /**
    * Which Content cards are expanded.
@@ -461,6 +559,9 @@ export class CvWorkspaceComponent implements OnInit {
       const current = this.doc();
       if (!this.loaded || !this.savePolicy.canAutosave()) return;
 
+      // The blank-document tip has done its job the moment there is content.
+      this.hideTipOnceContentExists();
+
       // Reading both keeps the effect subscribed to the whole document.
       this.design().accent;
       current.data.fullName;
@@ -513,15 +614,34 @@ export class CvWorkspaceComponent implements OnInit {
 
   /** Writes a partial patch into the document. */
   patch(partial: Partial<CvDocument>): void {
+    // Snapshot before the change, so undo returns to the state the user was in.
+    this.pushHistory(this.doc());
     this.doc.update((current) => ({ ...current, ...partial }));
+  }
+
+  /**
+   * Restores a snapshot taken by undo/redo.
+   *
+   * The id is preserved from the live document: history only holds content, so
+   * undoing must never turn a saved document back into an unsaved one and cause
+   * a duplicate row on the next autosave.
+   */
+  private applySnapshot(snapshot: CvDocument): void {
+    this.doc.update((current) => ({
+      ...snapshot,
+      id: current.id,
+      slug: current.slug,
+    }));
   }
 
   /** Writes a partial patch into `data`. */
   patchData(partial: Partial<CvData>): void {
+    this.pushHistory(this.doc());
     this.doc.update((current) => ({ ...current, data: { ...current.data, ...partial } }));
   }
 
   setDesign(partial: Partial<DesignSettings>): void {
+    this.pushHistory(this.doc());
     this.doc.update((current) => ({ ...current, design: { ...current.design, ...partial } }));
   }
 
@@ -594,6 +714,39 @@ export class CvWorkspaceComponent implements OnInit {
     setTimeout(() => this.nameInputRef()?.nativeElement.focus());
   }
 
+  /**
+   * Whether to show the "Start with your name" tip at the top of the left pane.
+   *
+   * Shown while the document is blank and the user has not closed it. Stored
+   * in localStorage so a dismissal sticks - a tip that reappears every visit
+   * is noise. Reading it defensively because localStorage throws in private
+   * browsing modes where storage is disabled.
+   */
+  readonly tipDismissed = signal(readTipDismissed());
+
+  readonly showTip = computed(() => !this.tipDismissed() && this.isBlank());
+
+  dismissTip(): void {
+    this.tipDismissed.set(true);
+    try {
+      localStorage.setItem(TIP_KEY, '1');
+    } catch {
+      // Storage unavailable: the tip simply returns next time.
+    }
+  }
+
+  /** Called on every edit so the tip leaves as soon as there is something to show. */
+  private hideTipOnceContentExists(): void {
+    if (!this.isBlank() && !this.tipDismissed()) {
+      this.tipDismissed.set(true);
+      try {
+        localStorage.setItem(TIP_KEY, '1');
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
   save(): void {
     this.savePolicy.onManualSave();
     if (this.autosaveTimer) {
@@ -624,12 +777,16 @@ export class CvWorkspaceComponent implements OnInit {
           return;
         }
         if (!silent) this.notify('Saved.');
+        this.saveFailed.set(false);
+        // Only now is the document "not dirty".
+        this.lastPersisted.set(this.doc());
       },
       error: (error: HttpErrorResponse) => {
         // A validation failure comes back as a problem-details document with a
         // per-field `errors` map and no top-level message. Reading only
         // `error.message` replaced that with "Saving failed", which told the
         // user nothing about what to fix.
+        this.saveFailed.set(true);
         this.notify(readSaveError(error), true);
       }
     });
@@ -638,7 +795,10 @@ export class CvWorkspaceComponent implements OnInit {
   downloadPdf(): void {
     const id = this.doc().id;
     if (!id) {
-      this.notify('Save the CV before downloading a PDF.', true);
+      // A draft has never been written, so downloading saves it first rather
+      // than refusing. Refusing left a permanently disabled primary button.
+      this.notify('Saving before download…');
+      this.persist(false);
       return;
     }
 

@@ -65,113 +65,128 @@
     }
   </ng-template>
 
-  <!-- ================= FlowCV Top Bar ================= -->
-  <header class="ws__bar">
-    <div class="ws__bar-left">
-      <button type="button" class="ws__back-btn" (click)="goBack()" title="Back to Resumes">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-        <span>Resumes</span>
-      </button>
+<!-- ================= Top bar =================
+         One row, fixed height. Left: back, title, save status, completeness.
+         Centre: the only two modes, Content and Customize.
+         Right: Undo, Redo, Import, and the primary Download.
 
-      <span class="ws__divider" aria-hidden="true"></span>
+         There is deliberately no Save button - saving is automatic - and Import
+         is not a tab, because it is an action, not a place. -->
+    <header class="ws__bar">
+      <div class="ws__bar-left">
+        <button type="button" class="ws__back-btn" (click)="goBack()" title="Back to Resumes">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span>Resumes</span>
+        </button>
 
-      <div class="ws__doc">
-        <label class="cv-sr-only" for="cv-title">Resume title</label>
-        <input
-          id="cv-title"
-          class="ws__title"
-          type="text"
-          placeholder="Untitled resume"
-          [ngModel]="doc().title"
-          (ngModelChange)="patch({ title: $event })" />
+        <span class="ws__divider" aria-hidden="true"></span>
+
+        <div class="ws__doc">
+          <label class="cv-sr-only" for="cv-title">Resume title</label>
+          <input
+            id="cv-title"
+            class="ws__title"
+            type="text"
+            placeholder="Untitled resume"
+            [ngModel]="doc().title"
+            (ngModelChange)="patch({ title: $event })" />
+
+          <!-- Fixed-width status. "Saving…" only appears past 400ms, so the bar
+               never reflows while a save is in flight. -->
+          <span
+            class="ws__status"
+            [class.ws__status--saving]="saving()"
+            [class.ws__status--saved]="!saving() && savedAt()"
+            [class.ws__status--failed]="saveFailed()"
+            role="status"
+            aria-live="polite">
+            @if (saveFailed()) {
+              <button type="button" class="ws__status-retry" (click)="retrySave()">Couldn’t save – Retry</button>
+            } @else if (saving()) {
+              Saving…
+            } @else if (dirty()) {
+              Unsaved changes
+            } @else if (savedAt()) {
+              Saved
+            } @else {
+              Draft
+            }
+          </span>
+        </div>
 
         <span
-          class="ws__status"
-          [class.ws__status--saving]="saving()"
-          [class.ws__status--saved]="!saving() && savedAt()"
-          aria-live="polite">
-          @if (saving()) {
-            Savingâ€¦
-          } @else if (savedAt()) {
-            Saved
-          } @else {
-            Draft
-          }
+          class="ws__ring ws__ring--bar"
+          role="img"
+          [attr.aria-label]="'Resume ' + completeness().percent + ' percent complete'"
+          [attr.title]="completeness().percent + '% complete' + (completenessHint() ? ' — ' + completenessHint() : '')">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="ws__ring-bg" cx="18" cy="18" r="15.5" />
+            <circle
+              class="ws__ring-fg"
+              cx="18" cy="18" r="15.5"
+              [attr.stroke-dasharray]="(completeness().percent / 100 * 97.4).toFixed(1) + ' 97.4'" />
+          </svg>
+          <span class="ws__ring-text">{{ completeness().percent }}</span>
         </span>
       </div>
-    </div>
 
-    <!-- Center: the workspace's own sections.
+      <!-- Centre: the two modes. Import and Download are actions, not modes, so
+           they live on the right where actions belong. -->
+      <nav class="ws__tabs" role="tablist" aria-label="Editor mode">
+        <button type="button" role="tab" class="ws__tab"
+          [class.active]="tab() === 'content'"
+          [attr.aria-selected]="tab() === 'content'"
+          (click)="tab.set('content')">
+          <span>Content</span>
+        </button>
+        <button type="button" role="tab" class="ws__tab"
+          [class.active]="tab() === 'style'"
+          [attr.aria-selected]="tab() === 'style'"
+          (click)="tab.set('style')">
+          <span>Customize</span>
+        </button>
+      </nav>
 
-         These are four peers the user moves between freely, not a linear flow,
-         so none of them is numbered. Numbering three of four left "Import"
-         stranded at the end with no badge, which read as a rendering bug. -->
-    <nav class="ws__step-tabs" role="tablist">
-      <button
-        type="button" role="tab" class="ws__step-tab"
-        [class.active]="tab() === 'content'"
-        [attr.aria-selected]="tab() === 'content'"
-        (click)="tab.set('content')">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-        </svg>
-        <span>Content</span>
-      </button>
+      <div class="ws__bar-right">
+        <button type="button" class="ws__icon-btn"
+          [disabled]="!canUndo()"
+          (click)="undo()"
+          title="Undo (Ctrl+Z)"
+          [attr.aria-label]="'Undo' + (canUndo() ? '' : ' - nothing to undo')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7v6h6" /><path d="M3 13a9 9 0 1 0 3-7.7L3 8" />
+          </svg>
+        </button>
 
-      <button
-        type="button" role="tab" class="ws__step-tab"
-        [class.active]="tab() === 'style'"
-        [attr.aria-selected]="tab() === 'style'"
-        (click)="tab.set('style')">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
-          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
-        </svg>
-        <span>Customize</span>
-      </button>
+        <button type="button" class="ws__icon-btn"
+          [disabled]="!canRedo()"
+          (click)="redo()"
+          title="Redo (Ctrl+Y)"
+          [attr.aria-label]="'Redo' + (canRedo() ? '' : ' - nothing to redo')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 7v6h-6" /><path d="M21 13a9 9 0 1 1-3-7.7L21 8" />
+          </svg>
+        </button>
 
-      <button
-        type="button" role="tab" class="ws__step-tab"
-        [class.active]="tab() === 'export'"
-        [attr.aria-selected]="tab() === 'export'"
-        (click)="tab.set('export')">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        <span>Download</span>
-      </button>
+        <button type="button" class="btn btn--secondary" (click)="tab.set('import')">
+          <span>Import</span>
+        </button>
 
-      <button
-        type="button" role="tab" class="ws__step-tab"
-        [class.active]="tab() === 'import'"
-        [attr.aria-selected]="tab() === 'import'"
-        (click)="tab.set('import')">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-        </svg>
-        <span>Import</span>
-      </button>
-    </nav>
-
-    <!-- Right: Quick actions -->
-    <!-- No "Sample Data" button here any more: the blank-sheet card in the preview
-         already offers "Load demo content", so the top bar carried the same
-         action twice and the duplication was what crowded the tabs off the
-         bar. -->
-    <div class="ws__bar-right">
-      <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="save()">
-        <span>Save</span>
-      </button>
-
-      <button type="button" class="btn btn--primary ws__download-btn" [disabled]="saving() || isNew()" (click)="downloadPdf()">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14" />
-        </svg>
-        <span>Download</span>
-      </button>
-    </div>
-  </header>
+        <!-- Primary. A draft with no id is saved on the way to the PDF rather
+             than refused, so there is no permanently disabled button. -->
+        <button type="button" class="btn btn--primary ws__download-btn"
+          [disabled]="saving()"
+          (click)="downloadPdf()"
+          [attr.title]="canDownload() ? 'Download as PDF' : 'Add your name before downloading'">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14" />
+          </svg>
+          <span>Download</span>
+        </button>
+      </div>
+    </header>
 
   <!-- ================= Body ================= -->
 
@@ -201,28 +216,6 @@
 
   <!-- Completeness. Sits above the two panes because it is the one piece of
        guidance that applies regardless of which tab or pane is open. -->
-  @if (completeness().percent < 100) {
-    <div class="ws__complete" role="status">
-      <span class="ws__complete-label">Resume</span>
-      <div
-        class="ws__complete-track"
-        role="progressbar"
-        [attr.aria-valuenow]="completeness().percent"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-label]="'Resume completeness ' + completeness().percent + ' percent'">
-        <div class="ws__complete-fill" [style.width.%]="completeness().percent"></div>
-      </div>
-      <span class="ws__complete-pct">{{ completeness().percent }}%</span>
-      @if (completenessHint(); as hint) {
-        <span class="ws__complete-hint">{{ hint }}</span>
-      }
-    </div>
-  } @else {
-    <p class="ws__complete ws__complete--done" role="status">
-      Your resume has every recommended section filled in.
-    </p>
-  }
 
   <div class="ws__body" [class.ws__body--previewing]="mobileView() === 'preview'">
     <!-- ---------- Left pane ---------- -->
@@ -235,21 +228,30 @@
           <button type="button" class="btn btn--secondary" (click)="reload()">Try again</button>
         </div>
       } @else {
-        <!-- Section rail: the pane is one long column of cards, so this is the
-             only way to reach a section without scrolling past every other one. -->
-        @if (tab() === 'content') {
-          <nav class="ws__rail" aria-label="Content sections">
-            @for (item of contentNav; track item.key) {
-              <button
-                type="button"
-                class="ws__rail-item"
-                [class.ws__rail-item--on]="isCardActive(item.key)"
-                (click)="jumpTo(item.key)">{{ item.label }}</button>
-            }
-          </nav>
+        <div class="ws__form-head">
+          <h2 class="ws__form-title">Sections</h2>
+        </div>
+
+        <!-- The only call to action for a blank document. It sits at the top of
+             the left pane rather than floating over the paper, so the template
+             itself is never covered. Gone for good once the user types anything
+             or closes it. -->
+        @if (tab() === 'content' && showTip()) {
+          <div class="ws__tip">
+            <button type="button" class="ws__tip-close" (click)="dismissTip()" [attr.aria-label]="'Dismiss tip'">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <p class="ws__tip-title">Start with your name</p>
+            <div class="ws__tip-actions">
+              <button type="button" class="ws__tip-link" (click)="loadDemo()">Load sample content</button>
+              <button type="button" class="ws__tip-link" (click)="tab.set('import')">Import a resume</button>
+            </div>
+          </div>
         }
 
-        <div class="ws__panel" role="tabpanel" #panelRef>
+          <div class="ws__panel" role="tabpanel" #panelRef>
           @switch (tab()) {
             <!-- ---------- Content ---------- -->
             @case ('content') {
@@ -865,34 +867,6 @@
           [scaleOverride]="zoomOverride()"
           (overflowChange)="overflows.set($event)" />
 
-        @if (isBlank()) {
-          <!-- A blank sheet has nothing to say for itself. This card says what
-               to do about it, floating over the page it is about. -->
-          <div class="ws__blank">
-            <span class="ws__blank-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M6 3.5h8.5L19 8v12.5H6z" />
-                <path d="M14 3.5V8h5M9 13h7M9 16.5h5" />
-              </svg>
-            </span>
-            <h2>This page is still blank</h2>
-            <p>
-              Start with your name on the left, load the demo content to see how a finished CV
-              looks, or bring in a resume you already have.
-            </p>
-            <div class="ws__blank-actions">
-              <button type="button" class="btn btn--primary" (click)="focusName()">
-                Start with your name
-              </button>
-              <button type="button" class="btn btn--secondary" (click)="loadDemo()">
-                Load demo content
-              </button>
-              <button type="button" class="btn btn--ghost" (click)="tab.set('import')">
-                Import a resume
-              </button>
-            </div>
-          </div>
-        }
       </div>
     </section>
   </div>
