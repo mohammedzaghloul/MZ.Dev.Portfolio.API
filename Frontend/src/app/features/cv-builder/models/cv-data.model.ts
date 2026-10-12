@@ -1,3 +1,17 @@
+import type { PersonalDetails } from './template-manifest';
+
+/** One link on the resume. `value` is stored normalised; see `cv-links.ts`. */
+export interface CvLink {
+  type: string;
+  value: string;
+  label?: string;
+}
+
+/** The profile photo. A URL, not bytes - the image lives in the uploads store. */
+export interface CvPhoto {
+  url: string;
+}
+
 export interface CvData {
   fullName: string;
   title: string;
@@ -12,6 +26,19 @@ export interface CvData {
   experience: { role: string; company: string; period: string; place: string; bullets: string[] }[];
   projects: { name: string; company: string; period: string; place: string; bullets: string[] }[];
   certificates: string[];
+
+  /**
+   * Additive fields. Every one of them is optional and defaults to empty, so a
+   * document written before they existed decodes to exactly the same thing it
+   * always did.
+   *
+   * Whether any of them is *shown* is the template manifest's decision, not
+   * this document's. Data for a field the current template cannot render is
+   * still here, and returns with a template that can.
+   */
+  photo?: CvPhoto;
+  personalDetails?: PersonalDetails;
+  links?: CvLink[];
 }
 
 export const SAMPLE_CV: CvData = {

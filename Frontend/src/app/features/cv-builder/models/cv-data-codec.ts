@@ -1,4 +1,5 @@
-import { CvData } from './cv-data.model';
+import { CvData, CvLink, CvPhoto } from './cv-data.model';
+import type { PersonalDetails } from './template-manifest';
 
 /**
  * Shapes used by the structured sections. They are derived from CvData so the
@@ -265,10 +266,81 @@ export interface StoredCv {
   projects?: string[];
   educations?: string[];
   languages?: string[];
+
+  /**
+   * JSON blob holding the fields that have no column of their own: the photo,
+   * the personal details and the link list.
+   *
+   * The backend already carries an unused `Profile` column for exactly this
+   * shape, so storing them here avoids a migration and an entity change. It is
+   * a plain string on the way in and out, and a malformed value decodes to
+   * empty rather than throwing - a CV must always open.
+   */
+  profile?: string;
+}
+
+/** The part of the document that lives inside the JSON blob. */
+export interface CvProfileExtras {
+  photo?: CvPhoto;
+  personalDetails?: PersonalDetails;
+  links?: CvLink[];
+}
+
+/**
+ * Reads the JSON blob.
+ *
+ * Defensive on purpose: this string came from a database and may be null, empty,
+ * or written by an older build. A CV must always open, so anything unparseable
+ * becomes empty extras rather than an exception.
+ */
+export function decodeProfileExtras(raw: string | null | undefined): CvProfileExtras {
+  if (!raw || !raw.trim()) return {};
+  try {
+    const parsed = JSON.parse(raw) as CvProfileExtras;
+    if (!parsed || typeof parsed !== 'object') return {};
+    return {
+      ...(parsed.photo && parsed.photo.url ? { photo: { url: String(parsed.photo.url) } } : {}),
+      ...(parsed.personalDetails && typeof parsed.personalDetails === 'object'
+        ? { personalDetails: parsed.personalDetails }
+        : {}),
+      ...(Array.isArray(parsed.links) ? { links: parsed.links } : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Reads the link list, folding the legacy single LinkedIn field into it.
+ *
+ * A CV saved before links existed has one `linkedInUrl` string and nothing
+ * else. Rather than showing it twice - once as the legacy field, once in the
+ * list - the legacy value is lifted into the list here. Once a document has its
+ * own `links`, that wins and the legacy field is left alone, so a document that
+ * genuinely had LinkedIn twice keeps both.
+ */
+export function decodeLinks(stored: StoredCv): CvLink[] {
+  const extras = decodeProfileExtras(stored.profile);
+  if (Array.isArray(extras.links)) return extras.links.filter((l) => !!l?.type);
+  const legacy = (stored.linkedInUrl ?? '').trim();
+  return legacy ? [{ type: 'linkedin', value: legacy }] : [];
+}
+
+/**
+ * Writes the link list back to the legacy field.
+ *
+ * An older reader of this data knows only `linkedInUrl`. Keeping the first
+ * LinkedIn link mirrored there means saving with a new build does not silently
+ * drop the field for anything still reading the old shape.
+ */
+export function legacyLinkedInFrom(links: readonly CvLink[] | undefined): string {
+  const linkedin = links?.find((l) => l?.type === 'linkedin');
+  return linkedin?.value ?? '';
 }
 
 /** Converts a stored CV into the structured object the template renders. */
 export function decodeCv(stored: StoredCv): CvData {
+  const extras = decodeProfileExtras(stored.profile);
   return {
     fullName: stored.fullName ?? '',
     title: stored.jobTitle ?? '',
@@ -282,25 +354,43 @@ export function decodeCv(stored: StoredCv): CvData {
     skills: decodeTextList(stored.skills),
     experience: decodeExperiences(stored.experiences),
     projects: decodeProjects(stored.projects),
-    certificates: decodeTextList(stored.certificates)
+    certificates: decodeTextList(stored.certificates),
+    ...extras,
+    links: decodeLinks(stored),
   };
 }
 
-/** Converts the structured object back into the flat stored shape. */
+/**
+ * Converts the structured object back into the flat stored shape.
+ *
+ * The blob is only written when it has something in it, so a CV that uses none
+ * of the new fields stores exactly the bytes it always did - which is what
+ * keeps every existing document byte-identical after a round trip.
+ */
 export function encodeCv(data: CvData): StoredCv {
+  const extras: CvProfileExtras = {};
+  if (data.photo?.url) extras.photo = { url: data.photo.url };
+  if (data.personalDetails && Object.keys(data.personalDetails).length) {
+    extras.personalDetails = data.personalDetails;
+  }
+  if (data.links?.length) extras.links = data.links;
+
+  const hasExtras = Object.keys(extras).length > 0;
+
   return {
     fullName: data.fullName,
     jobTitle: data.title,
     location: data.location,
     phone: data.phone,
     email: data.email,
-    linkedInUrl: data.linkedin,
+    linkedInUrl: legacyLinkedInFrom(data.links) || data.linkedin,
     summary: cleanCvText(data.summary),
     skills: encodeTextList(data.skills.join('\n')),
     certificates: encodeTextList(data.certificates.join('\n')),
     experiences: encodeExperiences(data.experience),
     projects: encodeProjects(data.projects),
     educations: encodeEducations(data.education),
-    languages: encodeLanguages(data.languages)
+    languages: encodeLanguages(data.languages),
+    ...(hasExtras ? { profile: JSON.stringify(extras) } : {}),
   };
 }
