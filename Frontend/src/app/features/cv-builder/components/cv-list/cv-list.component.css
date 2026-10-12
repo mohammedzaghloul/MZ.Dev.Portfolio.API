@@ -7,7 +7,9 @@
    ================================================================ */
 
 .list {
-  max-width: 1200px;
+  /* One container width for the header and the grid. They previously used
+     different widths, which left a dead strip down the right of the page. */
+  max-width: 1440px;
   margin: 0 auto;
   padding: 40px 32px 80px;
   box-sizing: border-box;
@@ -87,11 +89,16 @@
 /* Fixed 220px cards — same width as FlowCV                          */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 220px);
-  gap: 16px;
+  /* Fluid columns rather than a fixed 220px track. The action tiles then line
+     up with the resume cards instead of sitting in a narrower column, and the
+     thumbnails scale themselves from the measured width. */
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
   list-style: none;
   margin: 0;
   padding: 0;
+  /* Stops the last column from stretching a single card across the row. */
+  align-content: start;
 }
 
 /* ── Base Card ───────────────────────────────────────────────────── */
@@ -203,23 +210,31 @@
 .card__canvas {
   position: relative;
   width: 100%;
-  height: 311px;      /* 220 × 1.414 ≈ 311 */
+  /* True A4 ratio from the card width, rather than a fixed 311px that only
+     matched the old 220px column. */
+  aspect-ratio: 1 / 1.414;
   background: var(--cv-surface-sunken);
   display: grid;
   place-items: center;
   overflow: hidden;
   cursor: pointer;
   flex-shrink: 0;
+  /* The page is a picture of the document, not a control. Letting it take
+     pointer events meant a drag inside the thumbnail scrolled the page. */
+  pointer-events: none;
 }
 
 /* The white "paper" — inset ~10px all round, exact A4 proportions  */
 .card__sheet {
-  display: block;
-  width: 180px;       /* 220 − 20px margin on each side */
-  height: 255px;      /* 180 × 1.414 */
-  background: var(--cv-surface);
-  border-radius: 2px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  /* No background, radius or shadow: this was the dark inner frame that showed
+     around the page. The paper inside supplies its own edges. */
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
   transition: transform 0.18s ease;
 }
@@ -387,4 +402,62 @@
     width: 130px;
     height: 184px;
   }
+}
+
+/* ==================================================================
+   Blank-resume placeholder
+
+   Shown instead of the rendered page when a draft has no content. An
+   untouched draft renders as a flat white rectangle, which reads as a broken
+   image rather than an empty document. This is presentation only - the document
+   is untouched and nothing here is ever saved.
+   ================================================================== */
+
+.card__blank {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 14% 12%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7%;
+  background: var(--cv-surface);
+  border-radius: 2px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.12);
+  overflow: hidden;
+}
+
+.card__blank-line {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--cv-surface-sunken);
+}
+
+.card__blank-line--title {
+  height: 11px;
+  width: 62%;
+  background: var(--cv-surface-hover);
+}
+
+.card__blank-line--sub {
+  height: 7px;
+  width: 38%;
+}
+
+.card__blank-line--short {
+  width: 52%;
+}
+
+.card__blank-label {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 14%;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cv-text-muted);
 }

@@ -140,6 +140,41 @@
 /* Shared primitives                                                   */
 /* ================================================================== */
 
+/* ------------------------------------------------------------------
+   Scrollbars
+
+   Every scrollable region inside the builder picks these up, so the panes do
+   not show the platform's light scrollbars against dark surfaces. Width and
+   colour come from tokens; the hover state keeps enough contrast to find the
+   thumb without turning it into a bright bar.
+   ------------------------------------------------------------------ */
+
+.cv-scrollbars {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cv-border) transparent;
+}
+
+.cv-scrollbars::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.cv-scrollbars::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cv-scrollbars::-webkit-scrollbar-thumb {
+  background: var(--cv-border);
+  border: 3px solid transparent;
+  border-radius: var(--cv-radius-pill);
+  background-clip: content-box;
+}
+
+.cv-scrollbars::-webkit-scrollbar-thumb:hover {
+  background: var(--cv-text-muted);
+  background-clip: content-box;
+}
+
 .cv-sr-only {
   position: absolute;
   width: 1px;
