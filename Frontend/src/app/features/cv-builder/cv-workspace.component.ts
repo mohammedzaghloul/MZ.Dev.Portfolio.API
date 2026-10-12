@@ -44,6 +44,7 @@ import {
 } from './models/cv-document.model';
 import { CvSavePolicy } from './models/cv-save-policy';
 import { CvPreviewComponent } from './components/cv-preview/cv-preview.component';
+import { CvProfileCardComponent } from './components/profile-card/cv-profile-card.component';
 import { EntryListEditorComponent, EntrySpec } from './components/entry-list-editor/entry-list-editor.component';
 import { TemplateId, TEMPLATE_INFO, isTemplateReady, readyTemplateIds } from './components/templates';
 import { environment } from '../../../environments/environment';
@@ -86,7 +87,7 @@ function readTipDismissed(): boolean {
 @Component({
   selector: 'app-cv-workspace',
   standalone: true,
-  imports: [FormsModule, NgTemplateOutlet, CvPreviewComponent, EntryListEditorComponent],
+  imports: [FormsModule, NgTemplateOutlet, CvPreviewComponent, CvProfileCardComponent, EntryListEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cv-workspace.component.html',
   styleUrls: ['./cv-workspace.component.css', './cv-builder.tokens.css'],
@@ -758,7 +759,7 @@ export class CvWorkspaceComponent implements OnInit {
 
     // The input only exists once the card is rendered, so the focus has to
     // wait for the view rather than the current one.
-    setTimeout(() => this.nameInputRef()?.nativeElement.focus());
+    setTimeout(() => this.profileCardRef()?.focusFullName());
   }
 
   /**
@@ -1011,8 +1012,8 @@ export class CvWorkspaceComponent implements OnInit {
   /** The live pane, so the editor can re-measure after its own changes. */
   readonly previewRef = viewChild<CvPreviewComponent>('previewRef');
 
-  /** The name field, for the blank preview's "start typing" shortcut. */
-  readonly nameInputRef = viewChild<ElementRef<HTMLInputElement>>('nameInput');
+  /** The profile card, so the blank preview can focus its name input. */
+  readonly profileCardRef = viewChild<CvProfileCardComponent>('profileCard');
 
   /** Allows manual zoom override in the preview pane. */
   readonly zoomOverride = signal<number | null>(null);

@@ -82,6 +82,21 @@ export class CvApiService {
     form.append('file', file, file.name);
     return this.http.post<Record<string, unknown>>(`${this.baseUrl}/upload`, form);
   }
+
+  /**
+   * Uploads a prepared photo and returns its URL.
+   *
+   * The photo is a reference, not bytes: the CV document stores only this
+   * URL, so the document stays small and the image lives in the same uploads
+   * store every other attachment already uses.
+   */
+  uploadPhoto(file: File): Observable<{ url: string }> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<{ url: string }>(`${environment.apiUrl}/attachment/upload`, form, {
+      params: new HttpParams().set('kind', 'uploads')
+    });
+  }
 }
 
 /**
