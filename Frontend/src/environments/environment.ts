@@ -2,6 +2,9 @@ export const environment = {
   production: false,
   // Absolute origin of the site itself, used for share links and QR codes.
   siteUrl: 'http://localhost:4200',
+  // Registers the test-only fixture templates. On in the e2e build only, so
+  // the fixtures can exercise the editor without ever shipping.
+  fixtureTemplates: false,
   // Base URL of the ASP.NET Core API.
   apiUrl: 'http://localhost:5275/api',
   // Matches environment.prod.ts — the same user must get the same share link

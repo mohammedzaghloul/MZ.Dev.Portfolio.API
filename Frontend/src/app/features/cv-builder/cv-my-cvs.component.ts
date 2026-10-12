@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { CvApiRecord, CvApiService } from './services/cv-api.service';
-import { TemplateId } from './components/templates';
+
 import { CvListComponent } from './components/cv-list/cv-list.component';
 import { CvTemplateGalleryComponent } from './components/cv-template-gallery/cv-template-gallery.component';
 
@@ -150,7 +150,7 @@ export class CvMyCvsComponent implements OnInit {
     this.router.navigate(['/cv/create']);
   }
 
-  onTemplateChosen(templateId: TemplateId): void {
+  onTemplateChosen(templateId: string): void {
     this.router.navigate(['/cv/create'], { queryParams: { template: templateId } });
   }
 
