@@ -44,10 +44,20 @@ namespace Link.Dev.Profolie.Api.ExMethod
             // Fail fast when no signing key is configured — silently falling back
             // to a hardcoded secret would let anyone who reads the source mint
             // valid tokens.
-            if (string.IsNullOrWhiteSpace(jwt.Secret) || jwt.Secret.Length < 32)
+            //
+            // The floor is 64 characters, not 32. TokenService signs with
+            // SecurityAlgorithms.HmacSha512, which requires a key of at least
+            // 512 bits — 64 bytes of UTF-8. Checking 32 let a key half the
+            // required size pass startup and then throw IDX10720 on the first
+            // sign, from inside the JWT stack, on an authenticated request: so
+            // every login failed with an opaque "We could not sign you in right
+            // now" and the cause was nowhere near the message. Validate against
+            // what the algorithm actually needs.
+            if (string.IsNullOrWhiteSpace(jwt.Secret) || jwt.Secret.Length < 64)
                 throw new InvalidOperationException(
-                    "Jwt:Secret is missing or shorter than 32 characters. Configure it with " +
-                    "'dotnet user-secrets' or the Jwt__Secret environment variable.");
+                    "Jwt:Secret is missing or shorter than 64 characters, which HMAC-SHA512 requires " +
+                    "(512 bits). Configure it with 'dotnet user-secrets' or the Jwt__Secret " +
+                    "environment variable.");
 
             services.Configure<JwtOptions>(jwtSection);
 
