@@ -2055,3 +2055,176 @@ textarea.field__input {
   .ws__bar-right { display: none; }
   .ws__status { width: 92px; }
 }
+
+/* ==================================================================
+   Section rows - one level, no pill inside a card
+
+   Each section is a single row with one border. The row is the control:
+   the whole title area opens it, the actions sit to its right.
+   ================================================================== */
+
+.srow {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-1);
+  margin: 0 var(--cv-space-4) var(--cv-space-2);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface-sunken);
+  transition: border-color var(--cv-transition-fast), background var(--cv-transition-fast);
+}
+
+.srow:hover {
+  border-color: var(--cv-primary);
+  background: var(--cv-surface-hover);
+}
+
+.srow--open {
+  border-color: var(--cv-primary);
+  background: var(--cv-surface-hover);
+}
+
+.srow--hidden .srow__title,
+.srow--hidden .srow__icon {
+  opacity: 0.5;
+}
+
+.srow__grip {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-start: var(--cv-space-2);
+  color: var(--cv-text-muted);
+  cursor: grab;
+}
+
+.srow__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-2);
+  min-height: 44px;
+  padding: var(--cv-space-2) var(--cv-space-1);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.srow__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--cv-primary);
+}
+
+.srow__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.srow__title {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--cv-radius-sm);
+  background: none;
+  color: var(--cv-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--cv-fs-md);
+  padding: 4px 6px;
+}
+
+.srow__title:hover { border-color: var(--cv-border); }
+
+.srow__count {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--cv-radius-pill);
+  background: var(--cv-surface);
+  color: var(--cv-text-dim);
+  font-size: var(--cv-fs-xs);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.srow__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cv-success);
+}
+
+.srow__chev {
+  display: inline-flex;
+  flex: none;
+  color: var(--cv-text-muted);
+  transition: transform var(--cv-transition-fast);
+}
+
+.srow--open .srow__chev { transform: rotate(90deg); }
+
+.srow__act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: var(--cv-radius-sm);
+  background: none;
+  color: var(--cv-text-muted);
+  cursor: pointer;
+}
+
+.srow__act:hover:not(:disabled) {
+  background: var(--cv-surface);
+  color: var(--cv-text);
+}
+
+.srow__act:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ---- Add section ---- */
+
+.srow-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cv-space-2);
+  width: calc(100% - var(--cv-space-4) * 2);
+  margin: var(--cv-space-1) var(--cv-space-4) var(--cv-space-4);
+  min-height: 44px;
+  border: 1px dashed var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: none;
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.srow-add:hover {
+  border-color: var(--cv-primary);
+  color: var(--cv-text);
+  background: var(--cv-surface-hover);
+}
+
+/* Visible focus on every part of a row. */
+.srow :where(button, input):focus-visible {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: 2px;
+}
