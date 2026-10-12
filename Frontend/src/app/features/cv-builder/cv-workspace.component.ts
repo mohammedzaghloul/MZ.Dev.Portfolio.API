@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -206,7 +206,7 @@ export class CvWorkspaceComponent implements OnInit {
    * accordion is for. Each section opens when it is the one being edited.
    *
    * Keyed by string rather than by `CvSectionKey` because the profile card is
-   * an editor concern, not a section of the document — it has no counterpart
+   * an editor concern, not a section of the document â€” it has no counterpart
    * in the rendered page.
    */
   readonly openCards = signal(new Set<string>(['profile']));
@@ -270,7 +270,7 @@ export class CvWorkspaceComponent implements OnInit {
    * Closes the heading input, which is what "Done" and Enter are for.
    *
    * The text is already saved on every keystroke, so there is nothing to write
-   * — this just takes focus off the field so the editing affordances go away.
+   * â€” this just takes focus off the field so the editing affordances go away.
    * Focusing whatever is currently focused also covers the Done button itself,
    * which is the common case.
    *
@@ -410,7 +410,7 @@ export class CvWorkspaceComponent implements OnInit {
    * Sets one override on one section, or clears it when `value` is nullish.
    *
    * A cleared field is deleted rather than stored as null, so "inherit" is
-   * represented by absence — the same shape `normalizeDesign` hands back, and
+   * represented by absence â€” the same shape `normalizeDesign` hands back, and
    * what `hasOverride` counts.
    */
   setSectionOverride(
@@ -530,7 +530,7 @@ export class CvWorkspaceComponent implements OnInit {
     fields: [
       { key: 'role', label: 'Role', placeholder: 'Backend Developer' },
       { key: 'company', label: 'Company', placeholder: 'Company name' },
-      { key: 'period', label: 'Period', placeholder: '2021 – 2023' },
+      { key: 'period', label: 'Period', placeholder: '2021 â€“ 2023' },
       { key: 'place', label: 'Location', placeholder: 'Leave empty if unknown' }
     ],
     headingKeys: ['role', 'company'],
@@ -554,7 +554,7 @@ export class CvWorkspaceComponent implements OnInit {
     fields: [
       { key: 'degree', label: 'Degree', placeholder: 'BSc Computer Science' },
       { key: 'school', label: 'School', placeholder: 'University name' },
-      { key: 'period', label: 'Period', placeholder: '2016 – 2020' },
+      { key: 'period', label: 'Period', placeholder: '2016 â€“ 2020' },
       { key: 'place', label: 'Location', placeholder: 'Optional' }
     ],
     headingKeys: ['degree', 'school'],
@@ -573,34 +573,34 @@ export class CvWorkspaceComponent implements OnInit {
   private loaded = false;
 
   constructor() {
+    // Undo / redo shortcuts. Registered once here, on the document so they work
+    // wherever focus is, and torn down with the component.
+    //
+    // These must NOT live in the autosave effect: that effect runs on every
+    // document change, so registering there added a fresh keydown listener
+    // every time you typed. After a dozen edits a single Ctrl+Z fired a dozen
+    // undos.
+    const onKey = (event: KeyboardEvent): void => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      const key = event.key.toLowerCase();
+      if (key !== 'z' && key !== 'y') return;
+
+      // Inside a text field Ctrl+Z still means "undo my last word", so the
+      // editor-level undo stays out of the way.
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA)$/.test(target.tagName)) return;
+
+      event.preventDefault();
+      if (key === 'y' || event.shiftKey) this.redo();
+      else this.undo();
+    };
+    document.addEventListener('keydown', onKey);
+    this.destroyRef.onDestroy(() => document.removeEventListener('keydown', onKey));
     // Autosave. Every mutation flows through `doc`, so debouncing here covers
     // content edits, style changes and section visibility at once.
     effect(() => {
       const current = this.doc();
       if (!this.loaded || !this.savePolicy.canAutosave()) return;
-
-      // The blank-document tip has done its job the moment there is content.
-      this.hideTipOnceContentExists();
-
-      // Undo / redo shortcuts. Bound on the document so they work wherever
-      // focus is, including inside a text field, and skipped while the user is
-      // typing in one so Ctrl+Z still means "undo my last word" in a text box.
-      const onKey = (event: KeyboardEvent): void => {
-        if (!event.ctrlKey && !event.metaKey) return;
-        const key = event.key.toLowerCase();
-        if (key !== 'z' && key !== 'y') return;
-        const target = event.target as HTMLElement | null;
-        const typing = !!target && /^(INPUT|TEXTAREA)$/.test(target.tagName);
-        if (typing && key === 'z' && !event.shiftKey) return;
-        if (typing) return;
-        event.preventDefault();
-        if (key === 'y' || event.shiftKey) this.redo();
-        else this.undo();
-      };
-      const unbind = afterNextRender(() => {
-        document.addEventListener('keydown', onKey);
-        this.destroyRef.onDestroy(() => document.removeEventListener('keydown', onKey));
-      }, { injector: this.injector });
 
       // Reading both keeps the effect subscribed to the whole document.
       this.design().accent;
@@ -624,7 +624,7 @@ export class CvWorkspaceComponent implements OnInit {
 
     if (!id) {
       // A new draft starts blank. The gallery may hand over a template id as a
-      // query parameter; that is the only thing it passes on — never any
+      // query parameter; that is the only thing it passes on â€” never any
       // markup or content.
       const requested = this.route.snapshot.queryParamMap.get('template');
       this.doc.set(emptyCvDocument(isTemplateId(requested) ? requested : 'classic'));
@@ -640,6 +640,10 @@ export class CvWorkspaceComponent implements OnInit {
       .subscribe({
         next: (record) => {
           this.doc.set(documentFromStored(record));
+          // A document that has just come from the server is, by definition,
+          // saved. Without this the status reads "Unsaved changes" on every
+          // freshly loaded CV until the first edit.
+          this.lastPersisted.set(this.doc());
           this.loaded = true;
           this.loadError.set(null);
         },
@@ -775,6 +779,17 @@ export class CvWorkspaceComponent implements OnInit {
     }
   }
 
+  /**
+   * Hides the blank-document tip as soon as there is content.
+   *
+   * Its own effect rather than a line inside the autosave one: writing a signal
+   * from inside the autosave effect makes that effect depend on its own output,
+   * which is a good way to end up saving on a loop.
+   */
+  private readonly tipEffect = effect(() => {
+    this.hideTipOnceContentExists();
+  });
+
   /** Called on every edit so the tip leaves as soon as there is something to show. */
   private hideTipOnceContentExists(): void {
     if (!this.isBlank() && !this.tipDismissed()) {
@@ -855,26 +870,51 @@ export class CvWorkspaceComponent implements OnInit {
     const current = this.doc();
     if (this.saving()) return;
 
+    // Belt and braces against the save loop: a silent autosave with nothing
+    // changed since the last successful save is not worth a request. The
+    // primary fix is in the success handler, which stopped writing a new
+    // document object on every save; this stops the request even reaching the
+    // network if something else schedules one.
+    if (silent && !this.dirty()) return;
+
     this.saving.set(true);
     const request = current.id ? this.api.update(current.id, current) : this.api.create(current);
 
     request.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: (record) => {
-        // Read the document without re-triggering the autosave effect.
+        // Write the server's id and slug back, but ONLY when they actually
+        // changed.
+        //
+        // This used to be an unconditional `doc.update(...)`. Spreading the
+        // document produces a new object even when both fields are identical,
+        // and a new object is a new value for the autosave effect to see - so
+        // every successful save re-triggered the effect, which scheduled
+        // another save, which wrote again. The editor saved on a loop with
+        // nobody touching it. `untracked` only stops reads being tracked; it
+        // does nothing about the write, which is why the guard is here.
         untracked(() => {
-          this.doc.update((doc) => ({ ...doc, id: record.id, slug: record.slug }));
+          const doc = this.doc();
+          if (doc.id !== record.id || doc.slug !== record.slug) {
+            this.doc.update((d) => ({ ...d, id: record.id, slug: record.slug }));
+          }
           this.savedAt.set(new Date());
         });
+
+        // State first, navigation second.
+        //
+        // This used to navigate and `return` first, so on the very first save
+        // of a new CV - which is exactly when `current.id` is null - none of
+        // the lines below ran. `lastPersisted` was never set, so the document
+        // stayed permanently "dirty" and the status read "Unsaved changes"
+        // forever on a CV that had just been saved.
+        this.saveFailed.set(false);
+        this.lastPersisted.set(this.doc());
+        if (!silent) this.notify('Saved.');
 
         // A newly created CV has to move from /cv/create to the registered edit route.
         if (!current.id) {
           this.router.navigate(['/cv/edit', record.id], { replaceUrl: true });
-          return;
         }
-        if (!silent) this.notify('Saved.');
-        this.saveFailed.set(false);
-        // Only now is the document "not dirty".
-        this.lastPersisted.set(this.doc());
       },
       error: (error: HttpErrorResponse) => {
         // A validation failure comes back as a problem-details document with a
@@ -892,7 +932,7 @@ export class CvWorkspaceComponent implements OnInit {
     if (!id) {
       // A draft has never been written, so downloading saves it first rather
       // than refusing. Refusing left a permanently disabled primary button.
-      this.notify('Saving before download…');
+      this.notify('Saving before downloadâ€¦');
       this.persist(false);
       return;
     }
