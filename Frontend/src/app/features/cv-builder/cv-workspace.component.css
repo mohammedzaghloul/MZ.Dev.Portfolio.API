@@ -1599,10 +1599,19 @@ textarea.field__input {
    percentage is a desktop-scale cue rather than a phone one.
    ================================================================== */
 
-/* Declared here so it is display:none until the mobile media query opts
-   it back in. */
+/* Declared here so it is display:none on desktop, where both panes are
+   visible anyway. This block sits *after* the max-width:900px rule above, so
+   it needs its own media query to hand the display back - a bare `display:none`
+   at the same specificity would win on source order and hide the switch on
+   every phone. */
 .ws__viewswitch {
   display: none;
+}
+
+@media (max-width: 900px) {
+  .ws__viewswitch {
+    display: grid;
+  }
 }
 
 .ws__complete {
