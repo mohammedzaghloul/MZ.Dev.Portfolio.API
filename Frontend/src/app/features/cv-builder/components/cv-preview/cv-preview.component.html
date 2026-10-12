@@ -9,7 +9,7 @@
       <ng-container
         *ngComponentOutlet="
           component;
-          inputs: { data: data, design: design, scale: scale() }
+          inputs: { data: data(), design: design(), scale: scale() }
         "
       />
     </div>

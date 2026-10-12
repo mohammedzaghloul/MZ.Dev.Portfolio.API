@@ -55,6 +55,30 @@
   font-family: inherit;
 }
 
+/* Per-section overrides.
+
+   Each section is wrapped in a `.block` carrying that section's accent, size,
+   spacing and heading style; every rule below reads from it. `display: contents`
+   means the wrapper adds no box, so the layout is exactly what it was, while
+   custom properties and font-size still cascade through it.
+
+   Every `--sec-*` falls back to the page-level `--*`, which is what keeps an
+   untouched CV rendering identically to the reference. */
+.block {
+  display: contents;
+  font-size: var(--sec-fs, var(--fs, 11.5px));
+}
+
+.sec {
+  color: var(--sec-accent, var(--accent, #000));
+}
+
+/* A data attribute, not a custom property: a variable cannot choose between
+   `uppercase` and `none` by itself. */
+.block[data-heading='normal'] .sec,
+.block[data-heading='bold'] .sec { text-transform: none; }
+.block[data-heading='bold'] .sec { font-weight: 800; }
+
 .name {
   font-size: var(--name-size, 29px);
   font-weight: var(--name-weight, 700);
@@ -78,22 +102,22 @@
 }
 
 .sec {
-  font-size: 15px;
+  font-size: 1.3em;
   font-weight: 700;
   padding-bottom: 3px;
-  margin: calc(16px * var(--gap, 1)) 0 calc(8px * var(--gap, 1));
-  border-bottom: 1.5px solid var(--accent, #000);
-  color: var(--accent, #000);
+  margin: calc(16px * var(--sec-gap, var(--gap, 1))) 0 calc(8px * var(--sec-gap, var(--gap, 1)));
+  border-bottom: 1.5px solid var(--sec-accent, var(--accent, #000));
+  color: var(--sec-accent, var(--accent, #000));
   &.first { margin-top: 0; }
 }
 
-.item { margin-bottom: calc(10px * var(--gap, 1)); }
+.item { margin-bottom: calc(10px * var(--sec-gap, var(--gap, 1))); }
 .b { font-weight: 700; }
 
 .bullets {
   list-style: disc;
   padding-left: 14px;
-  li { margin-bottom: calc(2px * var(--gap, 1)); }
+  li { margin-bottom: calc(2px * var(--sec-gap, var(--gap, 1))); }
 }
 .main .bullets li { padding-left: 2px; }
 
@@ -101,7 +125,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: calc(7px * var(--gap, 1));
+  margin-bottom: calc(7px * var(--sec-gap, var(--gap, 1)));
 }
 .dots {
   display: inline-flex;

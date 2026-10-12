@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
@@ -28,9 +29,13 @@ import {
   CV_SPACING_OPTIONS,
   CvSectionKey,
   CV_ACCENT_PALETTE,
+  DEFAULT_SECTION_ICONS,
   DesignSettings,
+  HEADING_STYLE_OPTIONS,
+  SectionOverride,
   normalizeDesign
 } from './models/design-settings.model';
+import { CV_SECTION_ICONS, findSectionIcon } from './components/cv-section-icons';
 import {
   CvDocument,
   demoCvData,
@@ -40,7 +45,7 @@ import {
 import { CvSavePolicy } from './models/cv-save-policy';
 import { CvPreviewComponent } from './components/cv-preview/cv-preview.component';
 import { EntryListEditorComponent, EntrySpec } from './components/entry-list-editor/entry-list-editor.component';
-import { TemplateId, isTemplateReady } from './components/templates';
+import { TemplateId, TEMPLATE_INFO, isTemplateReady, readyTemplateIds } from './components/templates';
 import { environment } from '../../../environments/environment';
 
 type Tab = 'content' | 'style' | 'export' | 'import';
@@ -50,7 +55,7 @@ const AUTOSAVE_DELAY_MS = 800;
 @Component({
   selector: 'app-cv-workspace',
   standalone: true,
-  imports: [FormsModule, CvPreviewComponent, EntryListEditorComponent],
+  imports: [FormsModule, NgTemplateOutlet, CvPreviewComponent, EntryListEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cv-workspace.component.html',
   styleUrls: ['./cv-workspace.component.css', './cv-builder.tokens.css'],
@@ -93,6 +98,160 @@ export class CvWorkspaceComponent implements OnInit {
   readonly fontSizeOptions = CV_FONT_SIZE_OPTIONS;
   readonly spacingOptions = CV_SPACING_OPTIONS;
   readonly sectionKeys = CV_SECTION_KEYS;
+  readonly headingOptions = HEADING_STYLE_OPTIONS;
+
+  /** Which per-section style cards are open. All closed to start. */
+  readonly openStyleCards = signal(new Set<CvSectionKey>());
+
+  /** The section whose icon picker is showing. Only one at a time. */
+  readonly iconPickerFor = signal<CvSectionKey | null>(null);
+  readonly sectionIcons = CV_SECTION_ICONS;
+
+  /** The icon id for a section, or '' when the user switched it off. */
+  sectionIcon(key: CvSectionKey): string {
+    return this.design().sectionIcons[key] ?? '';
+  }
+
+  /**
+   * The heading text for the inline input.
+   *
+   * Kept as a method so the template never indexes a `Record` with the
+   * untyped `let-key` from the shared template, which strict templates reject.
+   */
+  headingFor(key: CvSectionKey): string {
+    return this.design().sectionLabels[key] ?? key;
+  }
+
+  /** Picks an icon, closing the picker so the grid does not cover the result. */
+  setSectionIcon(key: CvSectionKey, id: string): void {
+    this.setDesign({ sectionIcons: { ...this.design().sectionIcons, [key]: id } });
+    this.iconPickerFor.set(null);
+  }
+
+  /**
+   * Flips a section between showing its icon and showing none.
+   *
+   * Switching it back on restores the icon the section had rather than the
+   * built-in default, so hiding and unhiding is not destructive.
+   */
+  toggleSectionIcon(key: CvSectionKey): void {
+    const current = this.sectionIcon(key);
+    const restore = current || DEFAULT_SECTION_ICONS[key];
+    this.setDesign({ sectionIcons: { ...this.design().sectionIcons, [key]: current ? '' : restore } });
+  }
+
+  toggleIconPicker(key: CvSectionKey): void {
+    this.iconPickerFor.set(this.iconPickerFor() === key ? null : key);
+  }
+
+  isIconPickerOpen(key: CvSectionKey): boolean {
+    return this.iconPickerFor() === key;
+  }
+
+  /**
+   * Closes the heading input, which is what "Done" and Enter are for.
+   *
+   * The text is already saved on every keystroke, so there is nothing to write
+   * — this just takes focus off the field so the editing affordances go away.
+   * Focusing whatever is currently focused also covers the Done button itself,
+   * which is the common case.
+   *
+   * Only ever runs from a user gesture, so `document` is safe here even though
+   * the app is server-rendered.
+   */
+  headingDone(): void {
+    (document.activeElement as HTMLElement | null)?.blur();
+  }
+
+  /** The icon to draw for a section, or null when it is switched off. */
+  sectionIconFor(key: CvSectionKey) {
+    return findSectionIcon(this.sectionIcon(key));
+  }
+
+  /** The layouts the picker offers. Only slots with a renderer behind them. */
+  readonly templateIds = readyTemplateIds();
+  readonly templateInfo = TEMPLATE_INFO;
+
+  /** The scrolling pane the section rail scrolls, used by `jumpTo`. */
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panelRef');
+
+  /**
+   * The card the user is working in.
+   *
+   * Kept apart from `openCards` because more than one card can be open at once,
+   * and lighting up all of them in the rail says nothing about where the cursor
+   * is. Exactly one rail item is active at a time.
+   */
+  readonly activeCard = signal<string>('profile');
+
+  /**
+   * The Content cards, in the order they appear, for the section rail.
+   *
+   * The form pane is a single long column of collapsible cards, so without this
+   * the only way to reach "Certificates" is to scroll past six other cards. The
+   * rail lets the user open and scroll to one directly.
+   */
+  readonly contentNav: readonly { key: string; label: string }[] = [
+    { key: 'profile', label: 'Profile' },
+    { key: 'summary', label: 'Summary' },
+    { key: 'experience', label: 'Experience' },
+    { key: 'education', label: 'Education' },
+    { key: 'projects', label: 'Projects' },
+    { key: 'languages', label: 'Languages' },
+    { key: 'skills', label: 'Skills' },
+    { key: 'certificates', label: 'Certificates' }
+  ];
+
+  /**
+   * Switches the layout without touching the content or the design.
+   *
+   * A CV is free to change its template at any time: the stored id is the only
+   * thing that decides which component renders it, so swapping it re-renders the
+   * same document through a different layout. Leaving this to the gallery would
+   * mean abandoning a half-written CV to escape a layout the user did not like.
+   */
+  setTemplate(id: TemplateId): void {
+    if (id === this.doc().template) return;
+    this.patch({ template: id });
+    this.notify('Template changed.');
+  }
+
+  /** Switches to the Content tab, opens a card and scrolls it into view. */
+  jumpTo(key: string): void {
+    this.tab.set('content');
+    this.activeCard.set(key);
+
+    const next = new Set(this.openCards());
+    next.add(key);
+    this.openCards.set(next);
+
+    // The card only exists once the Content tab has rendered, so the scroll has
+    // to wait for the view rather than the signal. `focusName` waits the same
+    // way for its input.
+    //
+    // Deliberately not `behavior: 'smooth'`: a smooth scroll is a no-op wherever
+    // nothing drives the scroll animation (headless browsers, reduced-motion
+    // environments), and the jump then silently does nothing at all.
+    setTimeout(() =>
+      this.panelRef()?.nativeElement.querySelector(`#card-${key}`)?.scrollIntoView({ block: 'start' })
+    );
+  }
+
+  /** True for the single card the user is working in. */
+  isCardActive(key: string): boolean {
+    return this.activeCard() === key;
+  }
+
+  toggleStyleCard(key: CvSectionKey): void {
+    const next = new Set(this.openStyleCards());
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this.openStyleCards.set(next);
+  }
+
+  isStyleCardOpen(key: CvSectionKey): boolean {
+    return this.openStyleCards().has(key);
+  }
 
   /** Section labels, used by both the Content cards and the Style order list. */
   readonly sectionLabels: Record<CvSectionKey, string> = {
@@ -113,6 +272,55 @@ export class CvWorkspaceComponent implements OnInit {
     this.setDesign({
       sectionLabels: { ...this.design().sectionLabels, [key]: label }
     });
+  }
+
+  /* ---- Per-section style overrides ---------------------------------- */
+
+  /**
+   * The sections in the order the user arranged them, so the Style tab's list
+   * and the rail above the Content pane are the same sequence and can never
+   * disagree about what comes next.
+   */
+  readonly styledSections = computed(() => this.design().sectionOrder);
+
+  /** True when this section differs from the page defaults anywhere. */
+  hasOverride(key: CvSectionKey): boolean {
+    return Object.keys(this.design().sectionOverrides[key] ?? {}).length > 0;
+  }
+
+  /**
+   * Sets one override on one section, or clears it when `value` is nullish.
+   *
+   * A cleared field is deleted rather than stored as null, so "inherit" is
+   * represented by absence — the same shape `normalizeDesign` hands back, and
+   * what `hasOverride` counts.
+   */
+  setSectionOverride(
+    key: CvSectionKey,
+    field: keyof SectionOverride,
+    value: unknown
+  ): void {
+    const current: SectionOverride = { ...(this.design().sectionOverrides[key] ?? {}) };
+
+    if (value == null) {
+      delete current[field];
+    } else {
+      (current as Record<string, unknown>)[field] = value;
+    }
+
+    const sectionOverrides = { ...this.design().sectionOverrides };
+    if (Object.keys(current).length) sectionOverrides[key] = current;
+    else delete sectionOverrides[key];
+
+    this.setDesign({ sectionOverrides });
+  }
+
+  /** Puts a whole section back on the page defaults in one click. */
+  resetSectionStyle(key: CvSectionKey): void {
+    if (!this.hasOverride(key)) return;
+    const sectionOverrides = { ...this.design().sectionOverrides };
+    delete sectionOverrides[key];
+    this.setDesign({ sectionOverrides });
   }
 
   readonly isNew = computed(() => this.doc().id === null);
@@ -272,7 +480,11 @@ export class CvWorkspaceComponent implements OnInit {
   toggleCard(key: string): void {
     const next = new Set(this.openCards());
     if (next.has(key)) next.delete(key);
-    else next.add(key);
+    else {
+      next.add(key);
+      // Opening a card by its own header moves the rail with it.
+      this.activeCard.set(key);
+    }
     this.openCards.set(next);
   }
 

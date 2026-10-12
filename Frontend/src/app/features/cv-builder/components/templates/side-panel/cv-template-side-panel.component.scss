@@ -1,0 +1,245 @@
+/*
+ * "Side Panel": a full-bleed accent sidebar beside the main column.
+ *
+ * The accent does double duty here — it fills the sidebar, which then carries
+ * white text — and repeats on the main column's headings, company lines and
+ * bullet markers, so the two halves stay one design. Every value in the accent
+ * palette is dark, so white sidebar text keeps its contrast against all of them.
+ *
+ * The reset uses `:where()` for the same reason as the classic template: under
+ * Angular's emulated encapsulation `.side *` rewrites to `.side[_ng] *[_ng]`
+ * and would outrank every rule below it.
+ */
+:host { display: block; }
+
+.page-wrap {
+  --s: 1;
+  width: calc(794px * var(--s));
+  height: calc(1123px * var(--s));
+  overflow: hidden;
+}
+
+.page {
+  width: 794px;
+  height: 1123px;
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  background: #fff;
+  color: #111;
+  font-family: var(--font, 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif);
+  font-size: var(--fs, 11.5px);
+  line-height: 1.35;
+  transform: scale(var(--s));
+  transform-origin: top left;
+  overflow: hidden;
+  /* Set by the editor's preview pane only. Printed and exported sheets keep the
+     flat, shadowless edge. */
+  box-shadow: var(--cv-page-shadow, none);
+
+  :where(*) { box-sizing: border-box; margin: 0; padding: 0; }
+}
+
+/* The app's global stylesheet gives every h1-h4 a display face. The CV page is
+   printed on one typeface, so the headings take the template's own font —
+   otherwise the preview renders in the site's UI font and stops matching the
+   exported PDF. */
+.name,
+.sec { font-family: inherit; }
+
+/* Per-section overrides.
+
+   Each section is wrapped in a `.block` that carries that section's accent,
+   size, spacing and heading style, and every rule below reads from it. The
+   wrapper is `display: contents` so it adds no box of its own — the sections
+   lay out exactly as they did before, while custom properties and font-size
+   still cascade through it to the children.
+
+   `--sec-*` all fall back to the page-level `--*`, which is what makes an
+   untouched CV render identically to the reference. */
+.block {
+  display: contents;
+  font-size: var(--sec-fs, var(--fs, 11.5px));
+}
+
+.sec {
+  color: var(--sec-accent, var(--accent, #000));
+}
+
+/* The heading style is a data attribute rather than a custom property: a
+   variable cannot pick between `uppercase` and `none` on its own. */
+.block[data-heading='normal'] .sec,
+.block[data-heading='bold'] .sec { text-transform: none; }
+.block[data-heading='bold'] .sec { font-weight: 800; }
+
+/* ---------- sidebar ---------- */
+
+.side {
+  background: var(--accent, #000);
+  color: #fff;
+  padding: 38px 26px;
+}
+
+.name {
+  font-size: var(--name-size, 25px);
+  font-weight: var(--name-weight, 700);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.job {
+  font-size: var(--title-size, 13px);
+  font-weight: var(--title-weight, 400);
+  margin-top: 5px;
+  color: rgb(255 255 255 / 82%);
+}
+
+.contact {
+  list-style: none;
+  margin-top: calc(18px * var(--gap, 1));
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: calc(8px * var(--gap, 1));
+    font-size: 10px;
+    line-height: 1.4;
+    word-break: break-word;
+    color: rgb(255 255 255 / 90%);
+  }
+  svg { width: 11px; height: 11px; flex: none; margin-top: 1px; fill: #fff; opacity: 0.85; }
+}
+
+/* Sidebar headings go the other way from the main column's: white on the accent
+   fill, with a translucent rule instead of a solid accent one. */
+.side .sec {
+  font-size: 0.86em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  /* White unless this section has a colour of its own — see `sectionOwnAccent`.
+     The page accent would be black by default, i.e. invisible on the panel. */
+  color: var(--sec-own-accent, #fff);
+  margin: calc(20px * var(--sec-gap, var(--gap, 1))) 0 calc(10px * var(--sec-gap, var(--gap, 1)));
+  padding-bottom: 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sec-own-accent, #fff) 30%, transparent);
+  &.first { margin-top: 0; }
+}
+
+.summary {
+  font-size: 0.96em;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 88%);
+}
+
+.side .item {
+  margin-bottom: calc(11px * var(--sec-gap, var(--gap, 1)));
+  .b { font-weight: 700; font-size: 0.96em; }
+  div:not(.b) { font-size: 0.91em; line-height: 1.4; color: rgb(255 255 255 / 70%); }
+}
+
+.lang {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: calc(8px * var(--sec-gap, var(--gap, 1)));
+  font-size: 0.91em;
+}
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  i {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgb(255 255 255 / 28%);
+    &.on { background: #fff; }
+  }
+}
+
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  li {
+    font-size: 0.87em;
+    line-height: 1;
+    padding: 5px 9px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--sec-own-accent, #fff) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sec-own-accent, #fff) 22%, transparent);
+    color: var(--sec-own-accent, #fff);
+  }
+}
+
+/* ---------- main column ---------- */
+
+.main { padding: 38px 34px; }
+
+.main .sec {
+  font-size: 1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--sec-accent, var(--accent, #000));
+  margin: calc(22px * var(--sec-gap, var(--gap, 1))) 0 calc(12px * var(--sec-gap, var(--gap, 1)));
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid var(--sec-accent, var(--accent, #000));
+  &.first { margin-top: 0; }
+}
+
+/* The date rides in its own right-aligned column, so the reader scans the
+   timeline down one edge instead of parsing it out of the body copy. */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  .b { font-size: 1.18em; font-weight: 700; letter-spacing: -0.005em; }
+}
+.date {
+  font-size: 0.87em;
+  font-weight: 600;
+  color: #707a89;
+  white-space: nowrap;
+}
+
+.entry { margin-bottom: calc(16px * var(--sec-gap, var(--gap, 1))); }
+
+.sub {
+  font-size: 0.96em;
+  font-weight: 600;
+  color: var(--sec-accent, var(--accent, #000));
+  margin-top: 1px;
+}
+.place { font-size: 0.91em; color: #707a89; margin-top: 1px; }
+
+.bullets {
+  list-style: none;
+  margin-top: 6px;
+  li {
+    position: relative;
+    padding-left: 12px;
+    margin-bottom: calc(3px * var(--sec-gap, var(--gap, 1)));
+    font-size: 0.96em;
+    line-height: 1.5;
+    color: #262b33;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 6px;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--sec-accent, var(--accent, #000));
+      opacity: 0.5;
+    }
+  }
+}
+
+/* Chips sit on white here, so they take a light accent tint rather than the
+   sidebar's translucent white, which would vanish against the page. */
+.main .chips li {
+  font-size: 0.91em;
+  padding: 5px 10px;
+  background: color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 7%, #fff);
+  border-color: color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 26%, #fff);
+  color: var(--sec-accent, var(--accent, #000));
+}

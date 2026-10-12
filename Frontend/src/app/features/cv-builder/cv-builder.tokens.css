@@ -19,8 +19,10 @@
   --cv-surface-hover:    #eeeee9;
 
   --cv-panel:            #ffffff;
-  --cv-canvas:           #e3e3de;      /* FlowCV warm gray canvas desk    */
-  --cv-canvas-dot:       rgba(0, 0, 0, 0.05);
+  /* The preview sits on the same warm off-white as the page, not a dark desk:
+     FlowCV shows the sheet on a light surface inside a white card. */
+  --cv-canvas:           #f2f1ec;      /* warm, light canvas              */
+  --cv-canvas-dot:       rgba(0, 0, 0, 0.04);
 
   /* ---- Lines ----------------------------------------------------- */
   --cv-border:           #e0e0db;      /* warm border                     */
@@ -31,15 +33,22 @@
   --cv-text-muted:       #6b7280;
   --cv-text-inverse:     #ffffff;
 
-  /* ---- Primary (FlowCV indigo-blue CTA) -------------------------- */
-  --cv-primary:          #3b5bdb;      /* FlowCV "Download PDF" blue      */
-  --cv-primary-hover:    #3451c7;
-  --cv-primary-soft:     rgba(59, 91, 219, 0.08);
+  /* ------------------------------------------------------------------
+   Primary (FlowCV magenta-pink)
+
+   The first pass of this palette used an indigo-blue here, on the assumption
+   that FlowCV's call-to-action was blue. It is not: the active tab, the edit
+   affordances and the selected controls are all a magenta-pink, so the whole
+   "accented" part of the UI is tinted from that hue instead.
+   ------------------------------------------------------------------ */
+  --cv-primary:          #e11d74;      /* FlowCV active-tab / edit pink   */
+  --cv-primary-hover:    #c91862;
+  --cv-primary-soft:     rgba(225, 29, 116, 0.08);
   --cv-primary-contrast: #ffffff;
-  --cv-primary-tint:     #eef2ff;      /* light indigo bg                 */
-  --cv-primary-ring:     rgba(59, 91, 219, 0.2);
-  --cv-primary-hi:       #4c6ef5;      /* lighter shade for gradient top  */
-  --cv-primary-glow:     rgba(59, 91, 219, 0.22);
+  --cv-primary-tint:     #fce7f3;      /* light pink bg                   */
+  --cv-primary-ring:     rgba(225, 29, 116, 0.18);
+  --cv-primary-hi:       #ec4899;      /* lighter shade for gradient top  */
+  --cv-primary-glow:     rgba(225, 29, 116, 0.20);
 
   --cv-sheen:            rgba(255, 255, 255, 0.18);
   --cv-sheen-hover:      rgba(255, 255, 255, 0.12);
@@ -60,10 +69,16 @@
   --cv-warning:          #e67700;
   --cv-warning-soft:     #fff9db;
 
-  /* ---- Radii ----------------------------------------------------- */
-  --cv-radius-sm:        6px;
-  --cv-radius:           10px;
-  --cv-radius-lg:        14px;
+  /* ------------------------------------------------------------------
+   Radii
+
+   FlowCV's cards are noticeably rounder than the 10px this started at: the
+   tab buttons, the section cards and the preview card all read as one soft,
+   rounded family rather than a mix of 6/10/14.
+   ------------------------------------------------------------------ */
+  --cv-radius-sm:        8px;
+  --cv-radius:           12px;
+  --cv-radius-lg:        18px;
   --cv-radius-pill:      999px;
 
   /* ---- Spacing (4/8 grid) ---------------------------------------- */
