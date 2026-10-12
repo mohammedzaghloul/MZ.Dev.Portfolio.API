@@ -1,0 +1,139 @@
+/**
+ * Design tokens for the CV Builder – Authentic FlowCV Color Palette.
+ *
+ * Colors extracted directly from FlowCV's actual app:
+ *   - Topbar:      #1e2537  (dark navy)
+ *   - Background:  #f5f5f0  (warm off-white)
+ *   - Canvas:      #e8e8e3  (warm gray)
+ *   - Primary btn: #3b5bdb  (indigo-blue)
+ *   - Text:        #212529  (near-black, warm)
+ *   - Muted text:  #6c757d
+ *   - Border:      #dee2e6
+ */
+
+.cv-builder-root {
+  /* ---- Surfaces -------------------------------------------------- */
+  --cv-bg:               #f5f5f0;      /* FlowCV warm off-white page bg   */
+  --cv-surface:          #ffffff;
+  --cv-surface-sunken:   #f0f0eb;      /* warm sunken panels              */
+  --cv-surface-hover:    #eeeee9;
+
+  --cv-panel:            #ffffff;
+  --cv-canvas:           #e3e3de;      /* FlowCV warm gray canvas desk    */
+  --cv-canvas-dot:       rgba(0, 0, 0, 0.05);
+
+  /* ---- Lines ----------------------------------------------------- */
+  --cv-border:           #e0e0db;      /* warm border                     */
+  --cv-border-strong:    #c8c8c3;
+
+  /* ---- Text ------------------------------------------------------ */
+  --cv-text:             #1a1a1a;      /* FlowCV near-black, warm         */
+  --cv-text-muted:       #6b7280;
+  --cv-text-inverse:     #ffffff;
+
+  /* ---- Primary (FlowCV indigo-blue CTA) -------------------------- */
+  --cv-primary:          #3b5bdb;      /* FlowCV "Download PDF" blue      */
+  --cv-primary-hover:    #3451c7;
+  --cv-primary-soft:     rgba(59, 91, 219, 0.08);
+  --cv-primary-contrast: #ffffff;
+  --cv-primary-tint:     #eef2ff;      /* light indigo bg                 */
+  --cv-primary-ring:     rgba(59, 91, 219, 0.2);
+  --cv-primary-hi:       #4c6ef5;      /* lighter shade for gradient top  */
+  --cv-primary-glow:     rgba(59, 91, 219, 0.22);
+
+  --cv-sheen:            rgba(255, 255, 255, 0.18);
+  --cv-sheen-hover:      rgba(255, 255, 255, 0.12);
+
+  /* ---- Topbar (dark navy, FlowCV style) -------------------------- */
+  --cv-topbar-bg:        #1e2537;
+  --cv-topbar-border:    #2d3548;
+  --cv-topbar-text:      #e2e8f0;
+  --cv-topbar-muted:     #8896b3;
+  --cv-topbar-hover:     rgba(255, 255, 255, 0.08);
+  --cv-topbar-active-bg: rgba(255, 255, 255, 0.12);
+
+  /* ---- Status ---------------------------------------------------- */
+  --cv-danger:           #e03131;
+  --cv-danger-soft:      #fff5f5;
+  --cv-success:          #2f9e44;
+  --cv-success-soft:     #ebfbee;
+  --cv-warning:          #e67700;
+  --cv-warning-soft:     #fff9db;
+
+  /* ---- Radii ----------------------------------------------------- */
+  --cv-radius-sm:        6px;
+  --cv-radius:           10px;
+  --cv-radius-lg:        14px;
+  --cv-radius-pill:      999px;
+
+  /* ---- Spacing (4/8 grid) ---------------------------------------- */
+  --cv-space-1: 4px;
+  --cv-space-2: 8px;
+  --cv-space-3: 12px;
+  --cv-space-4: 16px;
+  --cv-space-5: 24px;
+  --cv-space-6: 32px;
+  --cv-space-7: 48px;
+
+  /* ---- Elevation & Shadows --------------------------------------- */
+  --cv-shadow-sm:        0 1px 2px rgba(0, 0, 0, 0.05);
+  --cv-shadow:           0 4px 12px rgba(0, 0, 0, 0.06);
+  --cv-shadow-lg:        0 12px 28px rgba(0, 0, 0, 0.10);
+
+  --cv-shadow-card:      0 1px 3px rgba(0, 0, 0, 0.06);
+  --cv-shadow-card-open: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --cv-shadow-page:      0 12px 36px -6px rgba(0,0,0,0.18), 0 4px 10px rgba(0,0,0,0.06);
+  --cv-shadow-bar:       0 1px 3px rgba(0, 0, 0, 0.08);
+
+  /* ---- Type ------------------------------------------------------ */
+  --cv-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cv-fs-xs:  11px;
+  --cv-fs-sm:  13px;
+  --cv-fs-md:  14px;
+  --cv-fs-lg:  15px;
+  --cv-fs-xl:  20px;
+  --cv-fs-2xl: 24px;
+
+  --cv-ease:            cubic-bezier(0.16, 1, 0.3, 1);
+  --cv-transition:      200ms var(--cv-ease);
+  --cv-transition-fast: 140ms var(--cv-ease);
+
+  /* ---- Layout ---------------------------------------------------- */
+  --cv-topbar-height: 60px;
+  --cv-tabbar-height: 44px;
+  --cv-preview-inset: 40px;
+}
+
+/* ================================================================== */
+/* Shared primitives                                                   */
+/* ================================================================== */
+
+.cv-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cv-builder-root :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: 2px;
+  border-radius: var(--cv-radius-sm);
+}
+
+.cv-builder-root input[type='checkbox'],
+.cv-builder-root input[type='radio'] {
+  accent-color: var(--cv-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-builder-root :where(*) {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}

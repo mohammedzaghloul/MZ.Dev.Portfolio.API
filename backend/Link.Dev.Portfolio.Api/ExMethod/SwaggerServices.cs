@@ -1,4 +1,4 @@
-﻿using Microsoft.OpenApi;
+using Microsoft.OpenApi;
 
 namespace Link.Dev.Profolie.Api.ExMethod
 {
@@ -6,7 +6,7 @@ namespace Link.Dev.Profolie.Api.ExMethod
     {
         public static IServiceCollection AddSwagerServices(this IServiceCollection services)
         {
-            //   Swagger with Bearer Token support  
+            //   Swagger with Bearer Token support
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen(c =>
             {
@@ -28,11 +28,9 @@ namespace Link.Dev.Profolie.Api.ExMethod
 
                 c.AddSecurityDefinition("Bearer", securityScheme);
 
-                c.AddSecurityRequirement((_) =>
+                c.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
                 {
-                    var securityRequirement = new OpenApiSecurityRequirement();
-                    securityRequirement.Add(new OpenApiSecuritySchemeReference("Bearer"), new List<string>());
-                    return securityRequirement;
+                    { new OpenApiSecuritySchemeReference("Bearer"), new List<string>() }
                 });
             });
 

@@ -1,10 +1,8 @@
 ﻿using Link.Dev.Profolie.BLL.Dto.OAuth;
 using Link.Dev.Profolie.BLL.Helper;
 using Link.Dev.Profolie.BLL.interfaces;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -13,53 +11,58 @@ namespace Link.Dev.Profolie.BLL.Services
 {
     public class TokenService : ITokenService
     {
-        private readonly IConfiguration _config;
+        private readonly JwtOptions _jwt;
         private readonly SymmetricSecurityKey _key;
 
-        public TokenService(IConfiguration config)
+        public TokenService(IOptions<JwtOptions> options)
         {
-            _config = config;
-            _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Secret"] 
-                ?? "321444444dewwwwwwwwwwwwwwwwwwwwwwwwwwwqrtret0534676rewtrt545$%$66542542256ewtyt"));
+            _jwt = options.Value;
+
+            // No fallback secret. IdentityServices already fails fast at startup
+            // when the key is missing; a second, silent default here would only
+            // matter if this service were ever reused in another host — and then
+            // it would sign tokens with a key that is published on GitHub.
+            if (string.IsNullOrWhiteSpace(_jwt.Secret))
+                throw new InvalidOperationException(
+                    "Jwt:Secret is not configured. Set it via user-secrets or an environment variable.");
+
+            _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Secret));
         }
 
         public ResponseToken CreateToken(CreateTokenFormate createTokenFormate)
         {
             var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.NameIdentifier, createTokenFormate.userId),
-        new Claim(ClaimTypes.Email, createTokenFormate.email),
-        new Claim(ClaimTypes.Role, createTokenFormate.role),
-        new Claim(ClaimTypes.Name, createTokenFormate.Name)
-    };
+            {
+                new Claim(ClaimTypes.NameIdentifier, createTokenFormate.userId),
+                new Claim(ClaimTypes.Email, createTokenFormate.email),
+                new Claim(ClaimTypes.Role, createTokenFormate.role),
+                new Claim(ClaimTypes.Name, createTokenFormate.Name)
+            };
 
             var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
-
-            var issuer = _config["Jwt:ValidIssuer"] ?? _config["Jwt:Issuer"] ?? "";
-            var audience = _config["Jwt:ValidAudience"] ?? _config["Jwt:Audience"] ?? "";
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddDays(7), // Set expiration explicitly
+                // Honour the configured lifetime instead of hardcoding 7 days.
+                Expires = DateTime.UtcNow.AddDays(Math.Clamp(_jwt.ExpiryDays, 1, 30)),
                 SigningCredentials = creds,
-                Issuer = issuer,
-                Audience = audience,
+                // Same values the validator checks — they come from one options
+                // instance, so they can never drift apart.
+                Issuer = _jwt.ValidIssuer,
+                Audience = _jwt.ValidAudience,
                 TokenType = "JWT",
                 IncludeKeyIdInHeader = true
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();
-
             var token = tokenHandler.CreateToken(tokenDescriptor);
 
-            var tokens = tokenHandler.WriteToken(token);
             return new ResponseToken
             {
-                Token = tokens,
+                Token = tokenHandler.WriteToken(token),
                 Expiration = tokenDescriptor.Expires ?? DateTime.UtcNow,
             };
         }
-
     }
 }

@@ -33,3 +33,24 @@ Frontend/yarn-error.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Build Releases & Zips
+deploy/
+*.zip
+DBClear/
+
+# Secrets - real credentials must never be committed.
+# appsettings.json / appsettings.Development.json keep empty placeholders;
+# the live values live in appsettings.Secrets.json (gitignored) or come from
+# environment variables (Jwt__Secret, Google__ClientSecret, Twilio__AuthToken,
+# EmailSettings__Password, ...).
+**/appsettings.Secrets.json
+**/appsettings.Local.json
+**/appsettings.Production.json
+e2e output
+Frontend/e2e/test-results/
+Frontend/e2e/screenshots/
+playwright-report/
+
+# Local QA screenshots, not part of the product
+Screenshots/

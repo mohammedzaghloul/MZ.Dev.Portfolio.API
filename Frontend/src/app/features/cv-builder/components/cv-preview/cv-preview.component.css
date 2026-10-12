@@ -1,0 +1,51 @@
+/*
+  The pane that hosts the sheet.
+
+  It stretches to whatever the parent gives it and reserves the token inset
+  around the page so the A4 sheet never touches the edge of the canvas.
+
+  The canvas is the one deliberately textured surface in the feature: a faint
+  dot grid on a grey field, so the white sheet reads as a sheet of paper lying
+  on a desk rather than as an empty white rectangle. Screens that frame the
+  preview themselves — the gallery tiles, the list thumbnails, the public page —
+  override this background, so the texture only ever shows in the editor.
+*/
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cv-preview {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--cv-preview-inset, 48px) / 2);
+  overflow: auto;
+  background-color: var(--cv-canvas, #e8ebef);
+  background-image: radial-gradient(var(--cv-canvas-dot, rgba(28, 36, 48, 0.09)) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+/* The wrapper centres the sheet.
+
+   `margin: auto` is used rather than centring the flex container on both axes:
+   it centres the sheet just the same, but when the sheet is taller than the
+   pane the top stays reachable instead of being cut off above the scroll
+   origin.
+
+   The wrapper exists because `<ng-container>` in the template contributes a
+   comment node and no element. Styling the rendered template directly would
+   need either a `::ng-deep` escape or a global rule; a wrapper the component
+   owns keeps the style encapsulated and the sheet centred. */
+.cv-preview__sheet {
+  display: block;
+  margin: auto;
+}
+
+.cv-preview__unavailable {
+  margin: auto;
+  color: var(--cv-text-muted, #5b6675);
+  font-size: var(--cv-fs-md, 14px);
+}

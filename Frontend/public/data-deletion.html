@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Data Deletion — MZ Portfolio</title>
+  <meta name="description" content="How to request deletion of your MZ Portfolio data, including data from Facebook Login.">
+  <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:820px;margin:0 auto;padding:32px 20px;line-height:1.7;color:#1a1a1a}h1{font-size:1.8rem}h2{margin-top:2rem;font-size:1.15rem}a{color:#0b5fff}.box{background:#f6f8ff;border:1px solid #d6e2ff;padding:16px;border-radius:12px}footer{margin-top:3rem;font-size:.85rem;color:#666}</style>
+</head>
+<body>
+  <h1>User Data Deletion — MZ Portfolio</h1>
+  <p>This page explains how to delete your MZ Portfolio data, as required by Meta for apps using Facebook Login.</p>
+
+  <div class="box">
+    <strong>Fastest way:</strong> email <a href="mailto:mohammedzaghlouldev@gmail.com?subject=Delete%20my%20MZ%20Portfolio%20data&body=Please%20delete%20my%20account%20and%20all%20associated%20data.%20My%20account%20email%20is%3A%20">mohammedzaghlouldev@gmail.com</a>
+    with subject “Delete my MZ Portfolio data” and the email address of your account. We delete within 30 days and confirm by email.
+  </div>
+
+  <h2>What gets deleted</h2>
+  <ul>
+    <li>Account record (name, email, profile picture URL, auth identifiers including Facebook/Google IDs).</li>
+    <li>Portfolio content (projects, skills, experience, CVs) tied to your account.</li>
+    <li>Verification codes and login sessions.</li>
+  </ul>
+  <p>Server backups roll off within 90 days. Public portfolio pages are removed immediately upon deletion.</p>
+
+  <h2>Facebook-required callback</h2>
+  <p>Meta sends a <code>signed_request</code> data-deletion callback to <code>POST /api/facebook/deletion</code>. The API verifies the signature with the App Secret and returns a confirmation code + status URL, and the erasure request is completed via the mailbox above.</p>
+
+  <h2>Questions</h2>
+  <p>Contact: <a href="mailto:mohammedzaghlouldev@gmail.com">mohammedzaghlouldev@gmail.com</a></p>
+
+  <footer>© 2026 MZ Portfolio — <a href="https://mz-dev-portfolio.runasp.net/privacy.html">Privacy Policy</a> · <a href="https://mz-dev-portfolio.runasp.net/terms.html">Terms</a></footer>
+</body>
+</html>

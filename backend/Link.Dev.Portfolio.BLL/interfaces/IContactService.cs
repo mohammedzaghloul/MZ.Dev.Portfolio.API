@@ -10,8 +10,8 @@ namespace Link.Dev.Profolie.BLL.interfaces
         Task<IReadOnlyList<ContactResponse>> GetAllAsync();
         Task<ContactResponse> GetByIdAsync(int id);
         Task<ContactResponse?> GetByUserIdAsync(string userId);
-        Task<ContactResponse> AddAsync(CreateContactDto dto);
-        Task UpdateAsync(UpdateContactDto dto);
-        Task<bool> DeleteAsync(int id);
+        Task<ContactResponse> AddAsync(CreateContactDto dto, string callerId);
+        Task UpdateAsync(UpdateContactDto dto, string callerId);
+        Task<bool> DeleteAsync(int id, string callerId);
     }
 }

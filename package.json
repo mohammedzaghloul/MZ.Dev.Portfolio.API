@@ -1,0 +1,14 @@
+{
+  "name": "portfolio-cv-builder-verify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CV Builder on the recovered branch. Root scripts only; the app itself lives in Frontend/ and backend/.",
+  "scripts": {
+    "verify:cv": "powershell -ExecutionPolicy Bypass -File scripts/verify-cv.ps1",
+    "verify:cv:fast": "powershell -ExecutionPolicy Bypass -File scripts/verify-cv.ps1 -SkipE2E",
+    "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup-work.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

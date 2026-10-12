@@ -1,0 +1,31 @@
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-rgb, 139, 92, 246), 0.3) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb, 139, 92, 246), 0.25);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+  transition: all 0.3s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb, 139, 92, 246), 0.5);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}

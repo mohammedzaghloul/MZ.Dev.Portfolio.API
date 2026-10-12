@@ -3,7 +3,6 @@ using Link.Dev.Profolie.BLL.Dto.ProjectSkillDto;
 using Link.Dev.Profolie.BLL.ErrorException;
 using Link.Dev.Profolie.DAL.Model;
 using Link.Dev.Profolie.DAL.UnitOfWorks;
-using Link.Dev.E_Commerce.BLL.Services.ErrorException;
 using Microsoft.EntityFrameworkCore;
 using Link.Dev.Profolie.BLL.interfaces;
 
@@ -37,22 +36,33 @@ namespace Link.Dev.Profolie.BLL.Services
 
         public async Task<IReadOnlyList<ProjectSkillResponse>> GetByProjectIdAsync(int projectId)
         {
-            var projectSkills = await _unitOfWork.Repository<ProjectSkill>().GetAllAsync();
-            var filtered = projectSkills.Where(ps => ps.ProjectId == projectId).ToList();
-            return _mapper.Map<IReadOnlyList<ProjectSkillResponse>>(filtered);
+            // Filtered in SQL. These two methods pulled the entire join table over the
+            // wire and discarded most of it in memory.
+            var projectSkills = await _unitOfWork.Repository<ProjectSkill>()
+                .FindAsync(ps => ps.ProjectId == projectId);
+            return _mapper.Map<IReadOnlyList<ProjectSkillResponse>>(projectSkills);
         }
 
         public async Task<IReadOnlyList<ProjectSkillResponse>> GetBySkillIdAsync(int skillId)
         {
-            var projectSkills = await _unitOfWork.Repository<ProjectSkill>().GetAllAsync();
-            var filtered = projectSkills.Where(ps => ps.SkillId == skillId).ToList();
-            return _mapper.Map<IReadOnlyList<ProjectSkillResponse>>(filtered);
+            var projectSkills = await _unitOfWork.Repository<ProjectSkill>()
+                .FindAsync(ps => ps.SkillId == skillId);
+            return _mapper.Map<IReadOnlyList<ProjectSkillResponse>>(projectSkills);
         }
 
-        public async Task<ProjectSkillResponse> AddAsync(CreateProjectSkillDto dto)
+        public async Task<ProjectSkillResponse> AddAsync(CreateProjectSkillDto dto, string callerId)
         {
             if (dto == null)
                 throw new BadRequestException("ProjectSkill data cannot be null");
+
+            // The project being tagged must belong to the caller, otherwise any
+            // authenticated user could attach links to somebody else's project.
+            var project = await _unitOfWork.Repository<Project>().GetByIdAsync(dto.ProjectId);
+            if (project == null)
+                throw new NotFoundException($"Project with ID {dto.ProjectId} not found");
+
+            if (project.UserId != callerId)
+                throw new UnauthorizedAccessException("You can only tag your own projects.");
 
             var projectSkill = _mapper.Map<ProjectSkill>(dto);
             await _unitOfWork.Repository<ProjectSkill>().AddAsync(projectSkill);
@@ -61,11 +71,15 @@ namespace Link.Dev.Profolie.BLL.Services
             return _mapper.Map<ProjectSkillResponse>(projectSkill);
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, string callerId)
         {
             var projectSkill = await _unitOfWork.Repository<ProjectSkill>().GetByIdAsync(id);
             if (projectSkill == null)
                 throw new NotFoundException($"ProjectSkill with ID {id} not found");
+
+            var project = await _unitOfWork.Repository<Project>().GetByIdAsync(projectSkill.ProjectId);
+            if (project == null || project.UserId != callerId)
+                throw new UnauthorizedAccessException("You can only edit your own projects.");
 
             await _unitOfWork.Repository<ProjectSkill>().DeleteAsync(projectSkill);
             await _unitOfWork.CompleteAsync();

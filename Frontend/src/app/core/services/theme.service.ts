@@ -1,7 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface VisibilitySettings {
   hero: boolean;
+  about?: boolean;
   experience: boolean;
   skills: boolean;
   projects: boolean;
@@ -36,10 +38,11 @@ export interface VisibilitySettings {
   providedIn: 'root'
 })
 export class ThemeService {
-  readonly currentTheme = signal<string>(localStorage.getItem('ld_theme') || '1');
+  readonly currentTheme = signal<string>('1');
   
   readonly visibility = signal<VisibilitySettings>({
     hero: true,
+    about: true,
     experience: true,
     skills: true,
     projects: true,
@@ -69,43 +72,94 @@ export class ThemeService {
     custom_css: ''
   });
 
+  /** Saved template id -> visual identity, not a color name. */
   readonly themeMap: { [key: string]: string } = {
-    '1': 'purple',
-    '2': 'blue',
-    '3': 'green',
-    '4': 'orange',
-    '5': 'red',
-    '6': 'gold',
+    '1': 'developer',
+    '2': 'designer',
+    '3': 'video',
+    '4': 'photographer',
+    '5': 'writer',
+    '6': 'consultant',
+    '7': 'product',
+    '8': 'creative',
   };
 
-  constructor() {
-    this.applyTheme(this.currentTheme());
-    const cachedVis = localStorage.getItem('ld_visibility');
-    if (cachedVis) {
-      try {
-        this.visibility.set(JSON.parse(cachedVis));
-      } catch {}
+  /** Persona labels, descriptions, and icons shown in the appearance editor. */
+  readonly themeLabels: { [key: string]: string } = {
+    '1': 'Developer',
+    '2': 'Designer',
+    '3': 'Video Editor',
+    '4': 'Photographer',
+    '5': 'Writer',
+    '6': 'Consultant',
+    '7': 'Product Builder',
+    '8': 'Creative / Other',
+  };
+
+  readonly themeDescriptions: { [key: string]: string } = {
+    '1': 'Deep navy surfaces with bright electric-blue accents.',
+    '2': 'Expressive color, soft surfaces, and editorial spacing.',
+    '3': 'Cinematic contrast with bold, wide project cards.',
+    '4': 'Gallery-led composition with warm studio tones.',
+    '5': 'Quiet typography and a focused reading rhythm.',
+    '6': 'Structured, confident, and easy to scan.',
+    '7': 'Modern product visuals with energetic accents.',
+    '8': 'A flexible, colorful starting point for any craft.',
+  };
+
+  readonly themeIcons: { [key: string]: string } = {
+    '1': 'fas fa-code',
+    '2': 'fas fa-pen-nib',
+    '3': 'fas fa-film',
+    '4': 'fas fa-camera',
+    '5': 'fas fa-feather-pointed',
+    '6': 'fas fa-briefcase',
+    '7': 'fas fa-cubes',
+    '8': 'fas fa-wand-magic-sparkles',
+  };
+
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+    if (isPlatformBrowser(this.platformId)) {
+      const cachedTheme = localStorage.getItem('ld_theme');
+      if (cachedTheme) {
+        this.currentTheme.set(cachedTheme);
+      }
+      const cachedVis = localStorage.getItem('ld_visibility');
+      if (cachedVis) {
+        try {
+          this.visibility.set(JSON.parse(cachedVis));
+        } catch {}
+      }
     }
+    this.applyTheme(this.currentTheme());
   }
 
   applyTheme(themeNum: string): void {
-    this.currentTheme.set(themeNum);
-    localStorage.setItem('ld_theme', themeNum);
-    const themeName = this.themeMap[themeNum] || 'nebula';
-    
-    // Set theme attribute on document body
-    document.body.removeAttribute('data-theme');
-    document.body.setAttribute('data-theme', themeName);
+    const validTheme = this.themeMap[themeNum] ? themeNum : '1';
+    this.currentTheme.set(validTheme);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('ld_theme', validTheme);
+      // A selected template changes the public portfolio only. Keep shared
+      // application pages (dashboard, auth, and CV builder) on the system palette.
+      document.body.removeAttribute('data-theme');
+    }
+  }
+
+  getThemeName(themeNum: string): string {
+    return this.themeMap[themeNum] || this.themeMap['1'];
   }
 
   applyVisibility(vis: VisibilitySettings): void {
     this.visibility.set(vis);
-    localStorage.setItem('ld_visibility', JSON.stringify(vis));
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('ld_visibility', JSON.stringify(vis));
+    }
   }
 
   unpackTemplate(packedStr: string): { theme: string; vis: VisibilitySettings } {
     const defaultVis: VisibilitySettings = {
       hero: true,
+      about: true,
       experience: true,
       skills: true,
       projects: true,
@@ -133,7 +187,7 @@ export class ThemeService {
     }
     
     const parts = packedStr.split('|');
-    const theme = parts[0] || '1';
+    const theme = this.themeMap[parts[0]] ? parts[0] : '1';
     const vis = { ...defaultVis };
     
     if (parts[1]) {

@@ -31,16 +31,35 @@ namespace Link.Dev.Profolie.Api.Controllers
         }
 
         // GET api/userprofile/{userId}  — public endpoint to view any user's profile
+        [HttpGet("identifier/{identifier}")]
+        [AllowAnonymous]
+        public async Task<ActionResult<UserProfileResponse>> GetByIdentifier(string identifier, [FromQuery] bool increment = false)
+        {
+            var profile = await _userProfileService.GetByIdentifierAsync(identifier, increment);
+            return Ok(profile);
+        }
+
+        // GET api/userprofile/default — the showcase profile, for /profile and /portfolio
+        [HttpGet("default")]
+        [AllowAnonymous]
+        public async Task<ActionResult<UserProfileResponse>> GetDefault([FromQuery] bool increment = false)
+        {
+            var profile = await _userProfileService.GetDefaultAsync(increment);
+            return Ok(profile);
+        }
+
         [HttpGet("{userId}")]
         [AllowAnonymous]
-        public async Task<ActionResult<UserProfileResponse>> GetById(string userId)
+        public async Task<ActionResult<UserProfileResponse>> GetById(string userId, [FromQuery] bool increment = false)
         {
-            var profile = await _userProfileService.GetByIdAsync(userId);
+            var profile = await _userProfileService.GetPublicByIdAsync(userId, increment);
             return Ok(profile);
         }
 
         // PUT api/userprofile/me  — update own profile + optional profile image
         [HttpPut("me")]
+        [RequestSizeLimit(102L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 102L * 1024 * 1024)]
         public async Task<ActionResult<UserProfileResponse>> UpdateMyProfile([FromForm] UpdateUserProfileDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

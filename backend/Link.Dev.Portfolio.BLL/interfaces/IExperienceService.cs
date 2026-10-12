@@ -9,8 +9,8 @@ namespace Link.Dev.Profolie.BLL.interfaces
         Task<IReadOnlyList<ExperienceDto>> GetAllAsync();
         Task<ExperienceDto> GetByIdAsync(int id);
         Task<IReadOnlyList<ExperienceDto>> GetExperiencesByUserIdAsync(string userId);
-        Task AddAsync(CreateExperienceDto dto);
-        Task UpdateAsync(UpdateExperienceDto dto);
-        Task<bool> DeleteAsync(int id);
+        Task AddAsync(CreateExperienceDto dto, string callerId);
+        Task UpdateAsync(UpdateExperienceDto dto, string callerId);
+        Task<bool> DeleteAsync(int id, string callerId);
     }
 }

@@ -9,7 +9,9 @@ namespace Link.Dev.Profolie.BLL.Dto.UserProfileDto
         public string? About { get; set; }
         public string? Image { get; set; }
         public string? ResumeUrl { get; set; }
+        public string? IntroVideoUrl { get; set; }
         public bool IsActive { get; set; }
         public string Template { get; set; } = "1";
+        public int Views { get; set; }
     }
 }

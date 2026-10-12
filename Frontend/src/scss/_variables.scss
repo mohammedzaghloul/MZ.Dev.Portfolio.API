@@ -1,0 +1,293 @@
+/* =============================================================
+   MZ Portfolio — design tokens
+   -------------------------------------------------------------
+   Shared semantic tokens plus profession-oriented portfolio palettes:
+
+     page / section background   #020B16
+     card surface                #071827
+     primary accent (buttons)    #078BFF
+     secondary accent (cyan)     #35B9FF
+
+   The auth shell and dashboard use the default tokens; each public profile
+   overrides them through its saved persona theme.
+   ============================================================= */
+
+:root,
+.portfolio-container[data-theme="midnight"] {
+  --bg:          #020B16;
+  --surface:     #071827;
+  --surface2:    #0B2033;
+  --surface3:    #102B43;
+  --border:      #15334D;
+  --border-hi:   rgba(7, 139, 255, 0.48);
+
+  --accent:      #078BFF;
+  --accent-rgb:  7, 139, 255;
+  --accent-glow: rgba(7, 139, 255, 0.25);
+  --accent2:     #35B9FF;
+  --accent2-rgb: 53, 185, 255;
+  --accent3:     #A6DFFF;
+
+  --text:        #F3F8FF;
+  --text-dim:    #A9BED2;
+  --muted:       #748DA4;
+
+  --success:     #22D3A5;
+  --success-rgb:  34, 211, 165;
+  --danger:      #F87171;
+  --danger-rgb:   248, 113, 113;
+  --warning:     #FBBF24;
+  --warning-rgb:  251, 191, 36;
+
+  --radius:      16px;
+  --theme-radius: 16px;
+  --theme-font:  'Outfit', 'Inter', sans-serif;
+  --radius-sm:   12px;
+  --radius-xs:   8px;
+  --transition:  all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 34px rgba(7, 139, 255, 0.18);
+}
+
+/* Cooler, indigo-leaning — matches the violet-blue reference. */
+.portfolio-container[data-theme="indigo"] {
+  --bg:          #060B1A;
+  --surface:     #0C1226;
+  --surface2:    #111832;
+  --surface3:    #182145;
+  --border:      #1E2A52;
+  --border-hi:   rgba(99, 102, 241, 0.45);
+
+  --accent:      #6366F1;
+  --accent-rgb:  99, 102, 241;
+  --accent-glow: rgba(99, 102, 241, 0.28);
+  --accent2:     #818CF8;
+  --accent2-rgb: 129, 140, 248;
+  --accent3:     #C7D2FE;
+
+  --text:        #E8EAF6;
+  --text-dim:    #9DA5C8;
+  --muted:       #6E769B;
+
+  --shadow-glow: 0 0 34px rgba(99, 102, 241, 0.22);
+}
+
+/* Cyan-forward, brighter and more energetic. */
+.portfolio-container[data-theme="azure"] {
+  --bg:          #020D1C;
+  --surface:     #06172B;
+  --surface2:    #0A2039;
+  --surface3:    #0F2A48;
+  --border:      #123A5E;
+  --border-hi:   rgba(14, 165, 233, 0.45);
+
+  --accent:      #0EA5E9;
+  --accent-rgb:  14, 165, 233;
+  --accent-glow: rgba(14, 165, 233, 0.26);
+  --accent2:     #38BDF8;
+  --accent2-rgb: 56, 189, 248;
+  --accent3:     #BAE6FD;
+
+  --text:        #E4F3FE;
+  --text-dim:    #8FB6D4;
+  --muted:       #5F7F9C;
+
+  --shadow-glow: 0 0 34px rgba(14, 165, 233, 0.20);
+}
+
+/* Deep navy with a royal-blue accent: higher contrast, calmer glow. */
+.portfolio-container[data-theme="royal"] {
+  --bg:          #01060F;
+  --surface:     #050F1D;
+  --surface2:    #08182B;
+  --surface3:    #0D2138;
+  --border:      #123050;
+  --border-hi:   rgba(37, 99, 235, 0.5);
+
+  --accent:      #2563EB;
+  --accent-rgb:  37, 99, 235;
+  --accent-glow: rgba(37, 99, 235, 0.30);
+  --accent2:     #60A5FA;
+  --accent2-rgb: 96, 165, 250;
+  --accent3:     #BFDBFE;
+
+  --text:        #E1EDFB;
+  --text-dim:    #8AA6C6;
+  --muted:       #5C7594;
+
+  --shadow-glow: 0 0 32px rgba(37, 99, 235, 0.22);
+}
+
+/* Steel: desaturated blue-grey, for readers who want less saturation. */
+.portfolio-container[data-theme="steel"] {
+  --bg:          #0A0F16;
+  --surface:     #111823;
+  --surface2:    #161F2C;
+  --surface3:    #1D2836;
+  --border:      #26323F;
+  --border-hi:   rgba(100, 174, 255, 0.4);
+
+  --accent:      #38BDF8;
+  --accent-rgb:  56, 189, 248;
+  --accent-glow: rgba(56, 189, 248, 0.20);
+  --accent2:     #7DD3FC;
+  --accent2-rgb: 125, 211, 252;
+  --accent3:     #BAE6FD;
+
+  --text:        #E4EBF3;
+  --text-dim:    #97A6B8;
+  --muted:       #667689;
+
+  --shadow-glow: 0 0 30px rgba(56, 189, 248, 0.16);
+}
+
+/* Near-black with a saturated electric blue: maximum contrast. */
+.portfolio-container[data-theme="abyss"] {
+  --bg:          #000408;
+  --surface:     #040A12;
+  --surface2:    #07101B;
+  --surface3:    #0B1726;
+  --border:      #122338;
+  --border-hi:   rgba(59, 130, 246, 0.55);
+
+  --accent:      #3B82F6;
+  --accent-rgb:  59, 130, 246;
+  --accent-glow: rgba(59, 130, 246, 0.32);
+  --accent2:     #93C5FD;
+  --accent2-rgb: 147, 197, 253;
+  --accent3:     #DBEAFE;
+
+  --text:        #EAF2FC;
+  --text-dim:    #93A9C4;
+  --muted:       #61748C;
+
+  --shadow-glow: 0 0 36px rgba(59, 130, 246, 0.24);
+}
+
+/* Midnight violet: the same navy body with a violet accent. */
+.portfolio-container[data-theme="violet"] {
+  --bg:          #070A1C;
+  --surface:     #0D1229;
+  --surface2:    #131935;
+  --surface3:    #1B2246;
+  --border:      #242D5C;
+  --border-hi:   rgba(139, 92, 246, 0.45);
+
+  --accent:      #8B5CF6;
+  --accent-rgb:  139, 92, 246;
+  --accent-glow: rgba(139, 92, 246, 0.26);
+  --accent2:     #A78BFA;
+  --accent2-rgb: 167, 139, 250;
+  --accent3:     #DDD6FE;
+
+  --text:        #ECEAF8;
+  --text-dim:    #A39DC4;
+  --muted:       #756F94;
+
+  --shadow-glow: 0 0 34px rgba(139, 92, 246, 0.22);
+}
+
+/* Frost: the lightest option — still dark, but noticeably softer. */
+.portfolio-container[data-theme="frost"] {
+  --bg:          #071120;
+  --surface:     #0C192C;
+  --surface2:    #11223A;
+  --surface3:    #162C48;
+  --border:      #1D3A5C;
+  --border-hi:   rgba(125, 211, 252, 0.42);
+
+  --accent:      #38BDF8;
+  --accent-rgb:  56, 189, 248;
+  --accent-glow: rgba(56, 189, 248, 0.24);
+  --accent2:     #7DD3FC;
+  --accent2-rgb: 125, 211, 252;
+  --accent3:     #E0F2FE;
+
+  --text:        #EAF4FD;
+  --text-dim:    #9EBBD6;
+  --muted:       #6889A6;
+
+  --shadow-glow: 0 0 36px rgba(56, 189, 248, 0.22);
+}
+
+/* Profession-oriented profiles. The old numeric template ids stay stable for
+   existing accounts, while each id now selects a complete visual identity. */
+.portfolio-container[data-theme="developer"] {
+  --bg: #020B16; --surface: #071827; --surface2: #0B2033; --surface3: #102B43;
+  --border: #15334D; --border-hi: rgba(7, 139, 255, .48);
+  --accent: #078BFF; --accent-rgb: 7, 139, 255; --accent-glow: rgba(7, 139, 255, .25);
+  --accent2: #35B9FF; --accent2-rgb: 53, 185, 255; --accent3: #A6DFFF;
+  --text: #F3F8FF; --text-dim: #A9BED2; --muted: #748DA4;
+  --theme-font: 'Space Grotesk', 'Inter', sans-serif; --radius: 10px; --theme-radius: 10px;
+  --shadow-glow: 0 0 34px rgba(7, 139, 255, .18);
+}
+
+.portfolio-container[data-theme="designer"] {
+  --bg: #100D1C; --surface: #19152A; --surface2: #24203B; --surface3: #302A4C;
+  --border: #403A64; --border-hi: rgba(174, 145, 255, .5);
+  --accent: #AE91FF; --accent-rgb: 174, 145, 255; --accent-glow: rgba(174, 145, 255, .25);
+  --accent2: #EF9DEB; --accent2-rgb: 239, 157, 235; --accent3: #E7DFFF;
+  --text: #F8F5FF; --text-dim: #C5BEDC; --muted: #958BAD;
+  --theme-font: 'Plus Jakarta Sans', 'Inter', sans-serif; --radius: 22px; --theme-radius: 22px;
+  --shadow-glow: 0 0 38px rgba(174, 145, 255, .18);
+}
+
+.portfolio-container[data-theme="video"] {
+  --bg: #160C0B; --surface: #211312; --surface2: #301B18; --surface3: #43231D;
+  --border: #61312A; --border-hi: rgba(255, 105, 74, .52);
+  --accent: #FF694A; --accent-rgb: 255, 105, 74; --accent-glow: rgba(255, 105, 74, .27);
+  --accent2: #FFB45B; --accent2-rgb: 255, 180, 91; --accent3: #FFE0B8;
+  --text: #FFF5EE; --text-dim: #D9B7A7; --muted: #A88B7C;
+  --theme-font: 'Outfit', 'Inter', sans-serif; --radius: 8px; --theme-radius: 8px;
+  --shadow-glow: 0 0 36px rgba(255, 105, 74, .2);
+}
+
+.portfolio-container[data-theme="photographer"] {
+  --bg: #12130F; --surface: #1C1E18; --surface2: #292B23; --surface3: #383A2E;
+  --border: #505140; --border-hi: rgba(198, 190, 132, .48);
+  --accent: #C6BE84; --accent-rgb: 198, 190, 132; --accent-glow: rgba(198, 190, 132, .24);
+  --accent2: #E8DFA9; --accent2-rgb: 232, 223, 169; --accent3: #F5F0D3;
+  --text: #F7F6ED; --text-dim: #C6C5B4; --muted: #94937F;
+  --theme-font: 'Inter', 'Cairo', sans-serif; --radius: 6px; --theme-radius: 6px;
+  --shadow-glow: 0 0 34px rgba(198, 190, 132, .16);
+}
+
+.portfolio-container[data-theme="writer"] {
+  --bg: #0C1717; --surface: #132222; --surface2: #1B3030; --surface3: #254040;
+  --border: #315554; --border-hi: rgba(92, 211, 180, .46);
+  --accent: #5CD3B4; --accent-rgb: 92, 211, 180; --accent-glow: rgba(92, 211, 180, .2);
+  --accent2: #A4E8D3; --accent2-rgb: 164, 232, 211; --accent3: #D5F5EA;
+  --text: #EFFAF6; --text-dim: #B2D2C8; --muted: #819F96;
+  --theme-font: 'Cairo', 'Inter', sans-serif; --radius: 14px; --theme-radius: 14px;
+  --shadow-glow: 0 0 32px rgba(92, 211, 180, .15);
+}
+
+.portfolio-container[data-theme="consultant"] {
+  --bg: #091421; --surface: #101F30; --surface2: #182C40; --surface3: #213A52;
+  --border: #304D69; --border-hi: rgba(98, 176, 220, .48);
+  --accent: #62B0DC; --accent-rgb: 98, 176, 220; --accent-glow: rgba(98, 176, 220, .22);
+  --accent2: #9BC7E8; --accent2-rgb: 155, 199, 232; --accent3: #D3E8F8;
+  --text: #F0F7FC; --text-dim: #B4C9D9; --muted: #8098AA;
+  --theme-font: 'Inter', 'Plus Jakarta Sans', sans-serif; --radius: 12px; --theme-radius: 12px;
+  --shadow-glow: 0 0 34px rgba(98, 176, 220, .16);
+}
+
+.portfolio-container[data-theme="product"] {
+  --bg: #17130A; --surface: #231D10; --surface2: #332916; --surface3: #46371B;
+  --border: #665127; --border-hi: rgba(244, 194, 70, .5);
+  --accent: #F4C246; --accent-rgb: 244, 194, 70; --accent-glow: rgba(244, 194, 70, .23);
+  --accent2: #F38A4C; --accent2-rgb: 243, 138, 76; --accent3: #FFE5A5;
+  --text: #FFF9E9; --text-dim: #D9C99E; --muted: #AA9568;
+  --theme-font: 'Plus Jakarta Sans', 'Inter', sans-serif; --radius: 16px; --theme-radius: 16px;
+  --shadow-glow: 0 0 36px rgba(244, 194, 70, .16);
+}
+
+.portfolio-container[data-theme="creative"] {
+  --bg: #180E19; --surface: #251426; --surface2: #371B35; --surface3: #4A2447;
+  --border: #66345D; --border-hi: rgba(244, 116, 180, .5);
+  --accent: #F474B4; --accent-rgb: 244, 116, 180; --accent-glow: rgba(244, 116, 180, .25);
+  --accent2: #C69AFF; --accent2-rgb: 198, 154, 255; --accent3: #F8D5EE;
+  --text: #FFF2FB; --text-dim: #D7B6CD; --muted: #A88499;
+  --theme-font: 'Outfit', 'Inter', sans-serif; --radius: 20px; --theme-radius: 20px;
+  --shadow-glow: 0 0 38px rgba(244, 116, 180, .18);
+}

@@ -2,236 +2,291 @@
 <div class="app">
 
   <!-- SIDEBAR -->
-  <aside class="sidebar" [class.collapsed]="sidebarCollapsed()" [class.mobile-open]="mobileSidebarOpen()">
+  <aside class="sidebar" id="dashboard-sidebar"
+    [class.collapsed]="sidebarCollapsed()" [class.mobile-open]="mobileSidebarOpen()">
     <div class="sidebar-header">
-      <div class="sidebar-logo">
-        <span class="logo-icon"><img src="/mz_brand_logo.png" alt="MZ Logo"></span>
-        <span class="logo-text" *ngIf="!sidebarCollapsed()">Mohammed Zaghloul</span>
+      <div class="sidebar-logo" (click)="toggleSidebar()"
+           [title]="sidebarCollapsed() ? 'Click to expand sidebar' : 'Click to collapse sidebar'"
+           role="button" tabindex="0" (keydown.enter)="toggleSidebar()" (keydown.space)="toggleSidebar()"
+           [attr.aria-expanded]="!sidebarCollapsed()"
+           aria-label="Toggle sidebar navigation">
+        <span class="logo-icon">
+          <img src="/mz_brand_logo.png" alt="MZ Logo" class="logo-img">
+          <span class="logo-hover-indicator" aria-hidden="true" *ngIf="sidebarCollapsed()">
+            <i class="fas fa-angles-right"></i>
+          </span>
+        </span>
+        <div class="logo-text-group" *ngIf="!sidebarCollapsed()">
+          <span class="logo-text">MZ Portfolio</span>
+          <span class="logo-badge">PRO</span>
+        </div>
       </div>
-      <button class="sidebar-toggle" (click)="toggleSidebar()">☰</button>
+
+      <!-- Collapse toggle button: paired with logo, revealed on hover -->
+      <button type="button" class="sidebar-toggle" (click)="toggleSidebar()"
+              *ngIf="!sidebarCollapsed()"
+              aria-label="Collapse sidebar" [attr.aria-expanded]="!sidebarCollapsed()"
+              aria-controls="dashboard-main" title="Collapse sidebar">
+        <i class="fas fa-angles-left" aria-hidden="true"></i>
+      </button>
     </div>
 
     <nav class="sidebar-nav">
-      <button class="nav-item" [class.active]="activeSection() === 'profile'" (click)="showSection('profile')">
-        <span class="nav-icon">👤</span>
+      <!-- Section: Overview -->
+      <div class="nav-group-label" *ngIf="!sidebarCollapsed()">Overview</div>
+
+      <button class="nav-item" aria-label="Profile" title="Profile" [class.active]="activeSection() === 'profile'" (click)="showSection('profile')">
+        <span class="nav-icon"><i class="fas fa-user"></i></span>
         <span class="nav-label" *ngIf="!sidebarCollapsed()">Profile</span>
       </button>
-      <button class="nav-item" [class.active]="activeSection() === 'projects'" (click)="showSection('projects')">
-        <span class="nav-icon">🗂️</span>
+      <button class="nav-item" aria-label="Projects" title="Projects" [class.active]="activeSection() === 'projects'" (click)="showSection('projects')">
+        <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
         <span class="nav-label" *ngIf="!sidebarCollapsed()">Projects</span>
+        <span class="nav-badge" *ngIf="!sidebarCollapsed() && projects().length">{{ projects().length }}</span>
       </button>
-      <button class="nav-item" [class.active]="activeSection() === 'experiences'" (click)="showSection('experiences')">
-        <span class="nav-icon">🎓</span>
+      <button class="nav-item" aria-label="Experience" title="Experience" [class.active]="activeSection() === 'experiences'" (click)="showSection('experiences')">
+        <span class="nav-icon"><i class="fas fa-graduation-cap"></i></span>
         <span class="nav-label" *ngIf="!sidebarCollapsed()">Experience</span>
+        <span class="nav-badge" *ngIf="!sidebarCollapsed() && experiences().length">{{ experiences().length }}</span>
       </button>
-      <button class="nav-item" [class.active]="activeSection() === 'skills'" (click)="showSection('skills')">
-        <span class="nav-icon">⚡</span>
+      <button class="nav-item" aria-label="Skills" title="Skills" [class.active]="activeSection() === 'skills'" (click)="showSection('skills')">
+        <span class="nav-icon"><i class="fas fa-bolt"></i></span>
         <span class="nav-label" *ngIf="!sidebarCollapsed()">Skills</span>
+        <span class="nav-badge" *ngIf="!sidebarCollapsed() && skills().length">{{ skills().length }}</span>
       </button>
-      <button class="nav-item" [class.active]="activeSection() === 'contacts'" (click)="showSection('contacts')">
-        <span class="nav-icon">🔗</span>
+      <button class="nav-item" aria-label="Contacts" title="Contacts" [class.active]="activeSection() === 'contacts'" (click)="showSection('contacts')">
+        <span class="nav-icon"><i class="fas fa-link"></i></span>
         <span class="nav-label" *ngIf="!sidebarCollapsed()">Contacts</span>
+        <span class="nav-badge" *ngIf="!sidebarCollapsed() && contacts().length">{{ contacts().length }}</span>
       </button>
-      <button class="nav-item" [class.active]="activeSection() === 'appearance'" (click)="showSection('appearance')">
-        <span class="nav-icon">🎨</span>
+
+      <!-- Section: Customization -->
+      <div class="nav-group-label" *ngIf="!sidebarCollapsed()">Customization</div>
+
+      <button class="nav-item" aria-label="Appearance" title="Appearance" [class.active]="activeSection() === 'appearance'" (click)="showSection('appearance')">
+        <span class="nav-icon"><i class="fas fa-palette"></i></span>
         <span class="nav-label" *ngIf="!sidebarCollapsed()">Appearance</span>
       </button>
-      <button class="nav-item" [class.active]="activeSection() === 'custom-css'" (click)="showSection('custom-css')">
-        <span class="nav-icon">💻</span>
-        <span class="nav-label" *ngIf="!sidebarCollapsed()">Custom CSS</span>
+      <button class="nav-item" aria-label="Custom Theme" title="Custom Theme" [class.active]="activeSection() === 'custom-css'" (click)="showSection('custom-css')">
+        <span class="nav-icon"><i class="fas fa-code"></i></span>
+        <span class="nav-label" *ngIf="!sidebarCollapsed()">Custom Theme</span>
       </button>
+
+      <!-- Section: Resume & CV -->
+      <div class="nav-group-label" *ngIf="!sidebarCollapsed()">Resume & CV</div>
+
+      <a routerLink="/cv/my-cvs" class="nav-item" aria-label="My CVs" title="My CVs" routerLinkActive="active">
+        <span class="nav-icon"><i class="fas fa-file-lines"></i></span>
+        <span class="nav-label" *ngIf="!sidebarCollapsed()">My CVs</span>
+      </a>
+      <a routerLink="/cv/create" class="nav-item" aria-label="Create CV" title="Create CV" routerLinkActive="active">
+        <span class="nav-icon"><i class="fas fa-pen-nib"></i></span>
+        <span class="nav-label" *ngIf="!sidebarCollapsed()">Create CV</span>
+      </a>
     </nav>
 
+    <!-- Footer: Sleek Integrated User Profile Card + Ghost Logout Button -->
     <div class="sidebar-footer">
       <div class="user-badge" *ngIf="!sidebarCollapsed()">
-        <div class="user-avatar">{{ getInitials(profile()?.userName) }}</div>
+        <div class="user-avatar-wrap">
+          <div class="user-avatar">
+            <img *ngIf="getProfileImageUrl() && !profileImgFailed()" [src]="getProfileImageUrl()" (error)="onProfileImgError()" alt="Profile" class="user-avatar-img">
+            <span *ngIf="!getProfileImageUrl() || profileImgFailed()">{{ getInitials(profile()?.userName) }}</span>
+          </div>
+          <span class="user-status-dot" title="Active"></span>
+        </div>
         <div class="user-info">
-          <div class="user-name">{{ formatUserName(profile()?.userName) || 'Loading…' }}</div>
+          <div class="user-name" [title]="formatUserName(profile()?.userName) || 'Portfolio Owner'">
+            {{ formatUserName(profile()?.userName) || 'Portfolio Owner' }}
+          </div>
           <div class="user-role">Portfolio Owner</div>
         </div>
+        <button class="btn-logout" (click)="logout()" title="Sign out" aria-label="Sign out">
+          <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+        </button>
       </div>
-      <button class="btn-logout" (click)="logout()" title="Sign out">
-        <i class="fas fa-sign-out-alt"></i>
-      </button>
+
+      <div class="sidebar-footer-collapsed" *ngIf="sidebarCollapsed()">
+        <div class="user-avatar-wrap">
+          <div class="user-avatar">
+            <img *ngIf="getProfileImageUrl() && !profileImgFailed()" [src]="getProfileImageUrl()" (error)="onProfileImgError()" alt="Profile" class="user-avatar-img">
+            <span *ngIf="!getProfileImageUrl() || profileImgFailed()">{{ getInitials(profile()?.userName) }}</span>
+          </div>
+          <span class="user-status-dot" title="Active"></span>
+        </div>
+        <button class="btn-logout" (click)="logout()" title="Sign out" aria-label="Sign out">
+          <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
   </aside>
 
+  <button *ngIf="mobileSidebarOpen()" type="button" class="sidebar-scrim"
+          aria-label="Close navigation menu" (click)="toggleSidebar()"></button>
+
   <!-- MAIN CONTENT -->
-  <main class="main-content">
+  <main class="main-content" id="dashboard-main">
 
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="topbar-left">
-        <button class="mobile-menu-btn" (click)="toggleSidebar()">☰</button>
+        <button class="mobile-menu-btn" (click)="toggleSidebar()"
+                aria-label="Open navigation menu" aria-controls="dashboard-main"
+                [attr.aria-expanded]="mobileSidebarOpen()">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
         <div class="breadcrumb" style="text-transform: capitalize;">{{ activeSection() }}</div>
       </div>
       <div class="topbar-right">
         <div class="api-status" *ngIf="!isProduction()">
-          <span class="status-dot"></span>
-          <span class="status-text">API Connected</span>
+          <span class="status-text">Development mode</span>
         </div>
       </div>
     </header>
 
     <!-- ─── PROFILE SECTION ─── -->
     <section class="content-section" [class.active]="activeSection() === 'profile'">
-      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem; text-align:left;">
+      <div class="section-header pf-header">
         <div>
-          <h2 class="section-title" style="font-size:2rem; margin-bottom:5px;">My Profile</h2>
-          <p style="color:var(--muted); font-size:0.95rem;">Manage your master personal details and biography.</p>
+          <h2 class="section-title">My Profile</h2>
+          <p class="pf-subtitle">Manage your master personal details and biography.</p>
         </div>
-        <div style="display:flex; gap:.6rem">
-          <button class="btn btn-secondary" style="padding: 8px 18px; font-size:0.9rem;" (click)="copyProfileLink()" title="Copy public portfolio link">🔗 Share</button>
-          <button class="btn btn-primary" style="padding: 8px 18px; font-size:0.9rem;" (click)="openProfileModal()">Edit Profile</button>
-        </div>
+        <button class="btn btn-primary pf-header-btn" (click)="openProfileModal()">
+          <i class="fas fa-pen-to-square"></i> Edit Profile
+        </button>
       </div>
 
-      <div class="profile-grid" style="display:grid; grid-template-columns: 2fr 1fr; gap:1.5rem;">
-        <!-- Main Profile Card -->
-        <div class="profile-card profile-section">
-          <!-- Skeleton Loader -->
-          <div class="profile-skeleton" *ngIf="loadingProfile()">
-            <div class="sk sk-avatar"></div>
-            <div class="sk sk-line w60"></div>
-            <div class="sk sk-line w40"></div>
-            <div class="sk sk-line w80"></div>
-          </div>
-          
-          <!-- Loaded Profile -->
-          <div class="profile-loaded" *ngIf="!loadingProfile()">
-            <div class="profile-avatar-wrap" style="margin: 0 auto 1.5rem auto;">
-              <img class="profile-avatar-img" *ngIf="profile()?.image" [src]="getProfileImageUrl()" alt="Profile" />
-              <div class="profile-avatar-fallback" *ngIf="!profile()?.image">{{ getInitials(profile()?.userName) }}</div>
+      <!-- Skeleton -->
+      <div class="pf-skeleton" *ngIf="loadingProfile()">
+        <div class="sk sk-line w40"></div>
+        <div class="sk sk-line w80"></div>
+        <div class="sk sk-line w60"></div>
+      </div>
+
+      <ng-container *ngIf="!loadingProfile()">
+        <!-- Stats strip -->
+        <div class="pf-stats">
+          <div class="pf-stat">
+            <span class="pf-stat-icon"><i class="fas fa-layer-group"></i></span>
+            <div class="pf-stat-text">
+              <span class="pf-num">{{ projects().length }}</span>
+              <span class="pf-cap">Projects</span>
             </div>
-            <div class="profile-meta" style="text-align:center;">
-              <h3 class="profile-name">{{ formatUserName(profile()?.userName) }}</h3>
-              <p class="profile-email">{{ profile()?.email }}</p>
-              <span class="profile-title-badge">{{ profile()?.title || 'No Title Specified' }}</span>
-              <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px;">
-                <span class="profile-status" [class.active]="profile()?.isActive">
-                  {{ profile()?.isActive ? '● Active' : '● Inactive' }}
-                </span>
-                <button (click)="togglePortfolioStatus()" style="padding:6px 12px; background:var(--accent); border:none; border-radius:6px; color:#fff; font-size:0.8rem; cursor:pointer; font-weight:600;">
-                  {{ profile()?.isActive ? 'Deactivate' : 'Activate' }}
-                </button>
+          </div>
+          <div class="pf-stat">
+            <span class="pf-stat-icon"><i class="fas fa-bolt"></i></span>
+            <div class="pf-stat-text">
+              <span class="pf-num">{{ skills().length }}</span>
+              <span class="pf-cap">Skills</span>
+            </div>
+          </div>
+          <div class="pf-stat">
+            <span class="pf-stat-icon"><i class="fas fa-graduation-cap"></i></span>
+            <div class="pf-stat-text">
+              <span class="pf-num">{{ experiences().length }}</span>
+              <span class="pf-cap">Experience</span>
+            </div>
+          </div>
+          <div class="pf-stat">
+            <span class="pf-stat-icon"><i class="fas fa-link"></i></span>
+            <div class="pf-stat-text">
+              <span class="pf-num">{{ contacts().length }}</span>
+              <span class="pf-cap">Contacts</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pf-grid">
+          <!-- Identity card -->
+          <div class="profile-card pf-card">
+            <div class="pf-identity">
+              <div class="pf-avatar">
+                <img class="profile-avatar-img" *ngIf="profile()?.image && !profileImgFailed()" [src]="getProfileImageUrl()" (error)="onProfileImgError()" alt="Profile" />
+                <div class="profile-avatar-fallback" *ngIf="!profile()?.image || profileImgFailed()">{{ getInitials(profile()?.userName) }}</div>
               </div>
+              <div class="pf-identity-meta">
+                <h3 class="profile-name">{{ formatUserName(profile()?.userName) }}</h3>
+                <p class="profile-email">{{ profile()?.email }}</p>
+                <div class="pf-badges">
+                  <span class="pf-title" *ngIf="profile()?.title">{{ profile()?.title }}</span>
+                  <span class="profile-status" [class.active]="profile()?.isActive">
+                    {{ profile()?.isActive ? 'Portfolio published' : 'Portfolio hidden' }}
+                  </span>
+                </div>
+              </div>
+              <button class="pf-activate" (click)="togglePortfolioStatus()" [disabled]="portfolioStatusUpdating()" [attr.aria-busy]="portfolioStatusUpdating()">
+                {{ portfolioStatusUpdating() ? 'Updating…' : (profile()?.isActive ? 'Hide portfolio' : 'Publish portfolio') }}
+              </button>
+              <p class="portfolio-visibility-hint">This only controls public portfolio access; your account and dashboard remain active.</p>
             </div>
 
-            <!-- Profile Stats -->
-            <div class="profile-stats" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:1rem; margin: 2rem 0; padding: 1.5rem; background:var(--surface2); border-radius:16px; border:1px solid var(--border);">
-              <div class="stat-item" style="text-align:center;">
-                <div class="stat-icon" style="font-size:1.5rem; margin-bottom:0.5rem;">🗂️</div>
-                <div class="stat-value" style="font-size:2rem; font-weight:800; color:var(--accent2);">{{ projects().length }}</div>
-                <div class="stat-label" style="color:var(--muted); font-size:0.85rem; margin-top:0.25rem;">Projects</div>
-              </div>
-              <div class="stat-item" style="text-align:center;">
-                <div class="stat-icon" style="font-size:1.5rem; margin-bottom:0.5rem;">⚡</div>
-                <div class="stat-value" style="font-size:2rem; font-weight:800; color:var(--accent);">{{ skills().length }}</div>
-                <div class="stat-label" style="color:var(--muted); font-size:0.85rem; margin-top:0.25rem;">Skills</div>
-              </div>
-              <div class="stat-item" style="text-align:center;">
-                <div class="stat-icon" style="font-size:1.5rem; margin-bottom:0.5rem;">🎓</div>
-                <div class="stat-value" style="font-size:2rem; font-weight:800; color:var(--success);">{{ experiences().length }}</div>
-                <div class="stat-label" style="color:var(--muted); font-size:0.85rem; margin-top:0.25rem;">Experiences</div>
-              </div>
-              <div class="stat-item" style="text-align:center;">
-                <div class="stat-icon" style="font-size:1.5rem; margin-bottom:0.5rem;">🔗</div>
-                <div class="stat-value" style="font-size:2rem; font-weight:800; color:var(--danger);">{{ contacts().length }}</div>
-                <div class="stat-label" style="color:var(--muted); font-size:0.85rem; margin-top:0.25rem;">Contacts</div>
-              </div>
-            </div>
+            <div class="pf-divider"></div>
 
             <div class="profile-about">
               <h4>About Me / Bio</h4>
               <p>{{ profile()?.about || 'No biography written yet.' }}</p>
             </div>
+          </div>
 
-            <!-- Profile QR Code Section -->
-            <div class="profile-qr-box" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed var(--border); display: flex; align-items: center; gap: 20px; text-align: left;">
-              <div style="padding: 10px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); flex-shrink: 0;">
-                <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=95x95&color=0d0f17&bgcolor=ffffff&data=' + encodedPortfolioUrl" alt="Portfolio QR Code" style="width: 95px; height: 95px; display: block;" />
+          <!-- Side column -->
+          <div class="pf-side">
+            <div class="sidebar-card glass-card pf-side-card">
+              <h4 class="pf-side-title"><i class="fas fa-link"></i> Profile Link</h4>
+              <div class="pf-url-box">
+                <span class="pf-url-label">Your public portfolio URL</span>
+                <a [href]="fullPortfolioUrl" target="_blank" class="pf-url">{{ fullPortfolioUrl }}</a>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 6px;">
-                <span style="font-weight: 700; color: #fff; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
-                  <span>📱</span> Shareable QR Code
-                </span>
-                <span style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.4;">
-                  Scan this code to instantly open your public portfolio site on any mobile device. Perfect for recruiters and clients!
-                </span>
+              <div class="pf-qr-row">
+                <div class="pf-qr">
+                  <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=88x88&color=0d0f17&bgcolor=ffffff&data=' + encodedPortfolioUrl" alt="Portfolio QR Code" />
+                </div>
+                <p class="pf-qr-note">Scan to open your public portfolio on any mobile device — perfect for recruiters and clients.</p>
+              </div>
+            </div>
+
+            <div class="sidebar-card glass-card pf-side-card">
+              <h4 class="pf-side-title"><i class="fas fa-eye"></i> Public Sections Visibility</h4>
+              <div class="pf-visibility">
+                <div class="pf-visibility-row">
+                  <span><i class="fas fa-user"></i> Hero &amp; About</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" [checked]="themeService.visibility().hero" (change)="toggleVisibility('hero')" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="pf-visibility-row">
+                  <span><i class="fas fa-graduation-cap"></i> Experience</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" [checked]="themeService.visibility().experience" (change)="toggleVisibility('experience')" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="pf-visibility-row">
+                  <span><i class="fas fa-bolt"></i> Skills</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" [checked]="themeService.visibility().skills" (change)="toggleVisibility('skills')" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="pf-visibility-row">
+                  <span><i class="fas fa-layer-group"></i> Projects</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" [checked]="themeService.visibility().projects" (change)="toggleVisibility('projects')" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="pf-visibility-row">
+                  <span><i class="fas fa-link"></i> Contacts</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" [checked]="themeService.visibility().contact" (change)="toggleVisibility('contact')" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Sidebar Info Card -->
-        <div class="profile-sidebar" style="display:flex; flex-direction:column; gap:1.5rem;">
-          <!-- Portfolio Preview Card -->
-        
-
-          <!-- Profile Link Card -->
-          <div class="sidebar-card glass-card" style="padding:1.5rem; border-radius:16px;">
-            <h4 style="font-size:1.1rem; font-weight:700; margin-bottom:1rem; color:#fff; display:flex; align-items:center; gap:8px;">
-              <span>🔗</span> <span class="card-title-text">Profile Link</span>
-            </h4>
-            <div style="background:var(--surface2); padding:1rem; border-radius:12px; border:1px solid var(--border); margin-bottom:1rem; display:flex; flex-direction:column; gap:8px;">
-              <div style="font-size:0.82rem; color:var(--muted); font-weight:600; display:flex; justify-content:space-between; align-items:center; width:100%;">
-                <span>Your public portfolio URL:</span>
-                <a [href]="fullPortfolioUrl" target="_blank" style="color:var(--accent2); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--accent2)'">
-                  <i class="fas fa-arrow-up-right-from-square" style="font-size:0.78rem;"></i>
-                </a>
-              </div>
-              <a [href]="fullPortfolioUrl" target="_blank" style="font-size:0.75rem; color:var(--accent2); text-decoration:none; word-break:break-all; line-height:1.45; transition:color 0.2s; font-family: 'Consolas', 'Courier New', monospace; font-weight: 600;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--accent2)'">
-                {{ fullPortfolioUrl }}
-              </a>
-            </div>
-            <button class="btn btn-primary" style="width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px;" (click)="copyProfileLink()">
-              <i class="fas fa-copy"></i> Copy Profile Link
-            </button>
-          </div>
-
-          <!-- Visibility Card -->
-          <div class="sidebar-card glass-card" style="padding:1.5rem; border-radius:16px;">
-            <h4 style="font-size:1.1rem; font-weight:700; margin-bottom:1rem; color:#fff;"><span>👁️</span> <span class="card-title-text">Public Sections Visibility</span></h4>
-            <div class="visibility-list" style="display:flex; flex-direction:column; gap:12px;">
-              <div class="visibility-item" style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.9rem;">👤 Hero &amp; About</span>
-                <label class="toggle-switch">
-                  <input type="checkbox" [checked]="themeService.visibility().hero" (change)="toggleVisibility('hero')" />
-                  <span class="toggle-track"></span>
-                </label>
-              </div>
-              <div class="visibility-item" style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.9rem;">🎓 Experience</span>
-                <label class="toggle-switch">
-                  <input type="checkbox" [checked]="themeService.visibility().experience" (change)="toggleVisibility('experience')" />
-                  <span class="toggle-track"></span>
-                </label>
-              </div>
-              <div class="visibility-item" style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.9rem;">⚡ Skills</span>
-                <label class="toggle-switch">
-                  <input type="checkbox" [checked]="themeService.visibility().skills" (change)="toggleVisibility('skills')" />
-                  <span class="toggle-track"></span>
-                </label>
-              </div>
-              <div class="visibility-item" style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.9rem;">🗂️ Projects</span>
-                <label class="toggle-switch">
-                  <input type="checkbox" [checked]="themeService.visibility().projects" (change)="toggleVisibility('projects')" />
-                  <span class="toggle-track"></span>
-                </label>
-              </div>
-              <div class="visibility-item" style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.9rem;">🔗 Contacts</span>
-                <label class="toggle-switch">
-                  <input type="checkbox" [checked]="themeService.visibility().contact" (change)="toggleVisibility('contact')" />
-                  <span class="toggle-track"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </ng-container>
     </section>
 
     <!-- ─── PROJECTS SECTION ─── -->
@@ -253,7 +308,7 @@
         <!-- Empty State -->
         <div class="empty-state" *ngIf="projects().length === 0" style="grid-column: 1/-1;">
           <div class="empty-icon-wrapper">
-            <span class="empty-icon">🗂️</span>
+            <span class="empty-icon"><i class="fas fa-layer-group"></i></span>
           </div>
           <h3>No Projects Yet</h3>
           <p>Start showcasing your work by adding your first project.</p>
@@ -264,24 +319,24 @@
         <div class="project-card glass-card" *ngFor="let p of projects()" cdkDrag>
           <div class="project-card-img" style="height:150px; background:var(--surface2); display:flex; align-items:center; justify-content:center; overflow:hidden;">
             <img *ngIf="p.image" [src]="getProjectImageUrl(p.image)" [alt]="p.name" style="width:100%; height:100%; object-fit:cover;" />
-            <span *ngIf="!p.image" style="font-size:3rem;">🗂️</span>
+            <span *ngIf="!p.image" style="font-size:3rem;"><i class="fas fa-layer-group"></i></span>
           </div>
           <div class="project-card-body" style="padding:15px; display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; align-items:center; gap:8px;">
-              <div cdkDragHandle style="cursor:grab; opacity:0.6; font-size:1.2rem;">⋮⋮</div>
+              <div cdkDragHandle style="cursor:grab; opacity:0.6; font-size:1.2rem;"><i class="fas fa-grip-vertical"></i></div>
               <div class="project-card-name" style="font-weight:700; font-size:1.1rem; color:#fff;">{{ p.name }}</div>
             </div>
             <div class="project-card-desc" style="color:var(--muted); font-size:0.85rem; min-height:40px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">{{ p.description || 'No description provided.' }}</div>
-            <div *ngIf="p.techStack" style="color:var(--accent); font-size:0.8rem; font-weight:600;">🛠️ {{ p.techStack }}</div>
-            <div *ngIf="p.startDate || p.endDate" style="color:var(--muted); font-size:0.8rem;">📅 {{ (p.startDate | date:'yyyy-MM-dd') }}{{ p.endDate ? ' - ' + (p.endDate | date:'yyyy-MM-dd') : '' }}</div>
+            <div *ngIf="p.techStack" style="color:var(--accent); font-size:0.8rem; font-weight:600;"><i class="fas fa-screwdriver-wrench"></i> {{ p.techStack }}</div>
+            <div *ngIf="p.startDate || p.endDate" style="color:var(--muted); font-size:0.8rem;"><i class="fas fa-calendar-days"></i> {{ (p.startDate | date:'yyyy-MM-dd') }}{{ p.endDate ? ' - ' + (p.endDate | date:'yyyy-MM-dd') : '' }}</div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <a *ngIf="p.link" [href]="p.link" target="_blank" rel="noopener" class="project-card-link" style="font-size:0.85rem; color:var(--accent2); text-decoration:none;">🔗 View Link</a>
-              <a *ngIf="p.githubLink" [href]="p.githubLink" target="_blank" rel="noopener" class="project-card-link" style="font-size:0.85rem; color:var(--accent); text-decoration:none;">💻 GitHub</a>
+              <a *ngIf="p.link" [href]="p.link" target="_blank" rel="noopener" class="project-card-link" style="font-size:0.85rem; color:var(--accent2); text-decoration:none;"><i class="fas fa-link"></i> View Link</a>
+              <a *ngIf="p.githubLink" [href]="p.githubLink" target="_blank" rel="noopener" class="project-card-link" style="font-size:0.85rem; color:var(--accent); text-decoration:none;"><i class="fa-brands fa-github"></i> GitHub</a>
             </div>
             <div class="card-actions" style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
-              <button class="btn-icon" style="background:none; border:none; color:var(--accent2); cursor:pointer; font-size:0.85rem;" (click)="openProjectDetails(p)">👁️ View</button>
-              <button class="btn-icon" style="background:none; border:none; color:var(--text); cursor:pointer; font-size:0.85rem;" (click)="openEditProject(p)">✏️ Edit</button>
-              <button class="btn-icon del" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.85rem;" (click)="confirmDelete('project', p.id)">🗑️ Delete</button>
+              <button class="btn-icon" aria-label="View project details" title="View Details" style="background:none; border:none; color:var(--accent2); cursor:pointer; font-size:0.85rem;" (click)="openProjectDetails(p)"><i class="fas fa-eye"></i> View</button>
+              <button class="btn-icon" aria-label="Edit project" title="Edit Project" style="background:none; border:none; color:var(--text); cursor:pointer; font-size:0.85rem;" (click)="openEditProject(p)"><i class="fas fa-pen-to-square"></i> Edit</button>
+              <button class="btn-icon del" aria-label="Delete project" title="Delete Project" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.85rem;" (click)="confirmDelete('project', p.id)"><i class="fas fa-trash-can"></i> Delete</button>
             </div>
           </div>
         </div>
@@ -307,7 +362,7 @@
         <!-- Empty State -->
         <div class="empty-state" *ngIf="experiences().length === 0">
           <div class="empty-icon-wrapper">
-            <span class="empty-icon">🎓</span>
+            <span class="empty-icon"><i class="fas fa-graduation-cap"></i></span>
           </div>
           <h3>No Experiences Yet</h3>
           <p>Add your work history, education, and certifications to build your profile.</p>
@@ -323,7 +378,7 @@
             <p style="color:var(--text); font-size:0.9rem; margin-bottom:8px;">{{ getCleanExpDesc(e.description) }}</p>
             <div *ngIf="getExpCertState(e.description)" style="font-size:0.8rem; color:var(--success); font-weight:600; display:flex; flex-direction:column; align-items:flex-start; gap:8px;">
               <div style="display:flex; align-items:center; gap:12px;">
-                <span>✓ Certificate Attached</span>
+                <span><i class="fas fa-check"></i> Certificate Attached</span>
                 <a [href]="getDownloadUrl(getExpCertUrl(e.description))" download target="_blank" style="color:var(--accent2); text-decoration:none; display:inline-flex; align-items:center; gap:4px; font-size:0.8rem;" title="Download Certificate">
                   <i class="fas fa-download"></i> Download
                 </a>
@@ -331,7 +386,7 @@
               <a href="javascript:void(0)" (click)="openCertViewerModal(getExpCertUrl(e.description)); $event.preventDefault();" class="cert-preview-card" style="margin-top:10px; display:block;">
                 <ng-container *ngIf="getExpCertUrl(e.description).toLowerCase().endsWith('.pdf'); else isImg">
                   <div style="background:var(--surface2); padding:15px; display:flex; align-items:center; gap:10px; color:#fff;">
-                    <span style="font-size:2rem; color:var(--danger);">📄</span>
+                    <span style="font-size:2rem; color:var(--danger);"><i class="fas fa-file-lines"></i></span>
                     <div style="display:flex; flex-direction:column; text-align:left;">
                       <span style="font-size:0.85rem; font-weight:700;">Certificate.pdf</span>
                       <span style="font-size:0.75rem; color:var(--muted);">Click to open PDF</span>
@@ -341,15 +396,15 @@
                 <ng-template #isImg>
                   <img [src]="getExpCertUrl(e.description)" alt="Certificate Preview" style="width:100%; height:auto; display:block; max-height:140px; object-fit:cover;" />
                   <div class="cert-preview-overlay">
-                    🔍 Open Large View
+                    <i class="fas fa-magnifying-glass-plus"></i> Open Large View
                   </div>
                 </ng-template>
               </a>
             </div>
           </div>
           <div class="card-actions" style="display:flex; gap:10px;">
-            <button class="btn-icon" style="background:none; border:none; color:var(--text); cursor:pointer;" (click)="openEditExperience(e)">✏️</button>
-            <button class="btn-icon del" style="background:none; border:none; color:var(--danger); cursor:pointer;" (click)="confirmDelete('experience', e.id)">🗑️</button>
+            <button class="btn-icon" aria-label="Edit experience" title="Edit Experience" style="background:none; border:none; color:var(--text); cursor:pointer;" (click)="openEditExperience(e)"><i class="fas fa-pen-to-square"></i></button>
+            <button class="btn-icon del" aria-label="Delete experience" title="Delete Experience" style="background:none; border:none; color:var(--danger); cursor:pointer;" (click)="confirmDelete('experience', e.id)"><i class="fas fa-trash-can"></i></button>
           </div>
         </div>
       </div>
@@ -374,7 +429,7 @@
         <!-- Empty State -->
         <div class="empty-state" *ngIf="skills().length === 0">
           <div class="empty-icon-wrapper">
-            <span class="empty-icon">⚡</span>
+            <span class="empty-icon"><i class="fas fa-bolt"></i></span>
           </div>
           <h3>No Skills Added</h3>
           <p>Highlight your technical expertise by adding your skills.</p>
@@ -383,10 +438,11 @@
 
         <!-- Skill Pill -->
         <div class="skill-chip" *ngFor="let s of skills()" style="display:flex; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border:1px solid var(--border); border-radius:20px; font-weight:600; font-size:0.95rem;">
-          <span>⚡ {{ s.name }}</span>
+          <i [class]="getSkillIcon(s.name)" style="font-size:0.9rem; color:var(--accent2); width:16px; text-align:center;"></i>
+          <span>{{ s.name }}</span>
           <div class="skill-chip-actions" style="display:flex; gap:6px; margin-left:10px;">
-            <button class="skill-btn" style="background:none; border:none; cursor:pointer; color:var(--text); font-size:0.8rem;" (click)="openEditSkill(s)">✏️</button>
-            <button class="skill-btn del" style="background:none; border:none; cursor:pointer; color:var(--danger); font-size:0.8rem;" (click)="confirmDelete('skill', s.id)">✕</button>
+            <button class="skill-btn" [attr.aria-label]="'Edit ' + s.name" [title]="'Edit ' + s.name" style="background:none; border:none; cursor:pointer; color:var(--text); font-size:0.8rem;" (click)="openEditSkill(s)"><i class="fas fa-pen-to-square"></i></button>
+            <button class="skill-btn del" [attr.aria-label]="'Delete ' + s.name" [title]="'Delete ' + s.name" style="background:none; border:none; cursor:pointer; color:var(--danger); font-size:0.8rem;" (click)="confirmDelete('skill', s.id)"><i class="fas fa-xmark"></i></button>
           </div>
         </div>
       </div>
@@ -394,208 +450,424 @@
 
     <!-- ─── CONTACTS SECTION ─── -->
     <section class="content-section" [class.active]="activeSection() === 'contacts'">
-      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem; text-align:left;">
+      <!-- Section Header -->
+      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem; text-align:left; flex-wrap:wrap; gap:16px;">
         <div>
-          <h2 class="section-title" style="font-size:2rem; margin-bottom:5px;">Contacts</h2>
-          <p style="color:var(--muted); font-size:0.95rem;">Connect with professional handles and networking platforms.</p>
+          <h2 class="section-title" style="font-size:2rem; margin-bottom:5px;">Contacts & Social Profiles</h2>
+          <p style="color:var(--muted); font-size:0.95rem;">Manage your primary contact email and showcase verified professional networks on your portfolio.</p>
         </div>
-        <button class="btn btn-primary" style="padding: 8px 18px; font-size:0.9rem;" *ngIf="contacts().length === 0" (click)="openAddContact()">+ Add Contact</button>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <ng-container *ngIf="contacts().length > 0; else noContactsHeaderActions">
+            <button class="btn btn-primary" style="padding: 8px 18px; font-size:0.9rem;" (click)="openEditContact(contacts()[0])">
+              <i class="fas fa-pen-to-square"></i> Edit Contact Links
+            </button>
+            <button class="btn btn-secondary del" style="padding: 8px 14px; font-size:0.9rem;" (click)="confirmDelete('contact', contacts()[0].id)" aria-label="Delete Contacts" title="Delete All Contacts">
+              <i class="fas fa-trash-can"></i>
+            </button>
+          </ng-container>
+          <ng-template #noContactsHeaderActions>
+            <button class="btn btn-primary" style="padding: 8px 18px; font-size:0.9rem;" (click)="openAddContact()">
+              <i class="fas fa-plus"></i> Set Up Contacts
+            </button>
+          </ng-template>
+        </div>
       </div>
 
+      <!-- Loading State -->
       <div class="loading-state" *ngIf="loadingContacts()">
         <span class="ld-ring"></span>
         <p style="margin-top: 1rem; color: var(--muted);">Loading your contacts...</p>
       </div>
 
-      <div class="contacts-container" *ngIf="!loadingContacts()" style="display: block !important; width: 100%; overflow: hidden;">
-        <!-- Empty State -->
-        <div class="empty-state" *ngIf="contacts().length === 0">
-          <div class="empty-icon-wrapper">
-            <span class="empty-icon">🔗</span>
+      <div class="contacts-container" *ngIf="!loadingContacts()">
+
+        <!-- 1. EMPTY STATE / ONBOARDING (For New Users with 0 Contacts) -->
+        <div class="contacts-onboarding-card" *ngIf="contacts().length === 0">
+          <div class="onboarding-badge"><i class="fas fa-sparkles"></i> Getting Started</div>
+          <div class="onboarding-icon-wrap">
+            <i class="fas fa-address-book"></i>
           </div>
-          <h3>No Contacts Added</h3>
-          <p>Connect with others by adding your social media and contact links.</p>
-          <button class="btn btn-primary" style="margin-top: 1rem;" (click)="openAddContact()">+ Add Contact Info</button>
+          <h3>Set Up Your Contact & Networking Channels</h3>
+          <p class="onboarding-desc">
+            Your public portfolio needs an email address so recruiters and clients can message you directly.
+            You can also connect your professional profiles (GitHub, LinkedIn) to maximize credibility.
+          </p>
+
+          <div class="onboarding-preview-grid">
+            <div class="preview-item">
+              <span class="preview-icon"><i class="fas fa-envelope"></i></span>
+              <span class="preview-text">Primary Email (Direct message portal)</span>
+            </div>
+            <div class="preview-item">
+              <span class="preview-icon"><i class="fa-brands fa-github"></i></span>
+              <span class="preview-text">GitHub (Repositories & code proof)</span>
+            </div>
+            <div class="preview-item">
+              <span class="preview-icon"><i class="fa-brands fa-linkedin-in"></i></span>
+              <span class="preview-text">LinkedIn (Career history & recommendations)</span>
+            </div>
+            <div class="preview-item">
+              <span class="preview-icon"><i class="fa-brands fa-globe"></i></span>
+              <span class="preview-text">Social Profiles (Instagram, TikTok, Facebook)</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" style="padding: 12px 28px; font-size: 0.95rem; font-weight: 700;" (click)="openAddContact()">
+            <i class="fas fa-plus"></i> Set Up Contacts Now
+          </button>
         </div>
 
-        <!-- Contacts Workspace Split Layout -->
-        <div *ngFor="let c of contacts()" class="contacts-split-layout" style="display: grid; grid-template-columns: 1fr; gap: 30px; width: 100%;">
-          
-          <!-- Left Column: Primary Contact Card & Interactive Actions -->
-          <div class="contacts-left-pane" style="display: flex; flex-direction: column; gap: 20px;">
-            
-            <!-- Email Info Widget -->
-            <div class="glass-card primary-contact-card" style="background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%); border: 2px solid var(--border); padding: 25px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 250px; box-shadow: var(--shadow-card); position: relative; overflow: hidden;">
-              <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; border-radius: 50%; background: var(--accent-glow); filter: blur(35px); opacity: 0.3; pointer-events: none;"></div>
-              
-              <div style="display: flex; flex-direction: column; gap: 15px; position: relative; z-index: 1;">
-                <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(108, 99, 255, 0.1); border: 1px solid rgba(108, 99, 255, 0.25); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 4px 15px var(--accent-glow);">📧</div>
-                <div>
-                  <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--accent2); letter-spacing: 1px;">Primary Address</span>
-                  <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-top: 5px; word-break: break-all;" [title]="c.email">{{ c.email }}</h3>
-                </div>
-                <p style="color: var(--text-dim); font-size: 0.85rem; line-height: 1.5; margin: 0;">This email is displayed as the primary message portal on your public portfolio, allowing recruiters and clients to get in touch instantly.</p>
+        <!-- 2. CONTACTS WORKSPACE (When contacts exist) -->
+        <ng-container *ngFor="let c of contacts()">
+
+          <!-- Top Overview & Networking Health Banner -->
+          <div class="contacts-overview-bar">
+            <!-- Left: Networking Strength Meter -->
+            <div class="overview-strength-zone">
+              <div class="strength-meta-header">
+                <span class="strength-title">
+                  <i class="fas fa-chart-line"></i> Networking Strength
+                </span>
+                <span class="strength-badge" [ngClass]="getConnectedCount(c) === 6 ? 'elite' : getConnectedCount(c) >= 4 ? 'strong' : 'starter'">
+                  <i class="fas fa-shield-halved"></i> {{ getNetworkingStrengthLabel(c) }} ({{ getConnectedCount(c) }}/6)
+                </span>
               </div>
-              
-              <div style="display: flex; gap: 10px; border-top: 1px solid var(--border); padding-top: 20px; position: relative; z-index: 1;">
-                <button class="btn btn-secondary" style="flex: 1; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" (click)="openEditContact(c)">
-                  ✏️ Edit Settings
-                </button>
-                <button class="btn btn-secondary del" style="padding: 10px 15px; border-radius: 10px; border-color: rgba(244, 63, 94, 0.3); color: var(--danger); background: rgba(244, 63, 94, 0.05);" (click)="confirmDelete('contact', c.id)" title="Delete Contacts">
-                  🗑️
-                </button>
+              <div class="strength-bar-track">
+                <div class="strength-bar-fill" [style.width.%]="(getConnectedCount(c) / 6) * 100"></div>
+              </div>
+              <span class="strength-hint">
+                <ng-container *ngIf="getConnectedCount(c) === 6">All networking channels are connected and live on your portfolio.</ng-container>
+                <ng-container *ngIf="getConnectedCount(c) < 6">Connect GitHub and LinkedIn to increase recruiter outreach by up to 85%.</ng-container>
+              </span>
+            </div>
+
+            <!-- Right: Quick Sharing Toolbar -->
+            <div class="overview-actions-zone">
+              <!-- Copy Email Pill -->
+              <button class="btn-utility-pill" (click)="copyMailTo(c.email)" [title]="'Copy ' + c.email">
+                <i class="fas fa-envelope"></i>
+                <span>Copy Email</span>
+                <span class="pill-feedback" *ngIf="copiedMail()"><i class="fas fa-check"></i> Copied!</span>
+              </button>
+
+              <!-- Copy Portfolio Link Pill -->
+              <button class="btn-utility-pill" (click)="copyPortfolioDirectLink()" title="Copy live portfolio URL">
+                <i class="fas fa-link"></i>
+                <span>Portfolio Link</span>
+                <span class="pill-feedback" *ngIf="copiedWeb()"><i class="fas fa-check"></i> Copied!</span>
+              </button>
+
+              <!-- Toggle QR Code Pill -->
+              <button class="btn-utility-pill" [class.active-qr]="showQrCode()" (click)="toggleQrCode()" title="Show/Hide QR Code">
+                <i class="fas fa-qrcode"></i>
+                <span>{{ showQrCode() ? 'Hide QR' : 'Share QR' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic QR Code Drawer -->
+          <div *ngIf="showQrCode()" class="contacts-qr-drawer">
+            <div class="qr-preview-box">
+              <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=140x140&color=0d0f17&bgcolor=ffffff&data=' + encodedPortfolioUrl" alt="Portfolio QR Code" />
+            </div>
+            <div class="qr-details">
+              <h4><i class="fas fa-mobile-screen"></i> Scan & Preview On Mobile</h4>
+              <p>Scan this QR code with any smartphone camera to immediately test your portfolio on a real mobile screen or share it during in-person interviews.</p>
+              <div class="qr-url-badge">{{ livePortfolioUrl }}</div>
+            </div>
+            <button class="btn btn-secondary qr-close-btn" (click)="toggleQrCode()" aria-label="Close QR Drawer" title="Close QR Drawer">
+              <i class="fas fa-xmark"></i> Close
+            </button>
+          </div>
+
+          <!-- Primary Contact Channel Card (Email) -->
+          <div class="primary-email-card">
+            <div class="email-main-info">
+              <div class="email-icon-box">
+                <i class="fas fa-envelope"></i>
+              </div>
+              <div class="email-text-wrap">
+                <div class="email-header-tags">
+                  <span class="email-category-label">Primary Channel</span>
+                  <span class="email-status-pill"><i class="fas fa-circle-check"></i> Active Portal</span>
+                </div>
+                <h3 class="email-value-text" [title]="c.email">{{ c.email }}</h3>
+                <p class="email-desc-text">Displayed as the primary message portal on your public portfolio so visitors can reach you directly.</p>
+              </div>
+            </div>
+            <div class="email-actions">
+              <button class="btn btn-secondary" style="padding: 9px 14px; font-size: 0.82rem; font-weight: 700; gap: 6px;" (click)="copyMailTo(c.email)">
+                <i class="fas fa-copy"></i> {{ copiedMail() ? 'Copied' : 'Copy' }}
+              </button>
+              <button class="btn btn-primary" style="padding: 9px 14px; font-size: 0.82rem; font-weight: 700; gap: 6px;" (click)="openEditContact(c)">
+                <i class="fas fa-pen-to-square"></i> Edit
+              </button>
+            </div>
+          </div>
+
+          <!-- Professional & Social Networks Section -->
+          <div class="networks-section-header">
+            <div class="networks-section-title">
+              <i class="fas fa-globe"></i> Connected Professional & Social Profiles
+            </div>
+            <span class="networks-section-count">
+              {{ getConnectedCount(c) - (c.email ? 1 : 0) }} of 5 profiles active
+            </span>
+          </div>
+
+          <!-- Networks Grid: All 5 platforms visible with distinct connected / unconnected states -->
+          <div class="networks-grid">
+
+            <!-- 1. GitHub -->
+            <div class="network-card platform-github" [ngClass]="c.github ? 'connected' : 'unconnected'">
+              <div class="network-card-glow"></div>
+              <div class="network-card-header">
+                <div class="network-brand-wrap">
+                  <div class="platform-icon-circle"><i class="fa-brands fa-github"></i></div>
+                  <div class="platform-name-wrap">
+                    <span class="platform-name">GitHub</span>
+                    <span class="platform-tag">Code & Repositories</span>
+                  </div>
+                </div>
+                <span class="connection-status-pill" [ngClass]="c.github ? 'connected' : 'not-connected'">
+                  <span class="status-dot"></span> {{ c.github ? 'Connected' : 'Not Added' }}
+                </span>
+              </div>
+
+              <div class="network-card-body">
+                <ng-container *ngIf="c.github; else ghUnconnected">
+                  <div class="connected-handle" [title]="c.github">
+                    <i class="fas fa-check-circle"></i> {{ getCleanHandle(c.github) }}
+                  </div>
+                </ng-container>
+                <ng-template #ghUnconnected>
+                  <p class="unconnected-pitch">Showcase open-source projects, repositories, and developer activity to recruiters.</p>
+                </ng-template>
+              </div>
+
+              <div class="network-card-actions">
+                <ng-container *ngIf="c.github; else ghConnectBtn">
+                  <a [href]="c.github" target="_blank" rel="noopener noreferrer" class="btn-visit">
+                    Visit <i class="fas fa-arrow-up-right-from-square"></i>
+                  </a>
+                  <button class="btn-card-action" (click)="openEditContact(c)" title="Edit GitHub Link" aria-label="Edit GitHub Link">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                  <button class="btn-card-action disconnect" (click)="disconnectSocialLink(c, 'github')" title="Disconnect GitHub" aria-label="Disconnect GitHub">
+                    <i class="fas fa-link-slash"></i>
+                  </button>
+                </ng-container>
+                <ng-template #ghConnectBtn>
+                  <button class="btn-connect-platform" (click)="openEditContact(c)">
+                    <i class="fas fa-plus"></i> Connect GitHub
+                  </button>
+                </ng-template>
               </div>
             </div>
 
-            <!-- Direct Actions & QR Code Card -->
-            <div class="glass-card contacts-action-card" style="background: var(--surface); border: 2px solid var(--border); padding: 25px; border-radius: 20px; display: flex; flex-direction: column; gap: 18px; box-shadow: var(--shadow-card);">
-              <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
-                <span>⚡</span> Quick Utilities
+            <!-- 2. LinkedIn -->
+            <div class="network-card platform-linkedin" [ngClass]="c.linkedin ? 'connected' : 'unconnected'">
+              <div class="network-card-glow"></div>
+              <div class="network-card-header">
+                <div class="network-brand-wrap">
+                  <div class="platform-icon-circle"><i class="fa-brands fa-linkedin-in"></i></div>
+                  <div class="platform-name-wrap">
+                    <span class="platform-name">LinkedIn</span>
+                    <span class="platform-tag">Career & Hiring</span>
+                  </div>
+                </div>
+                <span class="connection-status-pill" [ngClass]="c.linkedin ? 'connected' : 'not-connected'">
+                  <span class="status-dot"></span> {{ c.linkedin ? 'Connected' : 'Not Added' }}
+                </span>
               </div>
 
-              <div style="display: flex; flex-direction: column; gap: 10px;">
-                <!-- Mail Link Copy -->
-                <button class="btn-utility" (click)="copyMailTo(c.email)" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-align: left; width: 100%; border-style: solid;">
-                  <span style="display: flex; align-items: center; gap: 8px;">
-                    <span>📧</span> Copy Direct Mail Link
-                  </span>
-                  <span style="color: var(--success); font-weight: 700;">{{ copiedMail() ? '✅ Copied!' : 'Copy' }}</span>
-                </button>
-
-                <!-- Profile Link Copy -->
-                <button class="btn-utility" (click)="copyPortfolioDirectLink()" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-align: left; width: 100%; border-style: solid;">
-                  <span style="display: flex; align-items: center; gap: 8px;">
-                    <span>🔗</span> Direct Portfolio Link
-                  </span>
-                  <span style="color: var(--success); font-weight: 700;">{{ copiedWeb() ? '✅ Copied!' : 'Copy' }}</span>
-                </button>
-
-                <!-- Toggle QR Code -->
-                <button class="btn-utility" (click)="toggleQrCode()" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(108, 99, 255, 0.05); border: 1px solid rgba(108, 99, 255, 0.15); border-radius: 12px; color: var(--accent2); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; text-align: left; width: 100%; border-style: solid;">
-                  <span style="display: flex; align-items: center; gap: 8px;">
-                    <span>📱</span> Shareable QR Code
-                  </span>
-                  <span style="font-size: 0.8rem;">{{ showQrCode() ? 'Hide ✕' : 'Generate →' }}</span>
-                </button>
+              <div class="network-card-body">
+                <ng-container *ngIf="c.linkedin; else liUnconnected">
+                  <div class="connected-handle" [title]="c.linkedin">
+                    <i class="fas fa-check-circle"></i> {{ getCleanHandle(c.linkedin) }}
+                  </div>
+                </ng-container>
+                <ng-template #liUnconnected>
+                  <p class="unconnected-pitch">Help recruiters and HR verify your career history, experience, and recommendations.</p>
+                </ng-template>
               </div>
 
-              <!-- Dynamic QR Code Display -->
-              <div *ngIf="showQrCode()" class="contacts-qr-container" style="display: flex; flex-direction: column; align-items: center; gap: 15px; padding-top: 15px; border-top: 1px dashed var(--border); text-align: center; animation: fadeIn 0.4s ease;">
-                <div style="padding: 12px; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); display: inline-block;">
-                  <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=140x140&color=0d0f17&bgcolor=ffffff&data=' + encodedPortfolioUrl" alt="Portfolio QR Code" style="width: 140px; height: 140px; display: block;" />
+              <div class="network-card-actions">
+                <ng-container *ngIf="c.linkedin; else liConnectBtn">
+                  <a [href]="c.linkedin" target="_blank" rel="noopener noreferrer" class="btn-visit">
+                    Visit <i class="fas fa-arrow-up-right-from-square"></i>
+                  </a>
+                  <button class="btn-card-action" (click)="openEditContact(c)" title="Edit LinkedIn Link" aria-label="Edit LinkedIn Link">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                  <button class="btn-card-action disconnect" (click)="disconnectSocialLink(c, 'linkedin')" title="Disconnect LinkedIn" aria-label="Disconnect LinkedIn">
+                    <i class="fas fa-link-slash"></i>
+                  </button>
+                </ng-container>
+                <ng-template #liConnectBtn>
+                  <button class="btn-connect-platform" (click)="openEditContact(c)">
+                    <i class="fas fa-plus"></i> Connect LinkedIn
+                  </button>
+                </ng-template>
+              </div>
+            </div>
+
+            <!-- 3. Instagram -->
+            <div class="network-card platform-instagram" [ngClass]="c.instagram ? 'connected' : 'unconnected'">
+              <div class="network-card-glow"></div>
+              <div class="network-card-header">
+                <div class="network-brand-wrap">
+                  <div class="platform-icon-circle"><i class="fa-brands fa-instagram"></i></div>
+                  <div class="platform-name-wrap">
+                    <span class="platform-name">Instagram</span>
+                    <span class="platform-tag">Creative & Visual</span>
+                  </div>
                 </div>
-                <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.4;">
-                  Recruiters and visitors can scan this QR code to view your live portfolio site instantly on mobile!
+                <span class="connection-status-pill" [ngClass]="c.instagram ? 'connected' : 'not-connected'">
+                  <span class="status-dot"></span> {{ c.instagram ? 'Connected' : 'Not Added' }}
+                </span>
+              </div>
+
+              <div class="network-card-body">
+                <ng-container *ngIf="c.instagram; else igUnconnected">
+                  <div class="connected-handle" [title]="c.instagram">
+                    <i class="fas fa-check-circle"></i> {{ getCleanHandle(c.instagram) }}
+                  </div>
+                </ng-container>
+                <ng-template #igUnconnected>
+                  <p class="unconnected-pitch">Share creative work, behind-the-scenes projects, and developer lifestyle updates.</p>
+                </ng-template>
+              </div>
+
+              <div class="network-card-actions">
+                <ng-container *ngIf="c.instagram; else igConnectBtn">
+                  <a [href]="c.instagram" target="_blank" rel="noopener noreferrer" class="btn-visit">
+                    Visit <i class="fas fa-arrow-up-right-from-square"></i>
+                  </a>
+                  <button class="btn-card-action" (click)="openEditContact(c)" title="Edit Instagram Link" aria-label="Edit Instagram Link">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                  <button class="btn-card-action disconnect" (click)="disconnectSocialLink(c, 'instagram')" title="Disconnect Instagram" aria-label="Disconnect Instagram">
+                    <i class="fas fa-link-slash"></i>
+                  </button>
+                </ng-container>
+                <ng-template #igConnectBtn>
+                  <button class="btn-connect-platform" (click)="openEditContact(c)">
+                    <i class="fas fa-plus"></i> Connect Instagram
+                  </button>
+                </ng-template>
+              </div>
+            </div>
+
+            <!-- 4. TikTok -->
+            <div class="network-card platform-tiktok" [ngClass]="c.tikTok ? 'connected' : 'unconnected'">
+              <div class="network-card-glow"></div>
+              <div class="network-card-header">
+                <div class="network-brand-wrap">
+                  <div class="platform-icon-circle"><i class="fa-brands fa-tiktok"></i></div>
+                  <div class="platform-name-wrap">
+                    <span class="platform-name">TikTok</span>
+                    <span class="platform-tag">Content & Tech Reels</span>
+                  </div>
                 </div>
+                <span class="connection-status-pill" [ngClass]="c.tikTok ? 'connected' : 'not-connected'">
+                  <span class="status-dot"></span> {{ c.tikTok ? 'Connected' : 'Not Added' }}
+                </span>
+              </div>
+
+              <div class="network-card-body">
+                <ng-container *ngIf="c.tikTok; else ttUnconnected">
+                  <div class="connected-handle" [title]="c.tikTok">
+                    <i class="fas fa-check-circle"></i> {{ getCleanHandle(c.tikTok) }}
+                  </div>
+                </ng-container>
+                <ng-template #ttUnconnected>
+                  <p class="unconnected-pitch">Share short coding tips, tutorials, tech demos, and viral programming moments.</p>
+                </ng-template>
+              </div>
+
+              <div class="network-card-actions">
+                <ng-container *ngIf="c.tikTok; else ttConnectBtn">
+                  <a [href]="c.tikTok" target="_blank" rel="noopener noreferrer" class="btn-visit">
+                    Visit <i class="fas fa-arrow-up-right-from-square"></i>
+                  </a>
+                  <button class="btn-card-action" (click)="openEditContact(c)" title="Edit TikTok Link" aria-label="Edit TikTok Link">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                  <button class="btn-card-action disconnect" (click)="disconnectSocialLink(c, 'tiktok')" title="Disconnect TikTok" aria-label="Disconnect TikTok">
+                    <i class="fas fa-link-slash"></i>
+                  </button>
+                </ng-container>
+                <ng-template #ttConnectBtn>
+                  <button class="btn-connect-platform" (click)="openEditContact(c)">
+                    <i class="fas fa-plus"></i> Connect TikTok
+                  </button>
+                </ng-template>
+              </div>
+            </div>
+
+            <!-- 5. Facebook -->
+            <div class="network-card platform-facebook" [ngClass]="c.facebook ? 'connected' : 'unconnected'">
+              <div class="network-card-glow"></div>
+              <div class="network-card-header">
+                <div class="network-brand-wrap">
+                  <div class="platform-icon-circle"><i class="fa-brands fa-facebook-f"></i></div>
+                  <div class="platform-name-wrap">
+                    <span class="platform-name">Facebook</span>
+                    <span class="platform-tag">Community & Social</span>
+                  </div>
+                </div>
+                <span class="connection-status-pill" [ngClass]="c.facebook ? 'connected' : 'not-connected'">
+                  <span class="status-dot"></span> {{ c.facebook ? 'Connected' : 'Not Added' }}
+                </span>
+              </div>
+
+              <div class="network-card-body">
+                <ng-container *ngIf="c.facebook; else fbUnconnected">
+                  <div class="connected-handle" [title]="c.facebook">
+                    <i class="fas fa-check-circle"></i> {{ getCleanHandle(c.facebook) }}
+                  </div>
+                </ng-container>
+                <ng-template #fbUnconnected>
+                  <p class="unconnected-pitch">Connect with developer groups, technical communities, and personal contacts.</p>
+                </ng-template>
+              </div>
+
+              <div class="network-card-actions">
+                <ng-container *ngIf="c.facebook; else fbConnectBtn">
+                  <a [href]="c.facebook" target="_blank" rel="noopener noreferrer" class="btn-visit">
+                    Visit <i class="fas fa-arrow-up-right-from-square"></i>
+                  </a>
+                  <button class="btn-card-action" (click)="openEditContact(c)" title="Edit Facebook Link" aria-label="Edit Facebook Link">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                  <button class="btn-card-action disconnect" (click)="disconnectSocialLink(c, 'facebook')" title="Disconnect Facebook" aria-label="Disconnect Facebook">
+                    <i class="fas fa-link-slash"></i>
+                  </button>
+                </ng-container>
+                <ng-template #fbConnectBtn>
+                  <button class="btn-connect-platform" (click)="openEditContact(c)">
+                    <i class="fas fa-plus"></i> Connect Facebook
+                  </button>
+                </ng-template>
               </div>
             </div>
 
           </div>
 
-          <!-- Right Column: Social Media Profiles Hub & Analytics -->
-          <div class="social-media-hub" style="display: flex; flex-direction: column; gap: 20px; width: 100%;">
-            
-            <!-- Networking Strength Progress Board -->
-            <div class="glass-card contacts-strength-card" style="background: linear-gradient(135deg, var(--surface) 0%, rgba(255,255,255,0.01) 100%); border: 2px solid var(--border); padding: 20px 25px; border-radius: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-card);">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
-                  <span>📈</span> Profile Networking Strength
-                </div>
-                <span style="font-size: 0.85rem; font-weight: 800; color: var(--success); text-shadow: 0 0 10px rgba(34, 211, 165, 0.3);">
-                  {{ getConnectedCount(c) === 6 ? 'Elite' : getConnectedCount(c) >= 4 ? 'Professional' : 'Standard' }} ({{ getConnectedCount(c) }}/6)
-                </span>
-              </div>
-              
-              <!-- Glowing Progress Bar wrapper -->
-              <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; position: relative;">
-                <div [style.width.%]="(getConnectedCount(c) / 6) * 100" style="height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%); border-radius: 4px; transition: width 1s ease-in-out; box-shadow: 0 0 12px var(--success);"></div>
-              </div>
+          <!-- Bottom Pro-Tip / Optimization Banner -->
+          <div class="contacts-tip-banner">
+            <span class="tip-icon"><i class="fas fa-lightbulb"></i></span>
+            <div class="tip-content">
+              <span class="tip-title">Developer Networking Tip</span>
+              <span class="tip-text">
+                Portfolios with verified GitHub and LinkedIn profiles receive significantly higher engagement from engineering managers and hiring teams. Links are automatically formatted and verified.
+              </span>
             </div>
-
-            <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; padding: 0 4px;">
-              <span>🌐</span> Connected Professional Networks
-            </div>
-            
-            <div class="social-links-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; width: 100%;">
-              <!-- GitHub -->
-              <div *ngIf="c.github" class="glass-card premium-networking-card card-github">
-                <div class="card-glow-element"></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 15px; position: relative; z-index: 1;">
-                  <div class="platform-icon-wrapper">🐙</div>
-                  <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
-                    <span class="platform-title">GitHub</span>
-                    <span class="platform-handle" [title]="c.github">{{ getCleanHandle(c.github) }}</span>
-                  </div>
-                </div>
-                <a [href]="c.github" target="_blank" class="platform-visit-btn btn-github">Visit Profile →</a>
-              </div>
-              
-              <!-- LinkedIn -->
-              <div *ngIf="c.linkedin" class="glass-card premium-networking-card card-linkedin">
-                <div class="card-glow-element"></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 15px; position: relative; z-index: 1;">
-                  <div class="platform-icon-wrapper">💼</div>
-                  <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
-                    <span class="platform-title">LinkedIn</span>
-                    <span class="platform-handle" [title]="c.linkedin">{{ getCleanHandle(c.linkedin) }}</span>
-                  </div>
-                </div>
-                <a [href]="c.linkedin" target="_blank" class="platform-visit-btn btn-linkedin">Visit Profile →</a>
-              </div>
-
-              <!-- Facebook -->
-              <div *ngIf="c.facebook" class="glass-card premium-networking-card card-facebook">
-                <div class="card-glow-element"></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 15px; position: relative; z-index: 1;">
-                  <div class="platform-icon-wrapper">📘</div>
-                  <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
-                    <span class="platform-title">Facebook</span>
-                    <span class="platform-handle" [title]="c.facebook">{{ getCleanHandle(c.facebook) }}</span>
-                  </div>
-                </div>
-                <a [href]="c.facebook" target="_blank" class="platform-visit-btn btn-facebook">Visit Profile →</a>
-              </div>
-
-              <!-- Instagram -->
-              <div *ngIf="c.instagram" class="glass-card premium-networking-card card-instagram">
-                <div class="card-glow-element"></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 15px; position: relative; z-index: 1;">
-                  <div class="platform-icon-wrapper">📸</div>
-                  <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
-                    <span class="platform-title">Instagram</span>
-                    <span class="platform-handle" [title]="c.instagram">{{ getCleanHandle(c.instagram) }}</span>
-                  </div>
-                </div>
-                <a [href]="c.instagram" target="_blank" class="platform-visit-btn btn-instagram">Visit Profile →</a>
-              </div>
-
-              <!-- TikTok -->
-              <div *ngIf="c.tikTok" class="glass-card premium-networking-card card-tiktok">
-                <div class="card-glow-element"></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 15px; position: relative; z-index: 1;">
-                  <div class="platform-icon-wrapper">🎵</div>
-                  <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
-                    <span class="platform-title">TikTok</span>
-                    <span class="platform-handle" [title]="c.tikTok">{{ getCleanHandle(c.tikTok) }}</span>
-                  </div>
-                </div>
-                <a [href]="c.tikTok" target="_blank" class="platform-visit-btn btn-tiktok">Visit Profile →</a>
-              </div>
-            </div>
-
-            <!-- Networking Insights Tips -->
-            <div class="glass-card" style="background: rgba(255,255,255,0.01); border: 1px dashed var(--border); padding: 20px; border-radius: 16px; margin-top: 10px; display: flex; gap: 12px; align-items: flex-start;">
-              <span style="font-size: 1.4rem;">💡</span>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font-weight: 700; color: #fff; font-size: 0.9rem;">Developer Network Optimizations</span>
-                <span style="color: var(--text-dim); font-size: 0.8rem; line-height: 1.5;">
-                  Keep all your professional handles connected to maximize conversions. Integrating active handles like GitHub for source code commits and LinkedIn for achievements boosts recruiter trust by up to 85%!
-                </span>
-              </div>
-            </div>
-
           </div>
-        </div>
+
+        </ng-container>
+
       </div>
     </section>
 
@@ -606,54 +878,47 @@
           <h2 class="section-title" style="font-size:2rem; margin-bottom:5px;">Appearance</h2>
           <p style="color:var(--muted); font-size:0.95rem;">Configure page layouts, glass themes, and display conditions.</p>
         </div>
-        <button class="btn btn-secondary" style="padding: 8px 18px; font-size:0.9rem;" (click)="copyProfileLink()">🔗 Copy Profile Link</button>
       </div>
 
       <div class="appearance-grid" style="display:grid; grid-template-columns: 1fr; gap:25px;">
         <!-- Theme Panel -->
         <div class="appearance-panel" style="background:var(--surface); border:1px solid var(--border); padding:20px; border-radius:15px;">
-          <div class="appearance-panel-title" style="font-weight:700; margin-bottom:15px; font-size:1.1rem; color:#fff;">🎨 Portfolio Theme Selection</div>
-          
-          <div class="theme-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;">
-            <div class="theme-card" [class.active]="themeService.currentTheme() === '1'" (click)="selectThemeCard('1')" style="padding:15px; background:var(--bg); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:center; transition: all 0.3s ease;">
-              <div class="theme-swatch swatch-nebula" style="height:50px; border-radius:8px; background:linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%); margin-bottom:10px;"></div>
-              <div class="theme-name" style="font-size:0.9rem; font-weight:700; color:#fff;">🌌 Purple Nebula</div>
-            </div>
-            <div class="theme-card" [class.active]="themeService.currentTheme() === '2'" (click)="selectThemeCard('2')" style="padding:15px; background:var(--bg); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:center; transition: all 0.3s ease;">
-              <div class="theme-swatch swatch-ocean" style="height:50px; border-radius:8px; background:linear-gradient(135deg, #2563EB 0%, #60A5FA 100%); margin-bottom:10px;"></div>
-              <div class="theme-name" style="font-size:0.9rem; font-weight:700; color:#fff;">🌊 Blue Pro</div>
-            </div>
-            <div class="theme-card" [class.active]="themeService.currentTheme() === '3'" (click)="selectThemeCard('3')" style="padding:15px; background:var(--bg); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:center; transition: all 0.3s ease;">
-              <div class="theme-swatch" style="height:50px; border-radius:8px; background:linear-gradient(135deg, #10B981 0%, #34D399 100%); margin-bottom:10px;"></div>
-              <div class="theme-name" style="font-size:0.9rem; font-weight:700; color:#fff;">🌲 Emerald Green</div>
-            </div>
-            <div class="theme-card" [class.active]="themeService.currentTheme() === '4'" (click)="selectThemeCard('4')" style="padding:15px; background:var(--bg); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:center; transition: all 0.3s ease;">
-              <div class="theme-swatch" style="height:50px; border-radius:8px; background:linear-gradient(135deg, #FF6B00 0%, #FF9A3C 100%); margin-bottom:10px;"></div>
-              <div class="theme-name" style="font-size:0.9rem; font-weight:700; color:#fff;">🍊 Orange Dev</div>
-            </div>
-            <div class="theme-card" [class.active]="themeService.currentTheme() === '5'" (click)="selectThemeCard('5')" style="padding:15px; background:var(--bg); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:center; transition: all 0.3s ease;">
-              <div class="theme-swatch" style="height:50px; border-radius:8px; background:linear-gradient(135deg, #DC267F 0%, #FF6EB4 100%); margin-bottom:10px;"></div>
-              <div class="theme-name" style="font-size:0.9rem; font-weight:700; color:#fff;">🛡️ Cyber Security</div>
-            </div>
-            <div class="theme-card" [class.active]="themeService.currentTheme() === '6'" (click)="selectThemeCard('6')" style="padding:15px; background:var(--bg); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:center; transition: all 0.3s ease;">
-              <div class="theme-swatch" style="height:50px; border-radius:8px; background:linear-gradient(135deg, #FFB800 0%, #FFD54F 100%); margin-bottom:10px;"></div>
-              <div class="theme-name" style="font-size:0.9rem; font-weight:700; color:#fff;">⭐ Gold Premium</div>
-            </div>
+          <div class="appearance-panel-title" style="font-weight:700; margin-bottom:15px; font-size:1.1rem; color:var(--accent3);"><i class="fas fa-palette"></i> Portfolio Theme Selection</div>
+
+          <!-- Persona presets pair a visual identity with a distinct portfolio style. -->
+          <div class="theme-grid">
+            @for (num of themeOptions; track num) {
+              <button type="button" class="theme-card"
+                   [class.active]="themeService.currentTheme() === num"
+                   (click)="selectThemeCard(num)"
+                   [attr.aria-pressed]="themeService.currentTheme() === num"
+                   [attr.aria-label]="'Use the ' + themeService.themeLabels[num] + ' portfolio style'">
+                <span class="theme-card-heading">
+                  <i [class]="themeService.themeIcons[num]" aria-hidden="true"></i>
+                  <span class="theme-name">
+                  {{ themeService.themeLabels[num] }}
+                  </span>
+                  <i class="fas fa-check theme-selected-icon" aria-hidden="true"></i>
+                </span>
+                <span class="theme-swatch" [ngClass]="'swatch-' + themeService.getThemeName(num)" aria-hidden="true"></span>
+                <span class="theme-description">{{ themeService.themeDescriptions[num] }}</span>
+              </button>
+            }
           </div>
         </div>
 
         <!-- Section Visibility & Order Panel -->
         <div class="appearance-panel" style="background:var(--surface); border:1px solid var(--border); padding:20px; border-radius:15px;">
-          <div class="appearance-panel-title" style="font-weight:700; margin-bottom:15px; font-size:1.1rem; color:#fff;">📋 Section Visibility &amp; Order</div>
+          <div class="appearance-panel-title" style="font-weight:700; margin-bottom:15px; font-size:1.1rem; color:#fff;"><i class="fas fa-list-check"></i> Section Visibility &amp; Order</div>
           
           <div class="section-controls" cdkDropList (cdkDropListDropped)="onSectionDrop($event)" style="display:flex; flex-direction:column; gap:12px;">
             <ng-container *ngFor="let sec of themeService.visibility().sectionOrder">
               <!-- Render for each section -->
               <div class="section-control-item" cdkDrag style="display:flex; align-items:center; justify-content:space-between; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:10px; cursor:move;">
                 <div style="display:flex; align-items:center; gap:10px;">
-                  <div cdkDragHandle style="font-size:1.2rem; cursor:grab; opacity:0.6; user-select:none;">⋮⋮</div>
+                  <div cdkDragHandle style="font-size:1.2rem; cursor:grab; opacity:0.6; user-select:none;"><i class="fas fa-grip-vertical"></i></div>
                   <span style="font-size:1.2rem;">
-                    {{ sec === 'hero' ? '👤' : (sec === 'about' ? '📝' : (sec === 'skills' ? '⚡' : (sec === 'experience' ? '🎓' : (sec === 'projects' ? '🗂️' : '📧')))) }}
+                    <i [class]="sectionIconClass(sec)"></i>
                   </span>
                   <span style="font-weight:600; text-transform:capitalize;">{{ sec === 'experience' ? 'Experience' : (sec === 'projects' ? 'Projects' : (sec === 'skills' ? 'Skills' : (sec === 'contact' ? 'Contact' : (sec === 'about' ? 'About' : 'Hero & Bio')))) }}</span>
                 </div>
@@ -693,7 +958,7 @@
         <div style="font-size:0.8rem; color:var(--muted); margin-bottom:15px;">Type custom CSS rules to override page variables, backgrounds, fonts, or animations. Preview your changes instantly on the right!</div>
         
         <div style="font-size:0.75rem; color:var(--danger); margin-bottom:20px; padding:10px 12px; background:rgba(244,63,94,0.04); border:1px dashed rgba(244,63,94,0.2); border-radius:10px; display: flex; align-items: center; gap: 8px;">
-          <span>⚠️</span> <span>Custom CSS can modify elements on your public page. Please use with caution.</span>
+          <span><i class="fas fa-triangle-exclamation"></i></span> <span>Custom CSS can modify elements on your public page. Please use with caution.</span>
         </div>
         
         <!-- Toolbar for CSS Workspace -->
@@ -701,10 +966,10 @@
           <!-- Left: Layout Switcher -->
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">View Mode:</span>
-            <button class="btn-tool" (click)="setEditorLayout('split')" [style.background]="editorLayout() === 'split' ? 'rgba(108, 99, 255, 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="editorLayout() === 'split' ? 'var(--accent2)' : 'var(--muted)'" [style.border-color]="editorLayout() === 'split' ? 'var(--accent2)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+            <button class="btn-tool" (click)="setEditorLayout('split')" [style.background]="editorLayout() === 'split' ? 'rgba(var(--accent-rgb), 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="editorLayout() === 'split' ? 'var(--accent2)' : 'var(--muted)'" [style.border-color]="editorLayout() === 'split' ? 'var(--accent2)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
               <i class="fas fa-table-columns"></i> Split View
             </button>
-            <button class="btn-tool" (click)="setEditorLayout('stacked')" [style.background]="editorLayout() === 'stacked' ? 'rgba(108, 99, 255, 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="editorLayout() === 'stacked' ? 'var(--accent2)' : 'var(--muted)'" [style.border-color]="editorLayout() === 'stacked' ? 'var(--accent2)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+            <button class="btn-tool" (click)="setEditorLayout('stacked')" [style.background]="editorLayout() === 'stacked' ? 'rgba(var(--accent-rgb), 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="editorLayout() === 'stacked' ? 'var(--accent2)' : 'var(--muted)'" [style.border-color]="editorLayout() === 'stacked' ? 'var(--accent2)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
               <i class="fas fa-layer-group"></i> Stacked View
             </button>
           </div>
@@ -712,23 +977,23 @@
           <!-- Right: Device Mode -->
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">Preview Size:</span>
-            <button class="btn-tool" (click)="setPreviewMode('mobile')" [style.background]="previewMode() === 'mobile' ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="previewMode() === 'mobile' ? 'var(--accent)' : 'var(--muted)'" [style.border-color]="previewMode() === 'mobile' ? 'var(--accent)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+            <button class="btn-tool" (click)="setPreviewMode('mobile')" [style.background]="previewMode() === 'mobile' ? 'rgba(var(--accent2-rgb), 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="previewMode() === 'mobile' ? 'var(--accent)' : 'var(--muted)'" [style.border-color]="previewMode() === 'mobile' ? 'var(--accent)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
               <i class="fas fa-mobile-screen-button"></i> Mobile
             </button>
-            <button class="btn-tool" (click)="setPreviewMode('tablet')" [style.background]="previewMode() === 'tablet' ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="previewMode() === 'tablet' ? 'var(--accent)' : 'var(--muted)'" [style.border-color]="previewMode() === 'tablet' ? 'var(--accent)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+            <button class="btn-tool" (click)="setPreviewMode('tablet')" [style.background]="previewMode() === 'tablet' ? 'rgba(var(--accent2-rgb), 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="previewMode() === 'tablet' ? 'var(--accent)' : 'var(--muted)'" [style.border-color]="previewMode() === 'tablet' ? 'var(--accent)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
               <i class="fas fa-tablet-screen-button"></i> Tablet
             </button>
-            <button class="btn-tool" (click)="setPreviewMode('desktop')" [style.background]="previewMode() === 'desktop' ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="previewMode() === 'desktop' ? 'var(--accent)' : 'var(--muted)'" [style.border-color]="previewMode() === 'desktop' ? 'var(--accent)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+            <button class="btn-tool" (click)="setPreviewMode('desktop')" [style.background]="previewMode() === 'desktop' ? 'rgba(var(--accent2-rgb), 0.2)' : 'rgba(255,255,255,0.02)'" [style.color]="previewMode() === 'desktop' ? 'var(--accent)' : 'var(--muted)'" [style.border-color]="previewMode() === 'desktop' ? 'var(--accent)' : 'var(--border)'" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid; cursor: pointer; transition: all 0.2s; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
               <i class="fas fa-desktop"></i> Desktop
             </button>
             
             <!-- Open Live Link -->
-            <a [href]="'/portfolio/' + authService.userId()" target="_blank" class="btn-tool" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; background: rgba(255,255,255,0.02); color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s; font-weight: 600;">
+            <a [href]="livePortfolioUrl" target="_blank" class="btn-tool" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; background: rgba(255,255,255,0.02); color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s; font-weight: 600;">
               <i class="fas fa-arrow-up-right-from-square"></i> Open Live
             </a>
             
             <!-- Guide Button -->
-            <button type="button" (click)="showCssGuideModal.set(true)" class="btn-tool" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--accent); cursor: pointer; background: rgba(108, 99, 255, 0.1); color: var(--accent2); display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s; font-weight: 600;">
+            <button type="button" (click)="showCssGuideModal.set(true)" class="btn-tool" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--accent); cursor: pointer; background: rgba(var(--accent-rgb), 0.1); color: var(--accent2); display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s; font-weight: 600;">
               <i class="fas fa-book-open"></i> Styling Guide
             </button>
           </div>
@@ -752,13 +1017,13 @@
               <!-- Autocomplete Floating Popup -->
               <div *ngIf="cssSuggestions().length > 0" class="css-autocomplete-dropdown" style="position: absolute; bottom: 12px; left: 12px; right: 12px; background: var(--surface2); border: 2px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 100; overflow: hidden;">
                 <div style="font-size: 0.7rem; color: var(--muted); padding: 6px 12px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;">
-                  <span>💡 CSS Auto-Suggestions</span>
+                  <span><i class="fas fa-lightbulb"></i> CSS Auto-Suggestions</span>
                   <span>Click or press Enter/Tab to insert</span>
                 </div>
                 <ul style="list-style: none; margin: 0; padding: 0;">
                   <li *ngFor="let item of cssSuggestions(); let idx = index" 
                       (mousedown)="$event.preventDefault(); insertSuggestion(item, cssTextarea)"
-                      [style.background]="idx === activeSuggestionIndex() ? 'rgba(108, 99, 255, 0.2)' : 'transparent'"
+                      [style.background]="idx === activeSuggestionIndex() ? 'rgba(var(--accent-rgb), 0.2)' : 'transparent'"
                       style="padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background 0.2s; border-bottom: 1px solid rgba(255,255,255,0.02);"
                       class="suggestion-item">
                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -812,7 +1077,6 @@
           </span>
           <span class="ld-ring" *ngIf="isSubmitting()" style="width:20px; height:20px; border-width:2px; display:inline-block;"></span>
         </button>
-        <span class="appearance-saved-msg" *ngIf="appearanceSaved()" style="color:var(--success); font-weight:600;">✓ Saved successfully!</span>
       </div>
     </section>
 
@@ -820,12 +1084,15 @@
 </div>
 
 <!-- Toast Notification -->
-<div *ngIf="toast()" class="toast" [class.success]="toast()?.type === 'success'" [class.error]="toast()?.type === 'error'">
+<div *ngIf="toast()" class="toast" [class.success]="toast()?.type === 'success'" [class.error]="toast()?.type === 'error'" role="status" aria-live="polite">
   <div class="toast-inner">
     <div class="toast-icon">
-      <i class="fas" [class.fa-check]="toast()?.type === 'success'" [class.fa-xmark]="toast()?.type === 'error'"></i>
+      <i class="fas" [class.fa-check]="toast()?.type === 'success'" [class.fa-xmark]="toast()?.type === 'error'" aria-hidden="true"></i>
     </div>
     <span class="toast-message">{{ toast()?.message }}</span>
+    <button type="button" class="toast-close" (click)="toast.set(null)" aria-label="Close notification">
+      <i class="fas fa-xmark" aria-hidden="true"></i>
+    </button>
   </div>
 </div>
 
@@ -836,7 +1103,7 @@
   <div class="modal" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease;">
     <div class="modal-header">
       <h3>Edit Profile Settings</h3>
-      <button class="modal-close" (click)="showProfileModal.set(false)">✕</button>
+      <button class="modal-close" (click)="showProfileModal.set(false)" aria-label="Close modal"><i class="fas fa-xmark"></i></button>
     </div>
     <form [formGroup]="profileForm" (ngSubmit)="handleSaveProfile()">
       <div class="modal-body" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; padding:1.25rem 1.5rem;">
@@ -862,14 +1129,15 @@
           
           <!-- Image Preview -->
           <div *ngIf="profileImgPreviewUrl || (getProfileImageUrl() && !removeProfileImgRequested)" style="position:relative; width:120px; height:120px; margin-bottom:12px;">
-            <img [src]="profileImgPreviewUrl || getProfileImageUrl()" alt="Profile preview" style="width:100%; height:100%; object-fit:cover; border-radius:50%; border:2px solid var(--border);" />
-            <button type="button" (click)="removeProfileImage()" style="position:absolute; top:-8px; right:-8px; background:var(--danger); color:#fff; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center;">✕</button>
+            <img *ngIf="!modalAvatarFailed()" [src]="profileImgPreviewUrl || getProfileImageUrl()" (error)="onModalAvatarError()" alt="Profile preview" style="width:100%; height:100%; object-fit:cover; border-radius:50%; border:2px solid var(--border);" />
+            <div *ngIf="modalAvatarFailed()" class="profile-avatar-fallback" style="width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:700; background:rgba(var(--accent-rgb), 0.12); color:var(--accent2); border:2px solid var(--border);">{{ getInitials(profile()?.userName) }}</div>
+            <button type="button" (click)="removeProfileImage()" aria-label="Remove profile image" style="position:absolute; top:-8px; right:-8px; background:var(--danger); color:#fff; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-xmark"></i></button>
           </div>
           
           <!-- Upload Area -->
           <div class="file-upload-area" (click)="profileImgInput.click()" style="cursor:pointer; min-height:60px; padding:12px; border:2px dashed var(--border); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface2); transition:all 0.2s;">
             <input #profileImgInput type="file" style="display:none;" accept="image/*" (change)="onProfileFileSelected($event)" />
-            <span style="font-size:1.5rem; margin-bottom:4px;">📷</span>
+            <span style="font-size:1.5rem; margin-bottom:4px;"><i class="fas fa-camera"></i></span>
             <span style="font-size:0.85rem; color:var(--muted);">{{ selectedProfileImgFile ? selectedProfileImgFile.name : 'Click to upload or drag image here' }}</span>
           </div>
           <small style="color:var(--muted); font-size:0.7rem; margin-top:4px; display:block;">Recommended: Square image, at least 400x400px. Max 5MB.</small>
@@ -880,9 +1148,9 @@
           <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px; display:block;">Resume / CV (السيرة الذاتية)</label>
           
           <!-- Existing Resume Info -->
-          <div *ngIf="(getResumeUrl() || selectedResumeFile) && !removeResumeRequested" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:rgba(108, 99, 255, 0.05); border:1px solid rgba(108, 99, 255, 0.15); border-radius:8px; margin-bottom:10px;">
+          <div *ngIf="(getResumeUrl() || selectedResumeFile) && !removeResumeRequested" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:rgba(var(--accent-rgb), 0.05); border:1px solid rgba(var(--accent-rgb), 0.15); border-radius:8px; margin-bottom:10px;">
             <div style="display:flex; align-items:center; gap:8px; min-width: 0;">
-              <span style="font-size:1.25rem;">📄</span>
+              <span style="font-size:1.25rem;"><i class="fas fa-file-lines"></i></span>
               <div style="display:flex; flex-direction:column; min-width: 0;">
                 <span *ngIf="selectedResumeFile" style="font-size:0.85rem; font-weight:600; color:#fff; word-break: break-all;">{{ selectedResumeFile.name }}</span>
                 <span *ngIf="!selectedResumeFile && getResumeUrl()" style="font-size:0.85rem; font-weight:600; color:#fff; word-break: break-all;">Current Resume (CV) File</span>
@@ -906,10 +1174,29 @@
           <!-- Upload Area -->
           <div class="file-upload-area" (click)="resumeInput.click()" style="cursor:pointer; min-height:60px; padding:12px; border:2px dashed var(--border); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface2); transition:all 0.2s;">
             <input #resumeInput type="file" style="display:none;" accept=".pdf,.doc,.docx" (change)="onResumeFileSelected($event)" />
-            <span style="font-size:1.5rem; margin-bottom:4px;">💼</span>
+            <span style="font-size:1.5rem; margin-bottom:4px;"><i class="fas fa-briefcase"></i></span>
             <span style="font-size:0.85rem; color:var(--muted);">{{ selectedResumeFile ? selectedResumeFile.name : 'Click to upload or drag CV here' }}</span>
           </div>
           <small style="color:var(--muted); font-size:0.7rem; margin-top:4px; display:block;">Allowed formats: PDF, DOC, DOCX. Max size: 5MB.</small>
+        </div>
+
+        <!-- Optional Profile Introduction Video -->
+        <div class="field-group" style="grid-column: span 2; margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px;">
+          <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:8px; display:block;">Profile Introduction Video</label>
+          <div *ngIf="selectedIntroVideoFile || (getIntroVideoUrl() && !removeIntroVideoRequested)" style="margin-bottom:10px;">
+            <video *ngIf="selectedIntroVideoFile && introVideoPreviewUrl" [src]="introVideoPreviewUrl" controls preload="metadata" playsinline style="width:100%; max-height:280px; border-radius:8px; background:#000;"></video>
+            <div *ngIf="selectedIntroVideoFile" style="padding:8px 0; color:#fff; word-break:break-all;">{{ selectedIntroVideoFile.name }} <small style="color:var(--muted);">Ready to upload</small></div>
+            <video *ngIf="!selectedIntroVideoFile && getIntroVideoUrl()" [src]="getIntroVideoUrl()" controls preload="metadata" playsinline style="width:100%; max-height:280px; border-radius:8px; background:#000;"></video>
+            <button type="button" (click)="removeIntroVideo()" style="margin-top:8px; background:var(--danger); color:#fff; border:none; border-radius:6px; padding:6px 10px; cursor:pointer; font-size:0.75rem; font-weight:700;">
+              <i class="fas fa-trash-can"></i> Remove Intro Video
+            </button>
+          </div>
+          <div class="file-upload-area" (click)="introVideoInput.click()" style="cursor:pointer; min-height:60px; padding:12px; border:2px dashed var(--border); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface2); transition:all 0.2s;">
+            <input #introVideoInput type="file" style="display:none;" accept="video/mp4,video/webm,.mp4,.webm" (change)="onIntroVideoSelected($event)" />
+            <span style="font-size:1.5rem; margin-bottom:4px;"><i class="fas fa-film"></i></span>
+            <span style="font-size:0.85rem; color:var(--muted);">{{ selectedIntroVideoFile ? selectedIntroVideoFile.name : 'Upload an MP4 or WebM video' }}</span>
+          </div>
+          <small style="color:var(--muted); font-size:0.7rem; margin-top:4px; display:block;">Optional. MP4/WebM only. Maximum size: 100MB.</small>
         </div>
       </div>
       <div class="modal-footer">
@@ -928,7 +1215,7 @@
   <div class="modal" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease;">
     <div class="modal-header">
       <h3>{{ projectForm.get('id')?.value ? 'Edit Project' : 'Add Project' }}</h3>
-      <button class="modal-close" (click)="showProjectModal.set(false)">✕</button>
+      <button class="modal-close" (click)="showProjectModal.set(false)" aria-label="Close modal"><i class="fas fa-xmark"></i></button>
     </div>
     <form [formGroup]="projectForm" (ngSubmit)="handleSaveProject()">
       <div class="modal-body" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; padding:1.25rem 1.5rem;">
@@ -943,10 +1230,12 @@
         <div class="field-group" style="margin-bottom: 0;">
           <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px; display:block;">Live Demo Link</label>
           <input type="text" formControlName="link" placeholder="https://my-project.com" style="width:100%; padding:8px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:#fff;" />
+          <small *ngIf="projectForm.get('link')?.invalid" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Enter a valid URL, e.g. https://my-project.com</small>
         </div>
         <div class="field-group" style="margin-bottom: 0;">
           <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px; display:block;">GitHub Repository</label>
           <input type="text" formControlName="githubLink" placeholder="https://github.com/username/repo" style="width:100%; padding:8px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:#fff;" />
+          <small *ngIf="projectForm.get('githubLink')?.invalid" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Enter a valid URL, e.g. https://github.com/username/repo</small>
         </div>
         <div class="field-group" style="grid-column: span 2; margin-bottom: 0;">
           <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px; display:block;">Tech Stack</label>
@@ -959,16 +1248,34 @@
           <!-- Image Preview -->
           <div *ngIf="projectImgPreviewUrl" style="position:relative; width:200px; height:120px; margin-bottom:12px;">
             <img [src]="projectImgPreviewUrl" alt="Project cover" style="width:100%; height:100%; object-fit:cover; border-radius:8px; border:2px solid var(--border);" />
-            <button type="button" (click)="removeProjectImage()" style="position:absolute; top:-8px; right:-8px; background:var(--danger); color:#fff; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center;">✕</button>
+            <button type="button" (click)="removeProjectImage()" style="position:absolute; top:-8px; right:-8px; background:var(--danger); color:#fff; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-xmark"></i></button>
           </div>
           
           <!-- Upload Area -->
           <div class="file-upload-area" (click)="projectImgInput.click()" style="cursor:pointer; min-height:60px; padding:12px; border:2px dashed var(--border); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface2); transition:all 0.2s;">
             <input #projectImgInput type="file" style="display:none;" accept="image/*" (change)="onProjectFileSelected($event)" />
-            <span style="font-size:1.5rem; margin-bottom:4px;">📷</span>
+            <span style="font-size:1.5rem; margin-bottom:4px;"><i class="fas fa-camera"></i></span>
             <span style="font-size:0.85rem; color:var(--muted);">{{ selectedProjectImgFile ? selectedProjectImgFile.name : 'Click to upload or drag a cover image' }}</span>
           </div>
           <small style="color:var(--muted); font-size:0.7rem; margin-top:4px; display:block;">Recommended: 16:9 ratio, at least 1200x675px. Max 5MB.</small>
+        </div>
+        <div class="field-group" style="grid-column: span 2; margin-bottom: 0;">
+          <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:8px; display:block;">Project Video Clips ({{ retainedProjectVideos.length + selectedProjectVideoFiles.length }}/5)</label>
+          <div *ngFor="let video of retainedProjectVideos" style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:8px; background:var(--surface2); border-radius:8px;">
+            <video [src]="getProjectVideoUrl(video)" controls preload="metadata" playsinline style="width:min(260px, 65%); max-height:130px; border-radius:6px; background:#000;"></video>
+            <button type="button" (click)="removeRetainedProjectVideo(video)" style="background:var(--danger); color:#fff; border:none; border-radius:6px; padding:6px 10px; cursor:pointer; font-size:0.75rem; font-weight:700;"><i class="fas fa-trash-can"></i> Remove</button>
+          </div>
+          <div *ngFor="let file of selectedProjectVideoFiles; let i = index" style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:8px; background:var(--surface2); border-radius:8px;">
+            <video [src]="selectedProjectVideoPreviews[i]" controls preload="metadata" playsinline style="width:min(260px, 65%); max-height:130px; border-radius:6px; background:#000;"></video>
+            <div style="min-width:0; color:var(--text); font-size:0.75rem; word-break:break-all;">{{ file.name }}</div>
+            <button type="button" (click)="removeSelectedProjectVideo(i)" style="background:var(--danger); color:#fff; border:none; border-radius:6px; padding:6px 10px; cursor:pointer; font-size:0.75rem; font-weight:700;"><i class="fas fa-trash-can"></i> Remove</button>
+          </div>
+          <div class="file-upload-area" (click)="projectVideoInput.click()" style="cursor:pointer; min-height:60px; padding:12px; border:2px dashed var(--border); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface2); transition:all 0.2s;">
+            <input #projectVideoInput type="file" multiple style="display:none;" accept="video/mp4,video/webm,.mp4,.webm" (change)="onProjectVideosSelected($event)" />
+            <span style="font-size:1.5rem; margin-bottom:4px;"><i class="fas fa-film"></i></span>
+            <span style="font-size:0.85rem; color:var(--muted);">Add MP4 or WebM clips (up to 5 total)</span>
+          </div>
+          <small style="color:var(--muted); font-size:0.7rem; margin-top:4px; display:block;">Each clip can be up to 100MB. Remove a clip to replace it.</small>
         </div>
         <div class="field-group" style="margin-bottom: 0;">
           <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px; display:block;">Start Date *</label>
@@ -1000,30 +1307,30 @@
   <div class="modal" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease;">
     <div class="modal-header">
       <h3>Project Details</h3>
-      <button class="modal-close" (click)="showProjectDetailsModal.set(false)">✕</button>
+      <button class="modal-close" (click)="showProjectDetailsModal.set(false)" aria-label="Close modal"><i class="fas fa-xmark"></i></button>
     </div>
     <div class="modal-body">
       <div *ngIf="selectedProject()">
         <div class="project-detail-image" style="height:200px; background:var(--surface2); border-radius:12px; overflow:hidden; margin-bottom:1.5rem; display:flex; align-items:center; justify-content:center;">
           <img *ngIf="selectedProject().image" [src]="getProjectImageUrl(selectedProject().image)" [alt]="selectedProject().name" style="width:100%; height:100%; object-fit:cover;" />
-          <span *ngIf="!selectedProject().image" style="font-size:4rem;">🗂️</span>
+          <span *ngIf="!selectedProject().image" style="font-size:4rem;"><i class="fas fa-layer-group"></i></span>
         </div>
         <h2 style="font-size:1.8rem; font-weight:700; color:#fff; margin-bottom:1rem;">{{ selectedProject().name }}</h2>
         <p style="color:var(--text); line-height:1.6; margin-bottom:1.5rem;">{{ selectedProject().description || 'No description provided.' }}</p>
         
         <div *ngIf="selectedProject().techStack" style="margin-bottom:1rem;">
-          <label style="font-weight:600; color:var(--accent2);">🛠️ Tech Stack:</label>
+          <label style="font-weight:600; color:var(--accent2);"><i class="fas fa-screwdriver-wrench"></i> Tech Stack:</label>
           <p style="color:var(--text); margin-top:0.5rem;">{{ selectedProject().techStack }}</p>
         </div>
         
         <div *ngIf="selectedProject().startDate || selectedProject().endDate" style="margin-bottom:1rem;">
-          <label style="font-weight:600; color:var(--accent2);">📅 Project Timeline:</label>
+          <label style="font-weight:600; color:var(--accent2);"><i class="fas fa-calendar-days"></i> Project Timeline:</label>
           <p style="color:var(--text); margin-top:0.5rem;">{{ selectedProject().startDate }}{{ selectedProject().endDate ? ' - ' + selectedProject().endDate : '' }}</p>
         </div>
         
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:1.5rem;">
-          <a *ngIf="selectedProject().link" [href]="selectedProject().link" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;">🔗 View Project</a>
-          <a *ngIf="selectedProject().githubLink" [href]="selectedProject().githubLink" target="_blank" rel="noopener" class="btn btn-secondary" style="text-decoration:none;">💻 GitHub</a>
+          <a *ngIf="selectedProject().link" [href]="selectedProject().link" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;"><i class="fas fa-link"></i> View Project</a>
+          <a *ngIf="selectedProject().githubLink" [href]="selectedProject().githubLink" target="_blank" rel="noopener" class="btn btn-secondary" style="text-decoration:none;"><i class="fa-brands fa-github"></i> GitHub</a>
         </div>
       </div>
     </div>
@@ -1038,13 +1345,24 @@
   <div class="modal" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease;">
     <div class="modal-header">
       <h3>{{ skillForm.get('id')?.value ? 'Edit Skill' : 'Add Skill' }}</h3>
-      <button class="modal-close" (click)="showSkillModal.set(false)">✕</button>
+      <button class="modal-close" (click)="showSkillModal.set(false)" aria-label="Close modal"><i class="fas fa-xmark"></i></button>
     </div>
     <form [formGroup]="skillForm" (ngSubmit)="handleSaveSkill()">
       <div class="modal-body">
         <div class="field-group">
           <label>Skill Name *</label>
-          <input type="text" formControlName="name" placeholder="e.g. C#, Angular, Docker..." required />
+          <app-skill-autocomplete
+            [(query)]="skillSearchQuery"
+            (skillSelected)="onSkillSelected($event)"
+            (customName)="onCustomSkillName($event)"
+            placeholder="e.g. C#, Angular, Docker..."
+          ></app-skill-autocomplete>
+          <input type="hidden" formControlName="name" />
+          <small *ngIf="skillForm.get('name')?.errors?.['maxlength']" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Skill name is too long (max 50 characters).</small>
+        </div>
+        <div class="field-group">
+          <label for="skill-level">Proficiency: {{ skillForm.get('level')?.value ?? 85 }}%</label>
+          <input id="skill-level" type="range" min="1" max="100" step="1" formControlName="level" style="width:100%; accent-color:var(--accent);" />
         </div>
       </div>
       <div class="modal-footer">
@@ -1063,7 +1381,7 @@
   <div class="modal" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease;">
     <div class="modal-header">
       <h3>{{ experienceForm.get('id')?.value ? 'Edit Experience' : 'Add Experience' }}</h3>
-      <button class="modal-close" (click)="showExperienceModal.set(false)">✕</button>
+      <button class="modal-close" (click)="showExperienceModal.set(false)" aria-label="Close modal"><i class="fas fa-xmark"></i></button>
     </div>
     <form [formGroup]="experienceForm" (ngSubmit)="handleSaveExperience()">
       <div class="modal-body" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; padding:1.25rem 1.5rem;">
@@ -1088,7 +1406,7 @@
         <div class="field-group" style="grid-column: span 2; margin-bottom: 0;">
           <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.85rem; color:var(--text);">
             <input type="checkbox" formControlName="isCurrentRole" (change)="toggleCurrentRole($event)" style="width:18px; height:18px; cursor:pointer;" />
-            <span>✓ I CURRENTLY WORK HERE (CURRENT ROLE)</span>
+            <span><i class="fas fa-check"></i> I CURRENTLY WORK HERE (CURRENT ROLE)</span>
           </label>
         </div>
         <div class="field-group" style="grid-column: span 2; margin-bottom: 0;">
@@ -1106,11 +1424,11 @@
           <!-- Upload Area -->
           <div class="file-upload-area" (click)="certImgInput.click()" style="cursor:pointer; min-height:60px; padding:12px; border:2px dashed var(--border); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface2); transition:all 0.2s;">
             <input #certImgInput type="file" style="display:none;" accept="image/*,application/pdf" (change)="onCertFileSelected($event)" />
-            <span style="font-size:1.5rem; margin-bottom:4px;">📜</span>
+            <span style="font-size:1.5rem; margin-bottom:4px;"><i class="fas fa-certificate"></i></span>
             <span style="font-size:0.85rem; color:var(--muted);">{{ selectedCertImgFile ? selectedCertImgFile.name : 'Upload Certificate' }}</span>
           </div>
           <small style="color:var(--muted); font-size:0.7rem; margin-top:4px; display:block;">Upload certificate, diploma, or verification document (image or PDF, max 5MB)</small>
-          <button *ngIf="certImgPreviewUrl || currentCertUrl" type="button" (click)="removeCertificate()" style="margin-top:8px; padding:6px 12px; background:var(--danger); border:none; border-radius:6px; color:#fff; font-size:0.8rem; cursor:pointer;">✕ Remove Certificate</button>
+          <button *ngIf="certImgPreviewUrl || currentCertUrl" type="button" (click)="removeCertificate()" style="margin-top:8px; padding:6px 12px; background:var(--danger); border:none; border-radius:6px; color:#fff; font-size:0.8rem; cursor:pointer;"><i class="fas fa-xmark"></i> Remove Certificate</button>
         </div>
       </div>
       <div class="modal-footer">
@@ -1128,8 +1446,8 @@
 <div class="modal-overlay" *ngIf="showContactModal()" (click)="showContactModal.set(false)">
   <div class="modal" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease;">
     <div class="modal-header">
-      <h3>{{ contactForm.get('id')?.value ? 'Edit Contact Links' : 'Register Contacts' }}</h3>
-      <button class="modal-close" (click)="showContactModal.set(false)">✕</button>
+      <h3>{{ contactForm.get('id')?.value ? 'Edit Contact & Social Profiles' : 'Set Up Contact Channels' }}</h3>
+      <button class="modal-close" (click)="showContactModal.set(false)" aria-label="Close modal"><i class="fas fa-xmark"></i></button>
     </div>
     <form [formGroup]="contactForm" (ngSubmit)="handleSaveContact()">
       <div class="modal-body" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:15px; padding:1.25rem 1.5rem;">
@@ -1149,6 +1467,7 @@
             <i class="fa-brands fa-github"></i>
             <input type="text" formControlName="github" placeholder="https://github.com/..." />
           </div>
+          <small *ngIf="contactForm.get('github')?.invalid" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Enter a valid link or username.</small>
         </div>
 
         <!-- LinkedIn -->
@@ -1158,6 +1477,7 @@
             <i class="fa-brands fa-linkedin"></i>
             <input type="text" formControlName="linkedin" placeholder="https://linkedin.com/in/..." />
           </div>
+          <small *ngIf="contactForm.get('linkedin')?.invalid" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Enter a valid link or username.</small>
         </div>
 
         <!-- Facebook -->
@@ -1167,6 +1487,7 @@
             <i class="fa-brands fa-facebook"></i>
             <input type="text" formControlName="facebook" placeholder="https://facebook.com/..." />
           </div>
+          <small *ngIf="contactForm.get('facebook')?.invalid" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Enter a valid link or username.</small>
         </div>
 
         <!-- Instagram -->
@@ -1176,6 +1497,7 @@
             <i class="fa-brands fa-instagram"></i>
             <input type="text" formControlName="instagram" placeholder="https://instagram.com/..." />
           </div>
+          <small *ngIf="contactForm.get('instagram')?.invalid" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Enter a valid link or username.</small>
         </div>
 
         <!-- TikTok -->
@@ -1185,11 +1507,12 @@
             <i class="fa-brands fa-tiktok"></i>
             <input type="text" formControlName="tiktok" placeholder="https://tiktok.com/@..." />
           </div>
+          <small *ngIf="contactForm.get('tiktok')?.invalid" style="color:var(--danger); font-size:0.7rem; margin-top:4px; display:block;">Enter a valid link or username.</small>
         </div>
         
         <!-- Elegant Help Tip -->
-        <div style="grid-column: span 2; display: flex; gap: 10px; align-items: flex-start; padding: 12px; background: rgba(108, 99, 255, 0.04); border: 1px dashed rgba(108, 99, 255, 0.2); border-radius: 8px; margin-top: 5px;">
-          <span style="font-size: 1.1rem; line-height: 1;">💡</span>
+        <div style="grid-column: span 2; display: flex; gap: 10px; align-items: flex-start; padding: 12px; background: rgba(var(--accent-rgb), 0.04); border: 1px dashed rgba(var(--accent-rgb), 0.2); border-radius: 8px; margin-top: 5px;">
+          <span style="font-size: 1.1rem; line-height: 1;"><i class="fas fa-lightbulb"></i></span>
           <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.4; text-align: left;">
             <strong>Intelligent Auto-Formatting Enabled!</strong> You can enter full profile URLs, plain usernames, or email addresses. The system will automatically convert them into clean, working, absolute social links upon saving.
           </div>
@@ -1211,14 +1534,14 @@
   <div class="modal modal-sm" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease;">
     <div class="modal-header danger-header">
       <h3>Confirm Deletion</h3>
-      <button class="modal-close" (click)="showDeleteModal.set(false)">✕</button>
+      <button class="modal-close" (click)="showDeleteModal.set(false)" aria-label="Close modal"><i class="fas fa-xmark"></i></button>
     </div>
     <div class="modal-body">
       <p>Are you sure you want to permanently delete this item? This action is irreversible.</p>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" (click)="showDeleteModal.set(false)">Cancel</button>
-      <button type="button" class="btn btn-danger" style="background:var(--danger); border-color:var(--danger); color:#fff;" (click)="executeDelete()">🗑️ Delete Item</button>
+      <button type="button" class="btn btn-danger" style="background:var(--danger); border-color:var(--danger); color:#fff;" (click)="executeDelete()"><i class="fas fa-trash-can"></i> Delete Item</button>
     </div>
   </div>
 </div>
@@ -1228,17 +1551,17 @@
   <div class="modal modal-lg" (click)="$event.stopPropagation()" style="animation: slideUp .4s ease; max-width: 900px; width: 95%;">
     <div class="modal-header" style="background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%); border-bottom: 1px solid var(--border);">
       <h3 style="display: flex; align-items: center; gap: 8px; margin: 0; background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
-        🎨 Custom CSS & Styling Guide
+        <i class="fas fa-palette"></i> Custom CSS & Styling Guide
       </h3>
-      <button class="modal-close" (click)="showCssGuideModal.set(false)">✕</button>
+      <button class="modal-close" (click)="showCssGuideModal.set(false)"><i class="fas fa-xmark"></i></button>
     </div>
     
     <div class="modal-body" style="padding: 1.75rem; color: var(--text-dim); line-height: 1.6; max-height: 70vh; overflow-y: auto; background: var(--surface);">
-      <div style="background: rgba(108, 99, 255, 0.05); border: 1px solid rgba(108, 99, 255, 0.2); padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 0.85rem;">
-        💡 <strong>Developer Documentation:</strong> We've created a comprehensive documentation file in the repository root: <code style="color: var(--accent2); background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-family: monospace;">CUSTOM_CSS_GUIDE.md</code>. Any developer or designer editing your portfolio stylesheet can use either that file or this interactive in-app guide!
+      <div style="background: rgba(var(--accent-rgb), 0.05); border: 1px solid rgba(var(--accent-rgb), 0.2); padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 0.85rem;">
+        <i class="fas fa-lightbulb"></i> <strong>Developer Documentation:</strong> We've created a comprehensive documentation file in the repository root: <code style="color: var(--accent2); background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-family: monospace;">CUSTOM_CSS_GUIDE.md</code>. Any developer or designer editing your portfolio stylesheet can use either that file or this interactive in-app guide!
       </div>
 
-      <h4 style="color: #fff; margin-bottom: 12px; font-size: 1rem; border-left: 3px solid var(--accent2); padding-left: 8px;">🚀 Core Selectors Registry</h4>
+      <h4 style="color: #fff; margin-bottom: 12px; font-size: 1rem; border-left: 3px solid var(--accent2); padding-left: 8px;"><i class="fas fa-rocket"></i> Core Selectors Registry</h4>
       <p style="font-size: 0.85rem; margin-bottom: 15px;">Use these exact classes inside the Stylesheet Editor to target and override sections of your public page:</p>
       
       <div style="overflow-x: auto; margin-bottom: 25px; border: 1px solid var(--border); border-radius: 8px; background: rgba(0,0,0,0.15);">
@@ -1280,7 +1603,7 @@
         </table>
       </div>
 
-      <h4 style="color: #fff; margin-bottom: 12px; font-size: 1rem; border-left: 3px solid var(--accent2); padding-left: 8px;">🎨 Design System CSS Variables</h4>
+      <h4 style="color: #fff; margin-bottom: 12px; font-size: 1rem; border-left: 3px solid var(--accent2); padding-left: 8px;"><i class="fas fa-palette"></i> Design System CSS Variables</h4>
       <p style="font-size: 0.85rem; margin-bottom: 15px;">MZ Portfolio is powered by a high-grade dynamic design system. Override these variables inside a <code style="color:var(--accent);">:root</code> block to redefine themes instantly:</p>
       
       <div style="background: var(--surface2); padding: 15px; border-radius: 10px; border: 1px solid var(--border); font-family: monospace; font-size: 0.8rem; margin-bottom: 25px; white-space: pre-wrap; overflow-x: auto; color: #a78bfa;">
@@ -1295,13 +1618,13 @@
 {{ '}' }}
       </div>
 
-      <h4 style="color: #fff; margin-bottom: 12px; font-size: 1rem; border-left: 3px solid var(--accent2); padding-left: 8px;">🌌 Premium Ready-To-Use Recipes</h4>
+      <h4 style="color: #fff; margin-bottom: 12px; font-size: 1rem; border-left: 3px solid var(--accent2); padding-left: 8px;">Premium Ready-To-Use Recipes</h4>
       <p style="font-size: 0.85rem; margin-bottom: 15px;">Copy and paste these templates directly into the editor to completely transform your layout:</p>
       
       <div style="display: flex; flex-direction: column; gap: 15px;">
         <div style="background: var(--surface2); padding: 15px; border-radius: 10px; border: 1px solid var(--border);">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-            <span>🌟 Recipe A: Pulsing Cosmic Neon Glow</span>
+            <span><i class="fas fa-star"></i> Recipe A: Pulsing Cosmic Neon Glow</span>
           </div>
           <pre style="margin: 0; font-family: monospace; font-size: 0.8rem; white-space: pre-wrap; overflow-x: auto; color: #00ffc4;">
 /* Pulsing Cosmic Neon */
@@ -1320,7 +1643,7 @@
 
         <div style="background: var(--surface2); padding: 15px; border-radius: 10px; border: 1px solid var(--border);">
           <div style="font-weight: 700; color: #fff; font-size: 0.85rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-            <span>👾 Recipe B: Digital Cyberpunk Grid</span>
+            <span><i class="fas fa-gamepad"></i> Recipe B: Digital Cyberpunk Grid</span>
           </div>
           <pre style="margin: 0; font-family: monospace; font-size: 0.8rem; white-space: pre-wrap; overflow-x: auto; color: #ff007a;">
 /* Cyberpunk Dev Grid */
@@ -1349,7 +1672,7 @@ body {{ '{' }}
     
     <!-- Header with controls -->
     <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 15px 12px 15px; border-bottom: 1px solid var(--border);">
-      <span style="color: #fff; font-weight: 700; font-size: 0.95rem;">📜 Certificate Viewer</span>
+      <span style="color: #fff; font-weight: 700; font-size: 0.95rem;"><i class="fas fa-certificate"></i> Certificate Viewer</span>
       <div style="display: flex; gap: 10px; align-items: center;">
         <!-- Download button -->
         <a [href]="getDownloadUrl(activeCertViewerUrl())" download target="_blank" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: #fff; border-radius: 8px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.9rem; transition: all 0.3s ease; cursor: pointer;" title="Download">
@@ -1374,4 +1697,3 @@ body {{ '{' }}
 
   </div>
 </div>
-

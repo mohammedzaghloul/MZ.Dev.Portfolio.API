@@ -1,0 +1,129 @@
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
+
+import { CvApiService, CvApiRecord } from '../../services/cv-api.service';
+import { CvData } from '../../models/cv-data.model';
+import { emptyCvData } from '../../models/cv-document.model';
+import { decodeCv } from '../../models/cv-data-codec';
+import { DEFAULT_DESIGN, normalizeDesign } from '../../models/design-settings.model';
+import { parseTemplateId } from '../templates';
+import { CvPreviewComponent } from '../cv-preview/cv-preview.component';
+
+/** Thumbnail scale. 794×1123 at 0.219 lands on a 174×246 frame (A4 ratio). */
+const THUMB_SCALE = 0.219;
+
+/**
+ * "My CVs" — the list of CVs the signed-in user owns (FlowCV experience).
+ */
+@Component({
+  selector: 'app-cv-list',
+  standalone: true,
+  imports: [DatePipe, CvPreviewComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './cv-list.component.html',
+  styleUrls: ['./cv-list.component.css', '../../cv-builder.tokens.css']
+})
+export class CvListComponent {
+  private readonly api = inject(CvApiService);
+  private readonly router = inject(Router);
+
+  /** Rows to render. */
+  @Input({ required: true }) records: CvApiRecord[] = [];
+  @Input() deleting: string | null = null;
+
+  @Output() deleted = new EventEmitter<string>();
+  @Output() createRequested = new EventEmitter<void>();
+  @Output() exploreTemplates = new EventEmitter<void>();
+
+  readonly thumbScale = THUMB_SCALE;
+  readonly defaultDesign = DEFAULT_DESIGN;
+
+  /** Template id -> design, memoised so each card is built only once. */
+  readonly cardDesign = computed(() => {
+    const map = new Map<string, ReturnType<typeof normalizeDesign>>();
+    for (const record of this.records) {
+      map.set(record.id, normalizeDesign(readDesignBlob(record.templateKey)));
+    }
+    return map;
+  });
+
+  readonly cardData = computed(() => {
+    const map = new Map<string, CvData>();
+    for (const record of this.records) {
+      map.set(record.id, decodeCv(record));
+    }
+    return map;
+  });
+
+  publicCount(): number {
+    return this.records.filter((r) => r.isPublic).length;
+  }
+
+  templateOf(record: CvApiRecord): string {
+    return parseTemplateId(record.templateKey);
+  }
+
+  templateLabel(record: CvApiRecord): string {
+    const id = this.templateOf(record);
+    return id.charAt(0).toUpperCase() + id.slice(1) + ' CV';
+  }
+
+  designFor(record: CvApiRecord) {
+    return this.cardDesign().get(record.id) ?? DEFAULT_DESIGN;
+  }
+
+  dataFor(record: CvApiRecord): CvData {
+    return this.cardData().get(record.id) ?? emptyCvData();
+  }
+
+  open(record: CvApiRecord): void {
+    this.router.navigate(['/cv/edit', record.id]);
+  }
+
+  /** Opens the same document for reading/preview. */
+  preview(record: CvApiRecord): void {
+    this.router.navigate(['/cv/edit', record.id], { queryParams: { preview: '1' } });
+  }
+
+  copyLink(record: CvApiRecord): void {
+    if (!record.slug) return;
+    const url = `${window.location.origin}/resume/${record.slug}`;
+    navigator.clipboard?.writeText(url);
+  }
+
+  remove(record: CvApiRecord): void {
+    if (!confirm(`Are you sure you want to delete "${record.title || 'Untitled CV'}"?`)) return;
+    this.deleting = record.id;
+    this.api.remove(record.id).subscribe({
+      next: () => {
+        this.deleting = null;
+        this.deleted.emit(record.id);
+      },
+      error: () => {
+        this.deleting = null;
+      }
+    });
+  }
+
+  create(): void {
+    this.createRequested.emit();
+  }
+
+  importResume(): void {
+    this.router.navigate(['/cv/create'], { queryParams: { tab: 'import' } });
+  }
+
+  openTemplates(): void {
+    this.exploreTemplates.emit();
+  }
+}
+
+function readDesignBlob(templateKey: string | null | undefined): unknown {
+  if (!templateKey || !templateKey.trimStart().startsWith('{')) return undefined;
+  try {
+    return JSON.parse(templateKey);
+  } catch {
+    return undefined;
+  }
+}

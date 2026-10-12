@@ -13,7 +13,14 @@ namespace Link.Dev.Profolie.DAL.Model
         public bool IsActive { get; set; }
         public string? Image { get; set; }
         public string? ResumeUrl { get; set; }
+        public string? IntroVideoUrl { get; set; }
+        /// <summary>
+        /// Facebook user ID for accounts created via Facebook Login when no
+        /// email was shared. Lets returning users sign in without re-typing email.
+        /// </summary>
+        public string? FacebookId { get; set; }
         public string Template { get; set; } = "1"; // 1=Nebula, 2=Ocean, 3=Minimal
+        public int Views { get; set; }
         // Relations
         public virtual ICollection<Skill>? Skills { get; set; }
         public virtual ICollection<Project>? Projects { get; set; }
