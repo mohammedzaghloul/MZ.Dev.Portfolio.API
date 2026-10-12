@@ -16,7 +16,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { CvData } from '../../models/cv-data.model';
 import { DEFAULT_DESIGN, DesignSettings } from '../../models/design-settings.model';
 import { PAGE_HEIGHT, PAGE_WIDTH, fitScale } from '../../models/cv-fit';
-import { CV_TEMPLATES, TemplateId } from '../templates';
+import { CV_TEMPLATES } from '../templates';
 
 /**
  * The one place the CV page is shown inside the app.
@@ -59,8 +59,13 @@ export class CvPreviewComponent implements AfterViewInit, OnDestroy {
   /** The structured CV to render. */
   readonly data = input.required<CvData>();
 
-  /** Which template slot to render. Unknown ids fall back to `classic`. */
-  readonly templateId = input<TemplateId>('classic');
+  /**
+   * Which template slot to render. Unknown ids fall back to `classic`.
+   *
+   * A plain string rather than the `TemplateId` union so a test fixture
+   * template can be rendered without the production type knowing it exists.
+   */
+  readonly templateId = input<string>('classic');
 
   /** The saved design. Defaults reproduce the reference look. */
   readonly design = input<DesignSettings>(DEFAULT_DESIGN);
@@ -106,7 +111,7 @@ export class CvPreviewComponent implements AfterViewInit, OnDestroy {
   });
 
   /** The component that actually renders this template, if it is written yet. */
-  readonly renderer = computed(() => CV_TEMPLATES[this.templateId()] ?? CV_TEMPLATES.classic);
+  readonly renderer = computed(() => CV_TEMPLATES[this.templateId()] ?? CV_TEMPLATES['classic']);
 
   /** True when the CV does not fit on one A4 page at the current settings. */
   readonly overflows = signal(false);

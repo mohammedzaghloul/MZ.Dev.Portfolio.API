@@ -18,7 +18,7 @@
         <div class="job">{{ data.title }}</div>
       }
 
-      @if (has(data.location) || has(data.phone) || has(data.email) || has(data.linkedin)) {
+      @if (has(data.location) || has(data.phone) || has(data.email) || shownDetailKeys.length || shownLinks.length) {
         <ul class="contact">
           @if (has(data.location)) {
             <li><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg><span>{{ data.location }}</span></li>
@@ -29,8 +29,13 @@
           @if (has(data.email)) {
             <li><svg viewBox="0 0 24 24"><path d="M3 5h18v2l-9 6-9-6zm0 4.500l9 6 9-6V19H3z"/></svg><span>{{ data.email }}</span></li>
           }
-          @if (has(data.linkedin)) {
-            <li><svg viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2.500 7v8h2.500v-8zm1.250-3.800a1.450 1.450 0 1 0 0 2.900 1.450 1.450 0 0 0 0-2.900zM11 10v8h2.500v-4.200c0-1.100.6-1.800 1.500-1.800s1.400.7 1.400 1.800V18H19v-4.700c0-2.100-1.100-3.500-3-3.500-1.100 0-1.900.5-2.500 1.200V10z"/></svg><span>{{ data.linkedin }}</span></li>
+          <!-- Personal details and links, drawn only when the manifest allows
+               them and only the ones the user filled in. -->
+          @for (key of shownDetailKeys; track key) {
+            <li><svg viewBox="0 0 24 24"><path [attr.d]="detailIcon(key)"/></svg><span>{{ shownDetails[key] }}</span></li>
+          }
+          @for (link of shownLinks; track $index) {
+            <li><svg viewBox="0 0 24 24"><path [attr.d]="linkIcon(link.type).d"/></svg><span>{{ linkText(link) }}</span></li>
           }
         </ul>
       }

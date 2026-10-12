@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angul
 
 import { SAMPLE_CV } from '../../models/cv-data.model';
 import { DEFAULT_DESIGN } from '../../models/design-settings.model';
+import { photoBadgeLabel } from '../../models/template-manifest';
 import { CvPreviewComponent } from '../cv-preview/cv-preview.component';
-import { TEMPLATE_IDS, TEMPLATE_INFO, TemplateId, isTemplateReady, readyTemplateIds } from '../templates';
+import { TEMPLATE_IDS, TEMPLATE_INFO, isTemplateReady, readyTemplateIds } from '../templates';
 
 /** Gallery thumbnails sit in the same 143x202 frame as the list. */
 const THUMB_SCALE = 0.18;
@@ -39,14 +40,24 @@ export class CvTemplateGalleryComponent {
 
   readonly info = TEMPLATE_INFO;
 
-  /** Fires when the user picks a template; the parent creates the blank CV. */
-  @Output() readonly templateChosen = new EventEmitter<TemplateId>();
+  /** The photo capability badge for a template, read from its manifest. */
+  photoBadge(id: string): string {
+    return photoBadgeLabel(id);
+  }
+
+  /**
+   * Fires when the user picks a template; the parent creates the blank CV.
+   *
+   * A plain string so a registered test fixture can be chosen without the
+   * production `TemplateId` union growing to know about it.
+   */
+  @Output() readonly templateChosen = new EventEmitter<string>();
 
   /** Fires when the user chooses to bring an existing resume instead. */
   @Output() readonly importChosen = new EventEmitter<void>();
 
   /** Creates a blank CV on the chosen template and opens the editor. */
-  use(id: TemplateId): void {
+  use(id: string): void {
     this.templateChosen.emit(id);
   }
 }

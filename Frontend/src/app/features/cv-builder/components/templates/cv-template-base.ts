@@ -1,5 +1,5 @@
 import { Directive, Input } from '@angular/core';
-import { CvData, SAMPLE_CV } from '../../models/cv-data.model';
+import { CvData, CvLink, SAMPLE_CV } from '../../models/cv-data.model';
 import {
   CV_MAIN_SECTIONS,
   CV_SIDE_SECTIONS,
@@ -13,14 +13,27 @@ import {
   identityWeightValue,
   spacingScale
 } from '../../models/design-settings.model';
+import { displayLinkValue, linkType } from '../../models/cv-links';
+import {
+  PERSONAL_DETAIL_ICONS,
+  PERSONAL_DETAIL_KEYS,
+  PersonalDetailKey,
+  PersonalDetails,
+  manifestFor,
+  splitDetailsByManifest,
+  splitLinksByManifest,
+  TemplateCapabilities,
+  TemplateManifest
+} from '../../models/template-manifest';
 
 /**
- * Everything the templates share: the three inputs, the projections from the
- * design knobs onto CSS custom properties, the heading text, and the
- * "is this field actually filled in" helpers.
+ * Everything the templates share: the inputs, the projections from the
+ * design knobs onto CSS custom properties, the heading text, the
+ * "is this field actually filled in" helpers - and the manifest-driven view
+ * of the document.
  *
  * It is a `@Directive()` with no selector purely so Angular's compiler knows
- * about the `@Input()`s — input inheritance only works through a decorated
+ * about the `@Input()`s - input inheritance only works through a decorated
  * base. A template then declares `@Component` and keeps only what is specific
  * to its layout.
  *
@@ -35,6 +48,11 @@ export abstract class CvTemplateBase {
   @Input() scale = 1;
   /** The handful of knobs a user may change. */
   @Input() design: DesignSettings = DEFAULT_DESIGN;
+  /**
+   * Which layout is rendering. Drives every capability check below: a template
+   * only ever renders what its own manifest allows.
+   */
+  @Input() templateId = 'classic';
 
   /** One dot per language level, filled up to `l.level`. */
   readonly dots = [1, 2, 3, 4, 5];
@@ -44,6 +62,86 @@ export abstract class CvTemplateBase {
   readonly spacingScale = spacingScale;
   readonly identitySizePx = identitySizePx;
   readonly identityWeightValue = identityWeightValue;
+
+  /** The manifest of the template being rendered. */
+  get manifest(): TemplateManifest {
+    return manifestFor(this.templateId);
+  }
+
+  get capabilities(): TemplateCapabilities {
+    return this.manifest.capabilities;
+  }
+
+  /** True when this template has somewhere to put a photo. */
+  get photoSupported(): boolean {
+    return this.capabilities.photo !== 'none';
+  }
+
+  /**
+   * The photo to draw, or null.
+   *
+   * Null whenever the template has no photo slot - the manifest wins over the
+   * document, so a photo can never appear somewhere the layout has no room
+   * for it. The shape (circle or square) is the template's own CSS decision.
+   */
+  get photoUrl(): string | null {
+    if (!this.photoSupported) return null;
+    return this.data?.photo?.url?.trim() || null;
+  }
+
+  /**
+   * The links this template renders, in the user's order, truncated to the
+   * manifest's limit.
+   *
+   * A document written before links existed carries a single `linkedin`
+   * string; that value is lifted into the list here so it is never invisible.
+   * The list always wins once it exists, so a document that genuinely had
+   * LinkedIn twice keeps both entries.
+   */
+  get shownLinks(): CvLink[] {
+    const links = this.data?.links?.length
+      ? this.data.links
+      : this.has(this.data?.linkedin)
+        ? [{ type: 'linkedin', value: this.data!.linkedin }]
+        : [];
+    return splitLinksByManifest(links, this.templateId).shown;
+  }
+
+  /** How many links this template leaves out. */
+  get hiddenLinkCount(): number {
+    return splitLinksByManifest(this.data?.links ?? [], this.templateId).hidden.length;
+  }
+
+  /** The personal details this template renders. */
+  get shownDetails(): PersonalDetails {
+    return splitDetailsByManifest(this.data?.personalDetails ?? {}, this.templateId).shown;
+  }
+
+  /** The personal details this template leaves out. Kept, not deleted. */
+  get hiddenDetails(): PersonalDetails {
+    return splitDetailsByManifest(this.data?.personalDetails ?? {}, this.templateId).hidden;
+  }
+
+  /** The detail keys this template renders, in the editor's canonical order. */
+  get shownDetailKeys(): PersonalDetailKey[] {
+    const shown = this.shownDetails;
+    return PERSONAL_DETAIL_KEYS.filter((key) => !!shown[key]?.trim());
+  }
+
+  /** The brand glyph for a link type, as a single SVG path. */
+  linkIcon(typeId: string): { d: string } {
+    return linkType(typeId).icon;
+  }
+
+  /** What a link prints: the optional label, else the shortened URL. */
+  linkText(link: CvLink): string {
+    return link.label?.trim() || displayLinkValue(link.value);
+  }
+
+  /** The stroke icon for a personal detail, as a single SVG path. */
+  detailIcon(key: PersonalDetailKey): string {
+    return PERSONAL_DETAIL_ICONS[key];
+  }
 
   /** True when the user actually typed something into the field. */
   has(value: string | null | undefined): boolean {
@@ -85,7 +183,7 @@ export abstract class CvTemplateBase {
    * Sidebar sections sit on the accent fill, so their headings have to stay
    * white unless the user deliberately picked a colour for that one section.
    * Binding this as a custom property means it is absent when unset, letting
-   * `var(--sec-own-accent, #fff)` fall back to white — whereas `--sec-accent`
+   * `var(--sec-own-accent, #fff)` fall back to white - whereas `--sec-accent`
    * would carry the page accent (black by default) and paint a heading black on
    * a black panel.
    */

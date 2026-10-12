@@ -42,6 +42,12 @@
             <h2 class="tile__name">{{ info[id].name }}</h2>
             <p class="tile__desc">{{ info[id].description }}</p>
           </div>
+          <span
+            class="tile__badge"
+            [class.tile__badge--photo]="photoBadge(id) === 'With photo'"
+            [attr.title]="'This template ' + (photoBadge(id) === 'With photo' ? 'renders a photo when you add one' : 'has no photo slot')">
+            {{ photoBadge(id) }}
+          </span>
           <button type="button" class="btn btn--primary tile__btn" (click)="use(id)">
             Use template
           </button>

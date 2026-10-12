@@ -1,5 +1,7 @@
 export const environment = {
   production: true,
+  // The fixture templates are test-only and never ship.
+  fixtureTemplates: false,
   // The Angular build is served from the API's wwwroot, so the site shares the
   // API's origin. An empty value means "use the current origin at runtime",
   // which keeps share links and QR codes correct on any host.

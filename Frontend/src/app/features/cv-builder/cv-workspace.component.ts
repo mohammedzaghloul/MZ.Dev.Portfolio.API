@@ -327,10 +327,13 @@ export class CvWorkspaceComponent implements OnInit {
    * thing that decides which component renders it, so swapping it re-renders the
    * same document through a different layout. Leaving this to the gallery would
    * mean abandoning a half-written CV to escape a layout the user did not like.
+   *
+   * Nothing is deleted: the document keeps every field, and a field the new
+   * template cannot render simply waits for a template that can.
    */
-  setTemplate(id: TemplateId): void {
+  setTemplate(id: string): void {
     if (id === this.doc().template) return;
-    this.patch({ template: id });
+    this.patch({ template: id as TemplateId });
     this.notify('Template changed.');
   }
 
@@ -1093,7 +1096,7 @@ export class CvWorkspaceComponent implements OnInit {
 
 /** Only a registered, written slot may be chosen from the URL. */
 function isTemplateId(value: string | null): value is TemplateId {
-  return !!value && isTemplateReady(value as TemplateId);
+  return !!value && isTemplateReady(value);
 }
 
 /**
