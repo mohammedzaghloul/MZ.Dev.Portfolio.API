@@ -1751,3 +1751,307 @@ textarea.field__input {
     display: none;
   }
 }
+
+/* ==================================================================
+   Simplified shell
+
+   The top bar is one fixed-height row with a fixed-width status so nothing
+   moves while a save runs, the panes are grid tracks that each scroll, and
+   the completeness indicator is a ring rather than a band.
+   ================================================================== */
+
+.ws {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.ws__bar {
+  flex: none;
+  height: 56px;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 var(--cv-space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--cv-space-3);
+  background: var(--cv-surface);
+  border: 0;
+  border-bottom: 1px solid var(--cv-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ws__bar-left,
+.ws__bar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-2);
+  min-width: 0;
+}
+
+.ws__bar-right {
+  justify-content: flex-end;
+}
+
+/* The status slot is a fixed width on purpose: "Draft" -> "Saving…" ->
+   "Saved" must not resize the bar. */
+.ws__status {
+  flex: none;
+  width: 118px;
+  font-size: var(--cv-fs-xs);
+  color: var(--cv-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws__status--saving { color: var(--cv-primary); }
+.ws__status--saved { color: var(--cv-success); }
+.ws__status--failed { color: var(--cv-danger); }
+
+.ws__status-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-danger);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ws__tabs {
+  display: flex;
+  gap: var(--cv-space-1);
+  padding: 3px;
+  border-radius: var(--cv-radius-pill);
+  background: var(--cv-surface-sunken);
+}
+
+.ws__tab {
+  min-height: 36px;
+  padding: 0 var(--cv-space-4);
+  border: 0;
+  border-radius: var(--cv-radius-pill);
+  background: transparent;
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: var(--cv-fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws__tab.active {
+  background: var(--cv-surface-hover);
+  color: var(--cv-text);
+}
+
+.ws__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-sm);
+  background: transparent;
+  color: var(--cv-text-dim);
+  cursor: pointer;
+}
+
+.ws__icon-btn:hover:not(:disabled) {
+  background: var(--cv-surface-hover);
+  color: var(--cv-text);
+}
+
+.ws__icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---- Completeness ring ---- */
+
+.ws__ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.ws__ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ws__ring-bg,
+.ws__ring-fg {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.ws__ring-bg { stroke: var(--cv-surface-sunken); }
+.ws__ring-fg {
+  stroke: var(--cv-primary);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--cv-transition);
+}
+
+.ws__ring-text {
+  position: relative;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cv-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Left pane header ---- */
+
+.ws__form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cv-space-3);
+  flex: none;
+  padding: var(--cv-space-3) var(--cv-space-4);
+  border-bottom: 1px solid var(--cv-border);
+}
+
+.ws__form-title {
+  margin: 0;
+  font-size: var(--cv-fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cv-text-muted);
+}
+
+/* ---- Blank-document tip ---- */
+
+.ws__tip {
+  position: relative;
+  flex: none;
+  margin: var(--cv-space-3) var(--cv-space-4) 0;
+  padding: var(--cv-space-3) var(--cv-space-4);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-surface-sunken);
+}
+
+.ws__tip-title {
+  margin: 0 0 6px;
+  font-size: var(--cv-fs-md);
+  font-weight: 600;
+  color: var(--cv-text);
+}
+
+.ws__tip-actions {
+  display: flex;
+  gap: var(--cv-space-4);
+}
+
+.ws__tip-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-primary);
+  font: inherit;
+  font-size: var(--cv-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ws__tip-close {
+  position: absolute;
+  top: var(--cv-space-2);
+  inset-inline-end: var(--cv-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--cv-radius-sm);
+  background: transparent;
+  color: var(--cv-text-muted);
+  cursor: pointer;
+}
+
+.ws__tip-close:hover { background: var(--cv-surface-hover); color: var(--cv-text); }
+
+/* ---- Panes ---- */
+
+.ws__body {
+  display: grid;
+  /* Per the layout: a readable, bounded left column and a preview that takes
+     the rest. */
+  grid-template-columns: clamp(420px, 30vw, 560px) minmax(0, 1fr);
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws__form,
+.ws__preview {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--cv-surface);
+  overflow: hidden;
+}
+
+.ws__form {
+  border-inline-end: 1px solid var(--cv-border);
+}
+
+.ws__panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.ws__preview-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* The bar is a three-track grid, but the left and right groups have a natural
+   width. When the viewport cannot afford left + tabs + right, the right group
+   used to spill over the tabs and swallow their clicks - the Customize tab
+   simply stopped responding. Each side may shrink and drop its labels, and the
+   tabs stay on top. */
+
+.ws__bar-left,
+.ws__bar-right {
+  overflow: hidden;
+}
+
+.ws__tabs {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+@media (max-width: 1180px) {
+  .ws__title { max-width: 180px; }
+  .ws__ring--bar { display: none; }
+}
+
+@media (max-width: 900px) {
+  .ws__bar { grid-template-columns: minmax(0, 1fr) auto; padding: 0 var(--cv-space-3); }
+  .ws__bar-right { display: none; }
+  .ws__status { width: 92px; }
+}
