@@ -2,19 +2,42 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <title>MZ.Dev Portfolio — Dashboard</title>
+  <title>MZ Portfolio | Developer Portfolio Builder</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MZ.Dev Portfolio SPA — login, manage, and showcase your professional portfolio with high performance and glassmorphism.">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="MZ Portfolio helps developers create fast public portfolio pages with projects, skills, experience, contact links, and resume previews.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="MZ Portfolio">
+  <meta name="theme-color" content="#0d0f17">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MZ Portfolio">
+  <meta property="og:title" content="MZ Portfolio | Developer Portfolio Builder">
+  <meta property="og:description" content="Create and share a public developer portfolio with projects, skills, experience, contact links, and resume previews.">
+  <meta property="og:image" content="/mz_brand_logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MZ Portfolio | Developer Portfolio Builder">
+  <meta name="twitter:description" content="Create and share a public developer portfolio with projects, skills, experience, contact links, and resume previews.">
+  <meta name="twitter:image" content="/mz_brand_logo.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="assets/icons/site.webmanifest">
   
   <!-- Modern Typography (Requested Fonts) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;550;600;700&family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;550;600;700&family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=Cairo:wght@300;400;500;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Bitter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;550;600;700&family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=Cairo:wght@300;400;500;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Bitter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
   
   <!-- FontAwesome Icons CDN -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+
+  <!-- Google Identity Services: powers the "Sign in with Google" button on the
+       auth pages. The ?hl=en parameter keeps the button text in English on
+       every locale, matching the standard global look. -->
+  <script src="https://accounts.google.com/gsi/client?hl=en" async defer></script>
 </head>
 <body>
   <app-root></app-root>

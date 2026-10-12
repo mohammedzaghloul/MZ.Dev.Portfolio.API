@@ -1,0 +1,39 @@
+<div class="auth-wrapper" dir="ltr">
+  <div class="auth-glow"></div>
+  <div class="auth-glow auth-glow-2"></div>
+
+  <div class="auth-left">
+    <!-- Primary content of the page: <main> lives on the status card. -->
+    <main class="auth-card" id="main-content">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+        </div>
+        <h1 class="auth-title">Email verification</h1>
+        <p class="auth-subtitle">Checking the link you clicked.</p>
+      </div>
+
+      <!-- Loading gets a spinner rather than a success-tinted panel: the panel is
+           reserved for outcomes, so a coloured box here would claim a result the
+           page has not got yet. -->
+      <div class="auth-status" *ngIf="status() === 'loading'">
+        <app-spinner [size]="26" />
+        <span>{{ message() }}</span>
+      </div>
+
+      <div class="form-success" role="status" *ngIf="status() === 'success'">
+        <i class="fas fa-envelope-circle-check" aria-hidden="true"></i>
+        <span>{{ message() }}</span>
+      </div>
+
+      <div class="form-error" role="alert" *ngIf="status() === 'error'">
+        <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+        <span>{{ message() }}</span>
+      </div>
+
+      <a routerLink="/login" class="btn-auth btn-primary btn-block" style="margin-top: 1.25rem;">
+        <span class="btn-label">Back to sign in <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+      </a>
+    </main>
+  </div>
+</div>

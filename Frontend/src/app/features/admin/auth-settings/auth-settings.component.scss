@@ -1,0 +1,258 @@
+.settings-page {
+  min-height: 100vh;
+  padding: 2rem 1.25rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.settings-header {
+  width: 100%;
+  max-width: 720px;
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    i {
+      color: var(--accent);
+    }
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.925rem;
+    margin: 0;
+  }
+}
+
+.settings-card {
+  width: 100%;
+  max-width: 720px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 18px);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  backdrop-filter: blur(14px);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+
+    i {
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+  }
+
+  .block-hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0 0 0.75rem;
+  }
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 10px);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+  // The radio stays in the DOM for accessibility but the whole row is the target.
+  input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  &:hover {
+    border-color: var(--border-hi);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &.selected {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.07);
+    box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.25);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.option-icon {
+  flex: 0 0 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.option-label {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.option-desc {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.option-check {
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  padding-top: 0.35rem;
+}
+
+.option.selected .option-check {
+  opacity: 1;
+}
+
+.input-wrap {
+  position: relative;
+
+  input {
+    width: 100%;
+    padding: 0.8rem 2.75rem 0.8rem 1rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 10px);
+    color: #fff;
+    font-size: 0.925rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: var(--muted);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+    }
+  }
+
+  > i {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+}
+
+.field-note {
+  color: var(--danger);
+  font-size: 0.8rem;
+  margin: 0.5rem 0 0;
+}
+
+.summary {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-sm, 10px);
+  background: rgba(var(--accent-rgb), 0.06);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
+
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.65;
+
+    strong {
+      color: #fff;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .settings-page {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .settings-card {
+    padding: 1.25rem;
+  }
+
+  .settings-header h1 {
+    font-size: 1.4rem;
+  }
+}

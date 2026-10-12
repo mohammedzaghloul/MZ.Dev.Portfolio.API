@@ -1,0 +1,2042 @@
+[33m❯[39m Building...
+[32m✔[39m Building...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m139.47 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.11 kB[39m[2m | [22m
+[32mchunk-XOGTJHBD.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m6.74 kB[39m[2m | [22m
+[32mchunk-I76JIRK4.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.87 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-D2BGETVK.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.15 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m183.81 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OTJNB6TB.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-HWQ553EJ.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.83 kB[39m[2m | [22m
+[32mchunk-5OD22CLH.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-WB2T32WW.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.96 kB[39m[2m | [22m
+[32mchunk-ZA6LEAMR.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.10 kB[39m[2m | [22m
+[32mchunk-DOAP3U6P.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.92 kB[39m[2m | [22m
+[32mchunk-E5N5DR2F.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-XVDTFUEY.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m28.18 kB[39m[2m | [22m
+[32mchunk-BDFWGAXP.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m19.83 kB[39m[2m | [22m
+[32mchunk-BKYCV3OQ.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m8.41 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-6AKJ7LRV.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.18 kB[39m[2m | [22m
+[32mchunk-CJDBI6YZ.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m6.78 kB[39m[2m | [22m
+[32mchunk-LI3KVWN3.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.91 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.24 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-XJ67Y6KS.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.19 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OY4U6ICH.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-YUFNBRNF.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.88 kB[39m[2m | [22m
+[32mchunk-XVA6UMJB.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-JA3GHXCR.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.00 kB[39m[2m | [22m
+[32mchunk-2WGLYXC3.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.14 kB[39m[2m | [22m
+[32mchunk-WYNVQTZE.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.96 kB[39m[2m | [22m
+[32mchunk-HUPRVPYL.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-WKOXNXI3.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m28.21 kB[39m[2m | [22m
+[32mchunk-2AWLJ36R.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m19.86 kB[39m[2m | [22m
+[32mchunk-3WQQVVKK.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m8.44 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-SWAR7763.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+
+Application bundle generation complete. [78.325 seconds] - 2026-10-06T12:35:03.119Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4200[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[1m[33mNG02801: Angular detected that `HttpClient` is not configured to use `fetch` APIs. It's strongly recommended to enable `fetch` for applications that use Server-Side Rendering for better performance and compatibility. To enable `fetch`, add the `withFetch()` to the `provideHttpClient()` call at the root of the application.[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m139.50 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.954 seconds] - 2026-10-06T12:36:18.928Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m139.53 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.762 seconds] - 2026-10-06T12:36:54.292Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m139.57 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.800 seconds] - 2026-10-06T12:37:19.699Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-W4OCILD7.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m62.13 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-DMVT3G6X.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m62.17 kB[39m[2m | [22m
+
+Application bundle generation complete. [68.331 seconds] - 2026-10-06T12:38:38.359Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m139.57 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.536 seconds] - 2026-10-06T12:46:36.059Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-PP2E6VK3.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.24 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-3CLPIT3G.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.28 kB[39m[2m | [22m
+
+Application bundle generation complete. [7.756 seconds] - 2026-10-06T12:46:53.035Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-CXW6UZWF.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.25 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-Z5Y4UIKL.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.29 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.335 seconds] - 2026-10-06T12:47:01.236Z
+
+Component update sent to client(s).
+[1m[31m(node:19844) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.38 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.523 seconds] - 2026-10-06T13:07:06.791Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.74 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.535 seconds] - 2026-10-06T13:08:43.723Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [3.933 seconds] - 2026-10-06T13:09:14.879Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'onPasswordInput' does not exist on type 'ResetPasswordComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/reset-password/reset-password.component.html:24:81:
+[37m      24 │ ...plete="new-password" required (input)="[32monPasswordInput[37m($event)" />
+         ╵                                           [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ResetPasswordComponent.
+
+    src/app/features/auth/reset-password/reset-password.component.ts:12:15:
+[37m      12 │   templateUrl: [32m'./reset-password.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'strength' does not exist on type 'ResetPasswordComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/reset-password/reset-password.component.html:48:49:
+[37m      48 │ ..."pw-meter" [attr.data-level]="[32mstrength[37m().level" aria-hidden="true"
+         ╵                                  [32m~~~~~~~~[0m
+
+  Error occurs in the template of component ResetPasswordComponent.
+
+    src/app/features/auth/reset-password/reset-password.component.ts:12:15:
+[37m      12 │   templateUrl: [32m'./reset-password.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'strength' does not exist on type 'ResetPasswordComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/reset-password/reset-password.component.html:49:29:
+[37m      49 │              [class.hidden]="[32mstrength[37m().level === 0">
+         ╵                              [32m~~~~~~~~[0m
+
+  Error occurs in the template of component ResetPasswordComponent.
+
+    src/app/features/auth/reset-password/reset-password.component.ts:12:15:
+[37m      12 │   templateUrl: [32m'./reset-password.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'strength' does not exist on type 'ResetPasswordComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/reset-password/reset-password.component.html:52:53:
+[37m      52 │ ...r-label" [attr.data-level]="[32mstrength[37m().level" aria-live="polite...
+         ╵                                [32m~~~~~~~~[0m
+
+  Error occurs in the template of component ResetPasswordComponent.
+
+    src/app/features/auth/reset-password/reset-password.component.ts:12:15:
+[37m      12 │   templateUrl: [32m'./reset-password.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'strength' does not exist on type 'ResetPasswordComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/reset-password/reset-password.component.html:52:93:
+[37m      52 │ ...]="strength().level" aria-live="polite">{{ [32mstrength[37m().label }}</p>
+         ╵                                               [32m~~~~~~~~[0m
+
+  Error occurs in the template of component ResetPasswordComponent.
+
+    src/app/features/auth/reset-password/reset-password.component.ts:12:15:
+[37m      12 │   templateUrl: [32m'./reset-password.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8001: 'app-spinner' is not a known element:
+1. If 'app-spinner' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+2. If 'app-spinner' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/reset-password/reset-password.component.html:80:12:
+[37m      80 │             [32m<app-spinner [size]="18" />[37m
+         ╵             [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ResetPasswordComponent.
+
+    src/app/features/auth/reset-password/reset-password.component.ts:12:15:
+[37m      12 │   templateUrl: [32m'./reset-password.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8002: Can't bind to 'size' since it isn't a known property of 'app-spinner'.
+1. If 'app-spinner' is an Angular component and it has 'size' input, then verify that it is included in the '@Component.imports' of this component.
+2. If 'app-spinner' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message.
+3. To allow any property add 'NO_ERRORS_SCHEMA' to the '@Component.schemas' of this component.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/reset-password/reset-password.component.html:80:25:
+[37m      80 │             <app-spinner [32m[size]="18"[37m />
+         ╵                          [32m~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ResetPasswordComponent.
+
+    src/app/features/auth/reset-password/reset-password.component.ts:12:15:
+[37m      12 │   templateUrl: [32m'./reset-password.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m140.74 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.11 kB[39m[2m | [22m
+[32mchunk-XOGTJHBD.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m6.74 kB[39m[2m | [22m
+[32mchunk-I76JIRK4.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.87 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-D2BGETVK.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.15 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m185.08 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OTJNB6TB.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-HWQ553EJ.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.83 kB[39m[2m | [22m
+[32mchunk-5OD22CLH.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-EFTYVRMD.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.29 kB[39m[2m | [22m
+[32mchunk-ASFCULMT.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.28 kB[39m[2m | [22m
+[32mchunk-DOAP3U6P.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.92 kB[39m[2m | [22m
+[32mchunk-E5N5DR2F.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-INZ72O7H.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m26.89 kB[39m[2m | [22m
+[32mchunk-CLJLBZXG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m24.42 kB[39m[2m | [22m
+[32mchunk-BKYCV3OQ.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m8.41 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-6AKJ7LRV.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+[32mchunk-ZF27HKDE.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m3.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.18 kB[39m[2m | [22m
+[32mchunk-CJDBI6YZ.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m6.78 kB[39m[2m | [22m
+[32mchunk-LI3KVWN3.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.91 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.24 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-XJ67Y6KS.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.19 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OY4U6ICH.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-YUFNBRNF.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.88 kB[39m[2m | [22m
+[32mchunk-XVA6UMJB.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-FUH5FMWS.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.33 kB[39m[2m | [22m
+[32mchunk-J6PTZRVE.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.32 kB[39m[2m | [22m
+[32mchunk-WYNVQTZE.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.96 kB[39m[2m | [22m
+[32mchunk-HUPRVPYL.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-EREJQRXS.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m26.92 kB[39m[2m | [22m
+[32mchunk-E3GC3TOM.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m24.45 kB[39m[2m | [22m
+[32mchunk-3WQQVVKK.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m8.44 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-SWAR7763.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+[32mchunk-GEYB5DRW.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m3.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.649 seconds] - 2026-10-06T13:09:46.857Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [2.824 seconds] - 2026-10-06T13:11:52.345Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8001: 'app-spinner' is not a known element:
+1. If 'app-spinner' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+2. If 'app-spinner' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/verify-email/verify-email.component.html:19:8:
+[37m      19 │         [32m<app-spinner [size]="26" />[37m
+         ╵         [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component VerifyEmailComponent.
+
+    src/app/features/auth/verify-email/verify-email.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./verify-email.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8002: Can't bind to 'size' since it isn't a known property of 'app-spinner'.
+1. If 'app-spinner' is an Angular component and it has 'size' input, then verify that it is included in the '@Component.imports' of this component.
+2. If 'app-spinner' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message.
+3. To allow any property add 'NO_ERRORS_SCHEMA' to the '@Component.schemas' of this component.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/verify-email/verify-email.component.html:19:21:
+[37m      19 │         <app-spinner [32m[size]="26"[37m />
+         ╵                      [32m~~~~~~~~~~~[0m
+
+  Error occurs in the template of component VerifyEmailComponent.
+
+    src/app/features/auth/verify-email/verify-email.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./verify-email.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m140.74 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.11 kB[39m[2m | [22m
+[32mchunk-XOGTJHBD.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m6.74 kB[39m[2m | [22m
+[32mchunk-I76JIRK4.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.87 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-D2BGETVK.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.15 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m185.08 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OTJNB6TB.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-HWQ553EJ.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.83 kB[39m[2m | [22m
+[32mchunk-5OD22CLH.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-EFTYVRMD.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.29 kB[39m[2m | [22m
+[32mchunk-ASFCULMT.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.28 kB[39m[2m | [22m
+[32mchunk-DOAP3U6P.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.92 kB[39m[2m | [22m
+[32mchunk-E5N5DR2F.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-INZ72O7H.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m26.89 kB[39m[2m | [22m
+[32mchunk-CLJLBZXG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m24.42 kB[39m[2m | [22m
+[32mchunk-3RVYQJHT.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.25 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-6AKJ7LRV.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+[32mchunk-ZF27HKDE.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m3.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.18 kB[39m[2m | [22m
+[32mchunk-CJDBI6YZ.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m6.78 kB[39m[2m | [22m
+[32mchunk-LI3KVWN3.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.91 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.24 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-XJ67Y6KS.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.19 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OY4U6ICH.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-YUFNBRNF.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.88 kB[39m[2m | [22m
+[32mchunk-XVA6UMJB.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-FUH5FMWS.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.33 kB[39m[2m | [22m
+[32mchunk-J6PTZRVE.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.32 kB[39m[2m | [22m
+[32mchunk-WYNVQTZE.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.96 kB[39m[2m | [22m
+[32mchunk-HUPRVPYL.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-EREJQRXS.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m26.92 kB[39m[2m | [22m
+[32mchunk-E3GC3TOM.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m24.45 kB[39m[2m | [22m
+[32mchunk-DO3CLZIT.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.29 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-SWAR7763.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+[32mchunk-GEYB5DRW.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m3.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.693 seconds] - 2026-10-06T13:12:14.495Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.94 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.475 seconds] - 2026-10-06T13:12:24.182Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.94 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.914 seconds] - 2026-10-06T15:08:36.848Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.97 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.033 seconds] - 2026-10-06T15:08:52.834Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.99 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.854 seconds] - 2026-10-06T15:09:07.287Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.01 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.097 seconds] - 2026-10-06T15:09:23.230Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-JIS7FXMM.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.44 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-HRKXQN7Z.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.48 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.805 seconds] - 2026-10-06T15:10:07.920Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-KSW62VTR.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.62 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-BTCBLW4P.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.66 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.106 seconds] - 2026-10-06T15:10:21.755Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-6XF7INCF.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.79 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-FU323LRO.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.582 seconds] - 2026-10-06T15:10:39.210Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-J7WHKFYJ.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.47 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-HUBX3YOZ.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.51 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.449 seconds] - 2026-10-06T15:10:53.128Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-BFKH3EJT.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.66 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-6T2IQJDM.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.70 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.079 seconds] - 2026-10-06T15:11:10.009Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-SGRKVG3J.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.84 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-JACOPJDG.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.88 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.034 seconds] - 2026-10-06T15:11:24.227Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-5FN3PCHM.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m62.03 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-6KPXMCO4.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m62.07 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.485 seconds] - 2026-10-06T15:13:23.022Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                    [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mchunk-N5TNTKJY.js[39m  [2m | [22m[2mreset-password-component[22m[2m | [22m[36m27.05 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m             [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mchunk-4AS4T2G4.mjs[39m [2m | [22m[2mreset-password-component[22m[2m | [22m[36m27.09 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.548 seconds] - 2026-10-06T15:14:27.503Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                    [2m | [22m[36m28.11 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mchunk-PPQOQ5VD.js[39m  [2m | [22m[2mreset-password-component[22m[2m | [22m[36m27.23 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m             [2m | [22m[36m30.18 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mchunk-4VMG63NN.mjs[39m [2m | [22m[2mreset-password-component[22m[2m | [22m[36m27.27 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.599 seconds] - 2026-10-06T15:14:41.934Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.23 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.153 seconds] - 2026-10-06T15:15:11.436Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.31 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.006 seconds] - 2026-10-06T15:15:42.619Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.31 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.481 seconds] - 2026-10-06T15:22:54.070Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.31 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.416 seconds] - 2026-10-06T15:23:14.642Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.29 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.353 seconds] - 2026-10-06T15:23:43.960Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.27 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.501 seconds] - 2026-10-06T15:25:17.478Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m141.27 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.477 seconds] - 2026-10-06T15:28:54.664Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.72 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.482 seconds] - 2026-10-06T15:42:58.732Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m [36m28.11 kB[39m[2m | [22m
+[32mchunk-I4XSWJXD.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.82 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-HNSLKUJQ.js[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.83 kB[39m[2m | [22m
+[32mchunk-EYA52B3S.js[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-JQQDOZWM.js[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.92 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.18 kB[39m[2m | [22m
+[32mchunk-PKSX7XY4.mjs[39m [2m | [22m[2m-[22m                         [2m | [22m  [36m5.86 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-3MHWX4OP.mjs[39m [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.88 kB[39m[2m | [22m
+[32mchunk-U7JTW6VL.mjs[39m [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-P6YY5KHO.mjs[39m [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.96 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.273 seconds] - 2026-10-06T15:43:40.645Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m [36m28.11 kB[39m[2m | [22m
+[32mchunk-QTTIZ4DW.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.82 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-V6WYSNXF.js[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.83 kB[39m[2m | [22m
+[32mchunk-IYJZ7CLN.js[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-EGCDZNI7.js[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.92 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.18 kB[39m[2m | [22m
+[32mchunk-DVNQJXGC.mjs[39m [2m | [22m[2m-[22m                         [2m | [22m  [36m5.86 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-4U2MQYQG.mjs[39m [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.88 kB[39m[2m | [22m
+[32mchunk-6BHY26NA.mjs[39m [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-J5SSS5X3.mjs[39m [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.96 kB[39m[2m | [22m
+
+Application bundle generation complete. [20.177 seconds] - 2026-10-06T15:44:50.010Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.76 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.018 seconds] - 2026-10-06T15:45:23.915Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.88 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.467 seconds] - 2026-10-06T15:46:37.725Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.89 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.470 seconds] - 2026-10-06T15:47:04.514Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m140.89 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.11 kB[39m[2m | [22m
+[32mchunk-XOGTJHBD.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m6.74 kB[39m[2m | [22m
+[32mchunk-QTTIZ4DW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.82 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-D2BGETVK.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.15 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m185.18 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OTJNB6TB.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-V6WYSNXF.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.83 kB[39m[2m | [22m
+[32mchunk-IYJZ7CLN.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-5FN3PCHM.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.03 kB[39m[2m | [22m
+[32mchunk-6XF7INCF.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.79 kB[39m[2m | [22m
+[32mchunk-EGCDZNI7.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.92 kB[39m[2m | [22m
+[32mchunk-E5N5DR2F.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-PPQOQ5VD.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.23 kB[39m[2m | [22m
+[32mchunk-CLJLBZXG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m24.42 kB[39m[2m | [22m
+[32mchunk-3RVYQJHT.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.25 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-6AKJ7LRV.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+[32mchunk-ZF27HKDE.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m3.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.18 kB[39m[2m | [22m
+[32mchunk-CJDBI6YZ.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m6.78 kB[39m[2m | [22m
+[32mchunk-DVNQJXGC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.86 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.24 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-XJ67Y6KS.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.19 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OY4U6ICH.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-4U2MQYQG.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m464.88 kB[39m[2m | [22m
+[32mchunk-6BHY26NA.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-6KPXMCO4.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.07 kB[39m[2m | [22m
+[32mchunk-FU323LRO.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.83 kB[39m[2m | [22m
+[32mchunk-J5SSS5X3.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m39.96 kB[39m[2m | [22m
+[32mchunk-HUPRVPYL.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-4VMG63NN.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.27 kB[39m[2m | [22m
+[32mchunk-E3GC3TOM.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m24.45 kB[39m[2m | [22m
+[32mchunk-DO3CLZIT.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.29 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-SWAR7763.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+[32mchunk-GEYB5DRW.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m3.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.463 seconds] - 2026-10-06T15:47:43.782Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [0.425 seconds] - 2026-10-06T15:48:14.660Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.86 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.484 seconds] - 2026-10-06T15:48:41.405Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.91 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.185 seconds] - 2026-10-06T15:54:59.882Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m[36m30.26 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.569 seconds] - 2026-10-06T15:55:27.671Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-VY5BKEDO.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-HQURK5ZJ.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.84 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.955 seconds] - 2026-10-06T16:00:48.091Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-NWU3JHR5.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.74 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-PLSK4EHO.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.78 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.263 seconds] - 2026-10-06T16:01:03.626Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-G3VCDGBA.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.69 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-2DXAC6KB.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.73 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.327 seconds] - 2026-10-06T16:01:14.839Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-ERQDJREW.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.96 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-HHBMY5OX.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m62.00 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.292 seconds] - 2026-10-06T16:01:31.885Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-JGZY4YP5.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.84 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-TAMI2G4K.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.88 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.191 seconds] - 2026-10-06T16:01:54.440Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m143.35 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.442 seconds] - 2026-10-06T16:02:23.336Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [0.952 seconds] - 2026-10-06T16:03:10.935Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m143.47 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.118 seconds] - 2026-10-06T16:03:19.014Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m145.85 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.443 seconds] - 2026-10-06T16:03:31.435Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m145.73 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.443 seconds] - 2026-10-06T16:03:35.022Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m146.07 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.846 seconds] - 2026-10-06T16:03:38.862Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m146.14 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.401 seconds] - 2026-10-06T16:03:46.712Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m146.16 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.402 seconds] - 2026-10-06T16:03:55.714Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m               [2m | [22m [36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-J52D3XME.js[39m  [2m | [22m[2mdashboard-component[22m[2m | [22m[36m465.03 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m        [2m | [22m [36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-EJH7ANQ6.mjs[39m [2m | [22m[2mdashboard-component[22m[2m | [22m[36m465.07 kB[39m[2m | [22m
+
+Application bundle generation complete. [21.811 seconds] - 2026-10-06T16:04:19.252Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m               [2m | [22m [36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-L6EW2OBV.js[39m  [2m | [22m[2mdashboard-component[22m[2m | [22m[36m465.01 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m        [2m | [22m [36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-CDAPOYOT.mjs[39m [2m | [22m[2mdashboard-component[22m[2m | [22m[36m465.05 kB[39m[2m | [22m
+
+Application bundle generation complete. [18.503 seconds] - 2026-10-06T16:04:37.958Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m146.17 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.259 seconds] - 2026-10-06T16:06:36.118Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-AUVHXX3H.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.64 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-7OE6E67L.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.68 kB[39m[2m | [22m
+
+Application bundle generation complete. [7.630 seconds] - 2026-10-06T16:10:15.974Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-4WYBO476.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.45 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-WQGOZO3J.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.49 kB[39m[2m | [22m
+
+Application bundle generation complete. [8.031 seconds] - 2026-10-06T16:10:41.259Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-5L36CMX4.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-VOK4RBOX.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.72 kB[39m[2m | [22m
+
+Application bundle generation complete. [7.360 seconds] - 2026-10-06T16:10:50.604Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-BNKILKNC.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-2YYYJF3E.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.72 kB[39m[2m | [22m
+
+Application bundle generation complete. [7.696 seconds] - 2026-10-06T16:10:58.489Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-WGVIPLRP.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-25B6722C.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m54.72 kB[39m[2m | [22m
+
+Application bundle generation complete. [6.646 seconds] - 2026-10-06T16:11:05.347Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m146.19 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.154 seconds] - 2026-10-06T16:11:18.225Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                    [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mchunk-HK7XT5V7.js[39m  [2m | [22m[2mreset-password-component[22m[2m | [22m[36m27.06 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m             [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m[1mRaw size[22m
+[32mchunk-ZC2JMY7U.mjs[39m [2m | [22m[2mreset-password-component[22m[2m | [22m[36m27.09 kB[39m[2m | [22m
+
+Application bundle generation complete. [8.322 seconds] - 2026-10-06T16:18:22.721Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m146.00 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.711 seconds] - 2026-10-06T16:18:44.437Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m143.34 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.396 seconds] - 2026-10-06T16:19:20.095Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m143.28 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.649 seconds] - 2026-10-06T16:20:23.165Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [5.170 seconds] - 2026-10-06T16:21:05.996Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:60:43:
+[37m      60 │ ...      <div class="gallery-main" *ngIf="[32mgetAllImages[37m().length > 0">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:61:43:
+[37m      61 │ ...[src]="getProjectImageUrl([32mgetAllImages[37m()[currentImageIndex()])"...
+         ╵                              [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'currentImageIndex' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:61:58:
+[37m      61 │ ...mageUrl(getAllImages()[[32mcurrentImageIndex[37m()])" [alt]="project()....
+         ╵                           [32m~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'prevImage' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:64:54:
+[37m      64 │ ...gallery-nav prev" (click)="[32mprevImage[37m()" *ngIf="getAllImages().l...
+         ╵                               [32m~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:64:74:
+[37m      64 │ ...nav prev" (click)="prevImage()" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'nextImage' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:67:54:
+[37m      67 │ ...gallery-nav next" (click)="[32mnextImage[37m()" *ngIf="getAllImages().l...
+         ╵                               [32m~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:67:74:
+[37m      67 │ ...nav next" (click)="nextImage()" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:72:46:
+[37m      72 │ ...     <div class="image-counter" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'currentImageIndex' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:73:17:
+[37m      73 │               {{ [32mcurrentImageIndex[37m() + 1 }} / {{ getAllImages().le...
+         ╵                  [32m~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:73:49:
+[37m      73 │ ...       {{ currentImageIndex() + 1 }} / {{ [32mgetAllImages[37m().length }}
+         ╵                                              [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:78:55:
+[37m      78 │ ...ss="gallery-main placeholder" *ngIf="[32mgetAllImages[37m().length === 0">
+         ╵                                         [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:84:49:
+[37m      84 │ ...<div class="gallery-thumbnails" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:87:33:
+[37m      87 │               *ngFor="let img of [32mgetAllImages[37m(); let i = index"
+         ╵                                  [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'currentImageIndex' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:88:36:
+[37m      88 │               [class.active]="i === [32mcurrentImageIndex[37m()"
+         ╵                                     [32m~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'setImage' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:89:23:
+[37m      89 │               (click)="[32msetImage[37m(i)"
+         ╵                        [32m~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [3.978 seconds] - 2026-10-06T16:21:15.255Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:60:43:
+[37m      60 │ ...      <div class="gallery-main" *ngIf="[32mgetAllImages[37m().length > 0">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:61:43:
+[37m      61 │ ...[src]="getProjectImageUrl([32mgetAllImages[37m()[currentImageIndex()])"...
+         ╵                              [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'prevImage' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:64:54:
+[37m      64 │ ...gallery-nav prev" (click)="[32mprevImage[37m()" *ngIf="getAllImages().l...
+         ╵                               [32m~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:64:74:
+[37m      64 │ ...nav prev" (click)="prevImage()" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'nextImage' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:67:54:
+[37m      67 │ ...gallery-nav next" (click)="[32mnextImage[37m()" *ngIf="getAllImages().l...
+         ╵                               [32m~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:67:74:
+[37m      67 │ ...nav next" (click)="nextImage()" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:72:46:
+[37m      72 │ ...     <div class="image-counter" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:73:49:
+[37m      73 │ ...       {{ currentImageIndex() + 1 }} / {{ [32mgetAllImages[37m().length }}
+         ╵                                              [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:78:55:
+[37m      78 │ ...ss="gallery-main placeholder" *ngIf="[32mgetAllImages[37m().length === 0">
+         ╵                                         [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:84:49:
+[37m      84 │ ...<div class="gallery-thumbnails" *ngIf="[32mgetAllImages[37m().length > 1">
+         ╵                                           [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getAllImages' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:87:33:
+[37m      87 │               *ngFor="let img of [32mgetAllImages[37m(); let i = index"
+         ╵                                  [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'setImage' does not exist on type 'ProjectDetailsComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/project-details/project-details.component.html:89:23:
+[37m      89 │               (click)="[32msetImage[37m(i)"
+         ╵                        [32m~~~~~~~~[0m
+
+  Error occurs in the template of component ProjectDetailsComponent.
+
+    src/app/features/project-details/project-details.component.ts:11:15:
+[37m      11 │   templateUrl: [32m'./project-details.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m143.28 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.19 kB[39m[2m | [22m
+[32mchunk-XOGTJHBD.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m6.74 kB[39m[2m | [22m
+[32mchunk-QTTIZ4DW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.82 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-D2BGETVK.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.15 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m187.64 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OTJNB6TB.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-L6EW2OBV.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m465.01 kB[39m[2m | [22m
+[32mchunk-IYJZ7CLN.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-4WYBO476.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.45 kB[39m[2m | [22m
+[32mchunk-WGVIPLRP.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.68 kB[39m[2m | [22m
+[32mchunk-DVISX4VM.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m42.64 kB[39m[2m | [22m
+[32mchunk-E5N5DR2F.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-HK7XT5V7.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.06 kB[39m[2m | [22m
+[32mchunk-CLJLBZXG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m24.42 kB[39m[2m | [22m
+[32mchunk-3RVYQJHT.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.25 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-6AKJ7LRV.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+[32mchunk-ZF27HKDE.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m3.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.26 kB[39m[2m | [22m
+[32mchunk-CJDBI6YZ.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m6.78 kB[39m[2m | [22m
+[32mchunk-DVNQJXGC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.86 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.24 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-XJ67Y6KS.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.19 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-OY4U6ICH.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-CDAPOYOT.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m465.05 kB[39m[2m | [22m
+[32mchunk-6BHY26NA.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-WQGOZO3J.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.49 kB[39m[2m | [22m
+[32mchunk-25B6722C.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.72 kB[39m[2m | [22m
+[32mchunk-G4JS4QVD.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m42.68 kB[39m[2m | [22m
+[32mchunk-HUPRVPYL.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-ZC2JMY7U.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.09 kB[39m[2m | [22m
+[32mchunk-E3GC3TOM.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m24.45 kB[39m[2m | [22m
+[32mchunk-DO3CLZIT.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.29 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-SWAR7763.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+[32mchunk-GEYB5DRW.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m3.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.320 seconds] - 2026-10-06T16:21:32.179Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                     [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mchunk-DEMJ74PC.js[39m  [2m | [22m[2mproject-details-component[22m[2m | [22m[36m55.42 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m              [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mchunk-OQOEX3KQ.mjs[39m [2m | [22m[2mproject-details-component[22m[2m | [22m[36m55.46 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.732 seconds] - 2026-10-06T16:22:24.092Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.82 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.363 seconds] - 2026-10-06T16:22:55.619Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.70 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.378 seconds] - 2026-10-06T16:23:12.002Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [0.412 seconds] - 2026-10-06T16:23:33.984Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [0.419 seconds] - 2026-10-06T16:23:49.507Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                     [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mchunk-VW2DLLSQ.js[39m  [2m | [22m[2mproject-details-component[22m[2m | [22m[36m44.76 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m              [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mchunk-PSJDQHVN.mjs[39m [2m | [22m[2mproject-details-component[22m[2m | [22m[36m44.80 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.625 seconds] - 2026-10-06T16:24:12.010Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.48 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.917 seconds] - 2026-10-06T16:25:01.712Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [1.109 seconds] - 2026-10-06T16:25:05.000Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-7OC6CWFT.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.45 kB[39m[2m | [22m
+[32mchunk-LAULRD7U.js[39m  [2m | [22m[2mlogin-component[22m   [2m | [22m[36m54.68 kB[39m[2m | [22m
+[32mchunk-FFY5NN6H.js[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m24.73 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-WQ5PDZRV.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.49 kB[39m[2m | [22m
+[32mchunk-6SFEGQYX.mjs[39m [2m | [22m[2mlogin-component[22m   [2m | [22m[36m54.72 kB[39m[2m | [22m
+[32mchunk-O6MS4C2X.mjs[39m [2m | [22m[2m-[22m                 [2m | [22m[36m24.77 kB[39m[2m | [22m
+
+Application bundle generation complete. [71.715 seconds] - 2026-10-06T16:29:56.508Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-SSH5ER7M.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.45 kB[39m[2m | [22m
+[32mchunk-6GP4LHJK.js[39m  [2m | [22m[2mlogin-component[22m   [2m | [22m[36m54.68 kB[39m[2m | [22m
+[32mchunk-Y2DFWOES.js[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m24.78 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-FUAF3JRI.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.49 kB[39m[2m | [22m
+[32mchunk-YRNTS2MR.mjs[39m [2m | [22m[2mlogin-component[22m   [2m | [22m[36m54.72 kB[39m[2m | [22m
+[32mchunk-KLKENKKN.mjs[39m [2m | [22m[2m-[22m                 [2m | [22m[36m24.82 kB[39m[2m | [22m
+
+Application bundle generation complete. [6.624 seconds] - 2026-10-06T16:30:11.228Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-XTM6F3ZA.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m61.45 kB[39m[2m | [22m
+[32mchunk-7KEIPEX4.js[39m  [2m | [22m[2mlogin-component[22m   [2m | [22m[36m54.68 kB[39m[2m | [22m
+[32mchunk-3KA5EGE6.js[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m24.70 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-65QXWTFB.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m61.49 kB[39m[2m | [22m
+[32mchunk-UQW3H62Y.mjs[39m [2m | [22m[2mlogin-component[22m   [2m | [22m[36m54.72 kB[39m[2m | [22m
+[32mchunk-YPVNSDZ4.mjs[39m [2m | [22m[2m-[22m                 [2m | [22m[36m24.74 kB[39m[2m | [22m
+
+Application bundle generation complete. [7.440 seconds] - 2026-10-06T16:32:10.713Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m140.47 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.720 seconds] - 2026-10-06T16:33:40.460Z
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m [36m28.19 kB[39m[2m | [22m
+[32mchunk-TWT35NX4.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m6.74 kB[39m[2m | [22m
+[32mchunk-V4C733NC.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.34 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-JL5YTKHK.js[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-RZOFJ7LE.js[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m465.01 kB[39m[2m | [22m
+[32mchunk-FUOE5W7O.js[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-BGLIW6KK.js[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.45 kB[39m[2m | [22m
+[32mchunk-BANDOBX2.js[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.68 kB[39m[2m | [22m
+[32mchunk-TXCGFZ2L.js[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.76 kB[39m[2m | [22m
+[32mchunk-5NN6O6BB.js[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-CKOCERJH.js[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.06 kB[39m[2m | [22m
+[32mchunk-GSAVGIH2.js[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m24.70 kB[39m[2m | [22m
+[32mchunk-US2NCEKG.js[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.25 kB[39m[2m | [22m
+[32mchunk-SDF2BZNA.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.26 kB[39m[2m | [22m
+[32mchunk-KIBRPBCR.mjs[39m [2m | [22m[2m-[22m                         [2m | [22m  [36m6.78 kB[39m[2m | [22m
+[32mchunk-W26QQ2SH.mjs[39m [2m | [22m[2m-[22m                         [2m | [22m  [36m1.38 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-KDD3TEGY.mjs[39m [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-KUS7HFKI.mjs[39m [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m465.05 kB[39m[2m | [22m
+[32mchunk-QYMB7SZK.mjs[39m [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-OXYIOMAG.mjs[39m [2m | [22m[2mregister-component[22m        [2m | [22m [36m61.49 kB[39m[2m | [22m
+[32mchunk-5YQ44TEH.mjs[39m [2m | [22m[2mlogin-component[22m           [2m | [22m [36m54.72 kB[39m[2m | [22m
+[32mchunk-PHRXHQRX.mjs[39m [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.80 kB[39m[2m | [22m
+[32mchunk-3DIPQGKA.mjs[39m [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-BHFSOQ46.mjs[39m [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.09 kB[39m[2m | [22m
+[32mchunk-HMZV63U6.mjs[39m [2m | [22m[2m-[22m                         [2m | [22m [36m24.74 kB[39m[2m | [22m
+[32mchunk-CC2GCSIA.mjs[39m [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.29 kB[39m[2m | [22m
+[32mchunk-47IUMSYE.mjs[39m [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+
+Application bundle generation complete. [10.137 seconds] - 2026-10-06T16:46:04.133Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                    [2m | [22m [36m28.19 kB[39m[2m | [22m
+[32mchunk-ERDI65CU.js[39m  [2m | [22m[2m-[22m                       [2m | [22m  [36m7.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m [1mRaw size[22m
+[32mchunk-VX7R23SY.js[39m  [2m | [22m[2mcv-workspace-component[22m  [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-PTYMSPPS.js[39m  [2m | [22m[2mdashboard-component[22m     [2m | [22m[36m465.01 kB[39m[2m | [22m
+[32mchunk-3C37HUOJ.js[39m  [2m | [22m[2mregister-component[22m      [2m | [22m [36m61.45 kB[39m[2m | [22m
+[32mchunk-S6Y6RJ3I.js[39m  [2m | [22m[2mlogin-component[22m         [2m | [22m [36m54.68 kB[39m[2m | [22m
+[32mchunk-PWPCWPWF.js[39m  [2m | [22m[2mreset-password-component[22m[2m | [22m [36m27.06 kB[39m[2m | [22m
+[32mchunk-5SZZPLES.js[39m  [2m | [22m[2m-[22m                       [2m | [22m [36m24.70 kB[39m[2m | [22m
+[32mchunk-LD72F7XI.js[39m  [2m | [22m[2mverify-email-component[22m  [2m | [22m  [36m9.25 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                   [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m             [2m | [22m [36m30.26 kB[39m[2m | [22m
+[32mchunk-6EEPA7G3.mjs[39m [2m | [22m[2m-[22m                       [2m | [22m  [36m7.16 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                   [2m | [22m [1mRaw size[22m
+[32mchunk-QUUHHUOQ.mjs[39m [2m | [22m[2mcv-workspace-component[22m  [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-PST2RUDK.mjs[39m [2m | [22m[2mdashboard-component[22m     [2m | [22m[36m465.05 kB[39m[2m | [22m
+[32mchunk-RXNFPQN6.mjs[39m [2m | [22m[2mregister-component[22m      [2m | [22m [36m61.49 kB[39m[2m | [22m
+[32mchunk-36VVFBUG.mjs[39m [2m | [22m[2mlogin-component[22m         [2m | [22m [36m54.72 kB[39m[2m | [22m
+[32mchunk-4UE7EEHY.mjs[39m [2m | [22m[2mreset-password-component[22m[2m | [22m [36m27.09 kB[39m[2m | [22m
+[32mchunk-6PPTSNEW.mjs[39m [2m | [22m[2m-[22m                       [2m | [22m [36m24.74 kB[39m[2m | [22m
+[32mchunk-P3N2CBY4.mjs[39m [2m | [22m[2mverify-email-component[22m  [2m | [22m  [36m9.29 kB[39m[2m | [22m
+
+Application bundle generation complete. [10.262 seconds] - 2026-10-06T16:46:14.788Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-2P7WPGDL.js[39m  [2m | [22m[2mlogin-component[22m[2m | [22m[36m65.19 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m    [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-AA44HXP4.mjs[39m [2m | [22m[2mlogin-component[22m[2m | [22m[36m65.23 kB[39m[2m | [22m
+
+Application bundle generation complete. [114.676 seconds] - 2026-10-06T16:48:20.824Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-2Y4NPH7N.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m62.14 kB[39m[2m | [22m
+[32mchunk-IWSRBXPU.js[39m  [2m | [22m[2mlogin-component[22m   [2m | [22m[36m55.37 kB[39m[2m | [22m
+[32mchunk-XRZ74W47.js[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m34.18 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-QMUIJ5GI.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m62.18 kB[39m[2m | [22m
+[32mchunk-2WP4ULZO.mjs[39m [2m | [22m[2mlogin-component[22m   [2m | [22m[36m55.41 kB[39m[2m | [22m
+[32mchunk-PBXDQNVO.mjs[39m [2m | [22m[2m-[22m                 [2m | [22m[36m34.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [13.561 seconds] - 2026-10-06T16:50:01.882Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m140.47 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.19 kB[39m[2m | [22m
+[32mchunk-ERDI65CU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m7.13 kB[39m[2m | [22m
+[32mchunk-QTTIZ4DW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.82 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-V4C733NC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.34 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m185.41 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-VX7R23SY.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.38 kB[39m[2m | [22m
+[32mchunk-PTYMSPPS.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m465.01 kB[39m[2m | [22m
+[32mchunk-FUOE5W7O.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.18 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-2Y4NPH7N.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.14 kB[39m[2m | [22m
+[32mchunk-IWSRBXPU.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.37 kB[39m[2m | [22m
+[32mchunk-TXCGFZ2L.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.76 kB[39m[2m | [22m
+[32mchunk-XRZ74W47.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m34.18 kB[39m[2m | [22m
+[32mchunk-5NN6O6BB.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-PWPCWPWF.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.06 kB[39m[2m | [22m
+[32mchunk-LD72F7XI.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.25 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-SDF2BZNA.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+[32mchunk-ZF27HKDE.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m3.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m30.26 kB[39m[2m | [22m
+[32mchunk-6EEPA7G3.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m7.16 kB[39m[2m | [22m
+[32mchunk-DVNQJXGC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.86 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.24 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-W26QQ2SH.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.38 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-QUUHHUOQ.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.42 kB[39m[2m | [22m
+[32mchunk-PST2RUDK.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m465.05 kB[39m[2m | [22m
+[32mchunk-QYMB7SZK.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.22 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-QMUIJ5GI.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.18 kB[39m[2m | [22m
+[32mchunk-2WP4ULZO.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.41 kB[39m[2m | [22m
+[32mchunk-PHRXHQRX.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.80 kB[39m[2m | [22m
+[32mchunk-PBXDQNVO.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m34.21 kB[39m[2m | [22m
+[32mchunk-3DIPQGKA.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-4UE7EEHY.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.09 kB[39m[2m | [22m
+[32mchunk-P3N2CBY4.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.29 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-47IUMSYE.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+[32mchunk-GEYB5DRW.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m3.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.064 seconds] - 2026-10-06T16:50:19.132Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m[36m28.19 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-HQAY4D47.js[39m  [2m | [22m[2mregister-component[22m[2m | [22m[36m62.14 kB[39m[2m | [22m
+[32mchunk-6WW5BUYU.js[39m  [2m | [22m[2mlogin-component[22m   [2m | [22m[36m55.37 kB[39m[2m | [22m
+[32mchunk-DRQOPWTF.js[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m34.75 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m[36m30.26 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-DETKMPI5.mjs[39m [2m | [22m[2mregister-component[22m[2m | [22m[36m62.18 kB[39m[2m | [22m
+[32mchunk-D2TDRE77.mjs[39m [2m | [22m[2mlogin-component[22m   [2m | [22m[36m55.41 kB[39m[2m | [22m
+[32mchunk-7OTRA242.mjs[39m [2m | [22m[2m-[22m                 [2m | [22m[36m34.79 kB[39m[2m | [22m
+
+Application bundle generation complete. [71.152 seconds] - 2026-10-06T16:53:08.502Z
+
+Page reload sent to client(s).

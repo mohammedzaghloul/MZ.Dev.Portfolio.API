@@ -1,0 +1,20 @@
+/* Off-screen until focused, then pinned to the inline-start corner. Using
+   inset-inline-start keeps it on the correct side in the rtl app shell. */
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 0;
+  z-index: 10000;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface, #15182a);
+  color: var(--text, #f5f6ff);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 0 0 10px 0;
+  font-weight: 600;
+  text-decoration: none;
+  transition: inset-inline-start 0.15s ease;
+}
+
+.skip-link:focus {
+  inset-inline-start: 0;
+}

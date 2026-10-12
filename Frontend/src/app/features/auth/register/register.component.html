@@ -1,154 +1,245 @@
 <div class="auth-wrapper" dir="ltr">
   <div class="auth-glow"></div>
   <div class="auth-glow auth-glow-2"></div>
-  
-  <!-- LEFT COLUMN: Form -->
+
+  <!-- ══ FORM COLUMN ══ -->
   <div class="auth-left">
-    <div class="auth-card" id="auth-card">
+    <!-- The form column is the page's primary content. The brand column below is
+         decorative (aria-hidden), so <main> belongs here and nowhere else. -->
+    <main class="auth-card" id="main-content">
 
-      <!-- TABS -->
-      <div class="auth-tabs">
-        <button class="auth-tab" routerLink="/login">Sign In</button>
-        <button class="auth-tab active">Register</button>
-      </div>
+      <!-- Page links, not tab panels: role="tablist" would require role="tab"
+           children plus a tabpanel. A nav with aria-current says it correctly. -->
+      <nav class="auth-tabs" aria-label="Authentication">
+        <a class="auth-tab" routerLink="/login">Sign In</a>
+        <a class="auth-tab active" routerLink="/register" aria-current="page">Register</a>
+      </nav>
 
-      <!-- REGISTER FORM -->
-      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <!-- ─────────────── SIGN UP ─────────────── -->
+      <form *ngIf="!showOtpVerification && !showEmailNotice" [formGroup]="registerForm"
+            (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+
         <div class="auth-header">
           <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Logo" style="width:76px; height:76px; border-radius:18px; box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.2); border: 1.5px solid rgba(255,255,255,0.08); margin: 0 auto 12px; display:block;" />
+            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
           </div>
-          <h1 class="auth-title">Create account</h1>
-          <p class="auth-subtitle">Start building your portfolio</p>
+          <h1 class="auth-title">Create your account</h1>
+          <p class="auth-subtitle">Free, and your portfolio is live in minutes.</p>
         </div>
 
-        <div class="field-group">
+        <div class="form-group"
+             [class.invalid]="registerForm.get('username')?.touched && registerForm.get('username')?.invalid">
           <label for="reg-username">Username</label>
-          <div class="input-wrap">
-            <input 
-              type="text" 
-              id="reg-username" 
-              formControlName="username" 
-              placeholder="johndoe" 
-              maxlength="30" 
-              required 
-            />
-            <i class="fas fa-user"></i>
-          </div>
-          <div *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.invalid" class="form-error" style="margin-top: 4px; padding: 4px 8px;">
-            <span *ngIf="registerForm.get('username')?.errors?.['required']">Username is required.</span>
-            <span *ngIf="registerForm.get('username')?.errors?.['maxlength']">Username cannot exceed 30 characters.</span>
+          <div class="input-wrapper">
+            <input type="text" id="reg-username" formControlName="username" placeholder="Choose a username"
+                   maxlength="30" autocomplete="username" required />
+            <i class="fas fa-user field-icon" aria-hidden="true"></i>
           </div>
         </div>
+        <p class="field-error" role="alert"
+           *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.invalid">
+          <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+          <span *ngIf="registerForm.get('username')?.errors?.['required']">Username is required.</span>
+          <span *ngIf="registerForm.get('username')?.errors?.['maxlength']">Max 30 characters.</span>
+        </p>
 
-        <div class="field-group">
-          <label for="reg-email">Email Address</label>
-          <div class="input-wrap">
-            <input 
-              type="email" 
-              id="reg-email" 
-              formControlName="email" 
-              placeholder="you@example.com" 
-              required 
-            />
-            <i class="fas fa-envelope"></i>
-          </div>
-          <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid" class="form-error" style="margin-top: 4px; padding: 4px 8px;">
-            <span *ngIf="registerForm.get('email')?.errors?.['required']">Email is required.</span>
-            <span *ngIf="registerForm.get('email')?.errors?.['email']">Please enter a valid email address.</span>
+        <div class="form-group"
+             [class.invalid]="registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid">
+          <label for="reg-phone">WhatsApp number</label>
+          <div class="input-wrapper">
+            <input type="tel" id="reg-phone" formControlName="phoneNumber" placeholder="+20 10 990 1702"
+                   autocomplete="tel" required />
+            <i class="fab fa-whatsapp field-icon" aria-hidden="true"></i>
           </div>
         </div>
+        <p class="field-error" role="alert"
+           *ngIf="registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid">
+          <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+          <span *ngIf="registerForm.get('phoneNumber')?.errors?.['required']">Phone number is required.</span>
+          <span *ngIf="registerForm.get('phoneNumber')?.errors?.['pattern']">Include your country code, e.g. +201009901702.</span>
+        </p>
 
-        <div class="field-group">
+        <div class="form-group"
+             [class.invalid]="registerForm.get('email')?.touched && registerForm.get('email')?.invalid">
+          <label for="reg-email">Email address</label>
+          <div class="input-wrapper">
+            <input type="email" id="reg-email" formControlName="email" placeholder="you@example.com"
+                   autocomplete="email" required />
+            <i class="fas fa-envelope field-icon" aria-hidden="true"></i>
+          </div>
+        </div>
+        <p class="field-error" role="alert"
+           *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid">
+          <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+          <span *ngIf="registerForm.get('email')?.errors?.['required']">Email is required.</span>
+          <span *ngIf="registerForm.get('email')?.errors?.['email']">Enter a valid email address.</span>
+        </p>
+
+        <div class="form-group"
+             [class.invalid]="registerForm.get('password')?.touched && registerForm.get('password')?.invalid">
           <label for="reg-password">Password</label>
-          <div class="input-wrap has-password-toggle">
-            <input 
-              [type]="showPassword() ? 'text' : 'password'" 
-              id="reg-password" 
-              formControlName="password" 
-              placeholder="••••••••" 
-              required 
-            />
-            <i class="fas fa-lock"></i>
-            <button
-              type="button"
-              class="password-toggle"
-              (click)="togglePasswordVisibility('password')"
-              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-              [attr.title]="showPassword() ? 'Hide password' : 'Show password'"
-            >
-              <i class="fas" [class.fa-eye]="!showPassword()" [class.fa-eye-slash]="showPassword()"></i>
+          <div class="input-wrapper has-trailing">
+            <input [type]="showPassword() ? 'text' : 'password'" id="reg-password" formControlName="password"
+                   placeholder="Min. 8 characters" autocomplete="new-password" required (input)="onPasswordInput($event)" />
+            <i class="fas fa-lock field-icon" aria-hidden="true"></i>
+            <button type="button" class="password-toggle" (click)="togglePasswordVisibility()"
+                    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                    [attr.aria-pressed]="showPassword()">
+              <i class="fas" [class.fa-eye]="!showPassword()" [class.fa-eye-slash]="showPassword()" aria-hidden="true"></i>
             </button>
-          </div>
-          <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="form-error" style="margin-top: 4px; padding: 4px 8px;">
-            <span *ngIf="registerForm.get('password')?.errors?.['required']">Password is required.</span>
-            <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Password must be at least 6 characters.</span>
           </div>
         </div>
 
-        <div class="field-group">
-          <label for="reg-confirm">Confirm Password</label>
-          <div class="input-wrap has-password-toggle">
-            <input 
-              [type]="showConfirmPassword() ? 'text' : 'password'" 
-              id="reg-confirm" 
-              formControlName="confirmPassword" 
-              placeholder="••••••••" 
-              required 
-            />
-            <i class="fas fa-shield-alt"></i>
-            <button
-              type="button"
-              class="password-toggle"
-              (click)="togglePasswordVisibility('confirmPassword')"
-              [attr.aria-label]="showConfirmPassword() ? 'Hide confirm password' : 'Show confirm password'"
-              [attr.title]="showConfirmPassword() ? 'Hide confirm password' : 'Show confirm password'"
-            >
-              <i class="fas" [class.fa-eye]="!showConfirmPassword()" [class.fa-eye-slash]="showConfirmPassword()"></i>
-            </button>
-          </div>
-          <div *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.invalid" class="form-error" style="margin-top: 4px; padding: 4px 8px;">
-            <span *ngIf="registerForm.get('confirmPassword')?.errors?.['required']">Confirm password is required.</span>
-            <span *ngIf="registerForm.get('confirmPassword')?.errors?.['passwordMismatch']">Passwords do not match.</span>
-          </div>
+        <!-- Strength meter occupies the space the confirm-password field used to
+             take, and tells the user what is still missing instead of only
+             rejecting them on submit. Hidden while the field is empty. -->
+        <div class="pw-meter" [attr.data-level]="passwordStrength().level" aria-hidden="true"
+             [class.hidden]="passwordStrength().level === 0">
+          <span></span><span></span><span></span><span></span>
         </div>
+        <p class="pw-meter-label" [attr.data-level]="passwordStrength().level" aria-live="polite">
+          {{ passwordStrength().label }}
+        </p>
 
-        <button type="submit" class="btn btn-primary btn-full" [disabled]="isLoading()" style="padding: 12px; font-weight: 700; font-size:1rem; cursor:pointer;">
-          <span class="btn-text" *ngIf="!isLoading()">Create Account <i class="fas fa-check" style="margin-left: 6px;"></i></span>
-          <span *ngIf="isLoading()" class="ld-ring" style="width:20px; height:20px; border-width:2px; display:inline-block; vertical-align:middle;"></span>
+        <p class="field-error" role="alert"
+           *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid">
+          <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+          <span *ngIf="registerForm.get('password')?.errors?.['required']">Password is required.</span>
+          <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Use at least 8 characters.</span>
+          <span *ngIf="registerForm.get('password')?.errors?.['pattern'] && !registerForm.get('password')?.errors?.['minlength']">
+            Add an uppercase letter, a number and a symbol.
+          </span>
+        </p>
+
+        <button type="submit" class="btn-auth btn-primary btn-block" [disabled]="isLoading()"
+                style="margin-top: 1.15rem;">
+          <ng-container *ngIf="!isLoading(); else registerSpinner">
+            <span class="btn-label">Create account <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+          </ng-container>
+          <ng-template #registerSpinner>
+            <app-spinner [size]="18" />
+            <span>Creating…</span>
+          </ng-template>
         </button>
 
-        <div *ngIf="errorMsg()" class="form-error">
-          {{ errorMsg() }}
+        <div class="social-row">
+          <app-google-signin [iconOnly]="true" [disabled]="isLoading()"></app-google-signin>
+          <app-facebook-signin [iconOnly]="true" [disabled]="isLoading()"></app-facebook-signin>
         </div>
 
-        <div *ngIf="successMsg()" class="form-success">
-          {{ successMsg() }}
+        <p class="auth-footnote">
+          Already registered? <a class="auth-link" routerLink="/login">Sign in</a>
+        </p>
+      </form>
+
+      <!-- ─────────────── WHATSAPP OTP ─────────────── -->
+      <form *ngIf="showOtpVerification" [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="auth-form" novalidate>
+
+        <div class="auth-header">
+          <div class="auth-logo">
+            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+          </div>
+          <h1 class="auth-title">Verify your number</h1>
+          <p class="auth-subtitle">One code and you're in.</p>
+        </div>
+
+        <div class="form-success" role="status" *ngIf="showEmailNotice" style="margin-top: 0.75rem;">
+          <i class="fas fa-envelope-open" aria-hidden="true"></i>
+          <span>We also emailed a confirmation link to <strong>{{ registerForm.get('email')?.value }}</strong>.</span>
+        </div>
+
+        <div class="otp-group" style="margin-top: 1.25rem;">
+          <label for="reg-otp">Verification code</label>
+          <app-otp-input formControlName="code"></app-otp-input>
+          <p class="field-error" role="alert" style="justify-content: center;"
+             *ngIf="otpForm.get('code')?.touched && otpForm.get('code')?.invalid">
+            <span *ngIf="otpForm.get('code')?.errors?.['required']">Enter the 6-digit code.</span>
+            <span *ngIf="otpForm.get('code')?.errors?.['pattern']">The code must be 6 digits.</span>
+          </p>
+        </div>
+
+        <button type="submit" class="btn-auth btn-primary btn-block" [disabled]="isLoading()">
+          <ng-container *ngIf="!isLoading(); else verifySpinner">
+            <span class="btn-label">Verify &amp; register <i class="fas fa-check" aria-hidden="true"></i></span>
+          </ng-container>
+          <ng-template #verifySpinner>
+            <app-spinner [size]="18" />
+            <span>Verifying…</span>
+          </ng-template>
+        </button>
+
+        <div class="auth-row" style="margin-bottom: 0;">
+          <button type="button" class="auth-link" (click)="backToForm()">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back
+          </button>
+          <button type="button" class="auth-link" (click)="onResendOtp()"
+                  [disabled]="isResending() || resendCooldown() > 0">
+            <i class="fas fa-rotate-right" [class.fa-spin]="isResending()" aria-hidden="true"></i>
+            {{ isResending() ? 'Resending…' : resendCooldown() > 0 ? 'Resend (' + resendCooldown() + 's)' : 'Resend code' }}
+          </button>
         </div>
       </form>
 
-    </div>
+      <!-- ─────────────── EMAIL-LINK NOTICE ─────────────── -->
+      <div *ngIf="!showOtpVerification && showEmailNotice" class="auth-form">
+        <div class="auth-header">
+          <div class="auth-logo">
+            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+          </div>
+          <h1 class="auth-title">Check your inbox</h1>
+          <p class="auth-subtitle">One click and your account is active.</p>
+        </div>
+
+        <div class="form-success" style="margin-top: 0; line-height: 1.65;">
+          <i class="fas fa-envelope-circle-check" aria-hidden="true"></i>
+          <span>
+            We sent a confirmation link to <strong>{{ registerForm.get('email')?.value }}</strong>.
+            Open it in this browser to activate your account, then sign in.
+          </span>
+        </div>
+
+        <button type="button" class="btn-auth btn-ghost btn-block" style="margin-top: 0.9rem;"
+                (click)="onResendVerificationEmail()" [disabled]="isResending()">
+          <i class="fas" [class.fa-envelope-open-text]="!isResending()" [class.fa-spinner]="isResending()"
+             [class.fa-spin]="isResending()" aria-hidden="true"></i>
+          {{ isResending() ? 'Sending…' : 'Resend verification email' }}
+        </button>
+
+        <p class="auth-footnote">
+          <button type="button" class="auth-link" (click)="backToForm()">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to register
+          </button>
+        </p>
+      </div>
+
+    </main>
   </div>
 
-  <!-- RIGHT COLUMN: Hero Branding -->
-  <div class="auth-right">
+  <!-- ══ BRAND COLUMN ══ -->
+  <div class="auth-right" aria-hidden="true">
     <div class="auth-right-glow"></div>
     <div class="auth-right-content">
       <div class="brand-showcase">
-        <div class="brand-badge">🚀 Get Started</div>
-        <h2 class="brand-heading">Start your professional journey today</h2>
-        <p class="brand-paragraph">Create your developer account, unlock customizable glassmorphism templates, and share your certificates and contacts in one cohesive space.</p>
-        
-        <!-- Another cool holographic visual representing public portfolio -->
-        <div class="holo-preview glass-card">
+        <span class="brand-badge">Free to start</span>
+        <h2 class="brand-heading">Your work,<br />presented properly.</h2>
+        <p class="brand-paragraph">
+          Create an account and you get a public portfolio, a CV studio and a dashboard
+          that stays out of your way.
+        </p>
+
+        <ul class="brand-points">
+          <li><i class="fas fa-bolt" aria-hidden="true"></i> Publish in one click — no code needed</li>
+          <li><i class="fas fa-palette" aria-hidden="true"></i> Switch themes without touching the layout</li>
+          <li><i class="fas fa-share-nodes" aria-hidden="true"></i> Share one link anywhere</li>
+        </ul>
+
+        <div class="holo-preview">
           <div class="holo-header">
-            <div class="holo-dots">
-              <span class="h-dot"></span><span class="h-dot"></span><span class="h-dot"></span>
-            </div>
-            <div class="holo-title-bar">Public Portfolio Page</div>
+            <div class="holo-dots"><span class="h-dot"></span><span class="h-dot"></span><span class="h-dot"></span></div>
+            <div class="holo-title-bar">Public Portfolio</div>
           </div>
-          <div class="holo-body portfolio-body">
-            <div class="holo-main full-width">
+          <div class="holo-body">
+            <div class="holo-main">
               <div class="holo-profile-top">
                 <div class="holo-avatar large"></div>
                 <div class="holo-meta">
@@ -160,10 +251,13 @@
               <div class="holo-chips">
                 <div class="holo-chip"></div><div class="holo-chip"></div><div class="holo-chip"></div>
               </div>
+              <div class="holo-grid">
+                <div class="holo-grid-item"></div>
+                <div class="holo-grid-item"></div>
+              </div>
             </div>
           </div>
         </div>
-        
       </div>
     </div>
   </div>

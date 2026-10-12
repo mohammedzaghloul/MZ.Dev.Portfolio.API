@@ -1,0 +1,61 @@
+<div class="skill-autocomplete-wrap">
+  <div class="skill-input-wrap">
+    <i class="fas fa-search search-icon"></i>
+    <input
+      #searchInput
+      type="text"
+      class="skill-input"
+      [placeholder]="placeholder()"
+      [value]="query()"
+      (input)="onInput($event)"
+      (focus)="onFocus()"
+      autocomplete="off"
+    />
+    <button
+      *ngIf="query()"
+      type="button"
+      class="skill-clear-btn"
+      (click)="query.set(''); isOpen.set(false); selected.set(null);"
+    >
+      &times;
+    </button>
+  </div>
+
+  <div class="skill-autocomplete-dropdown" *ngIf="isOpen()">
+    <div
+      *ngIf="filteredSkills().length === 0 && query().trim()"
+      class="skill-no-results"
+    >
+      <i class="fas fa-search"></i>
+      <span>No matching skills found</span>
+    </div>
+
+    <div
+      *ngFor="let skill of filteredSkills(); let i = index; trackBy: trackByName"
+      class="skill-option"
+      [class.highlight]="highlightIndex() === i"
+      (click)="selectSkill(skill)"
+      (mouseenter)="highlightIndex.set(i)"
+    >
+      <i [class]="skill.icon" class="skill-option-icon"></i>
+      <div class="skill-option-info">
+        <span class="skill-option-name">{{ skill.name }}</span>
+        <span class="skill-option-cat">{{ skill.category }}</span>
+      </div>
+    </div>
+
+    <div
+      *ngIf="showCreateCustom()"
+      class="skill-option skill-custom"
+      [class.highlight]="highlightIndex() === filteredSkills().length"
+      (click)="selectCustom()"
+      (mouseenter)="highlightIndex.set(filteredSkills().length)"
+    >
+      <i class="fas fa-plus-circle skill-option-icon"></i>
+      <div class="skill-option-info">
+        <span class="skill-option-name">Create Custom Skill</span>
+        <span class="skill-option-cat">"{{ query().trim() }}"</span>
+      </div>
+    </div>
+  </div>
+</div>

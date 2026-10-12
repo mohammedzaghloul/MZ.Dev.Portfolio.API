@@ -1,0 +1,988 @@
+// ============================================================================
+// Contacts & Social Networking Dashboard Styles
+// Designed for clarity, modern glassmorphic aesthetics, and seamless onboarding
+// ============================================================================
+
+.contacts-container {
+  display: flex !important;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+// ─── EMPTY STATE & ONBOARDING ───
+.contacts-onboarding-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 24px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.04) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  margin-top: 10px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    height: 140px;
+    background: var(--accent-glow);
+    filter: blur(60px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .onboarding-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(var(--accent-rgb), 0.12);
+    color: var(--accent2);
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+    margin-bottom: 20px;
+  }
+
+  .onboarding-icon-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: rgba(var(--accent-rgb), 0.08);
+    border: 1px solid rgba(var(--accent-rgb), 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px var(--accent-glow);
+  }
+
+  h3 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .onboarding-desc {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 580px;
+    margin: 0 auto 28px;
+  }
+
+  .onboarding-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 780px;
+    margin-bottom: 30px;
+    text-align: left;
+  }
+
+  .preview-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    transition: all 0.25s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(var(--accent-rgb), 0.3);
+      transform: translateY(-2px);
+    }
+
+    .preview-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent2);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .preview-text {
+      font-size: 0.82rem;
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+  }
+}
+
+// ─── TOP OVERVIEW & NETWORKING STRENGTH BANNER ───
+.contacts-overview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(255, 255, 255, 0.01) 100%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+
+  .overview-strength-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    max-width: 460px;
+  }
+
+  .strength-meta-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .strength-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .strength-badge {
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    &.elite {
+      background: rgba(34, 211, 165, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+    }
+    &.strong {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    &.starter {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+  }
+
+  .strength-bar-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+
+    .strength-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      background: linear-gradient(90deg, var(--accent) 0%, #34d399 100%);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+    }
+  }
+
+  .strength-hint {
+    font-size: 0.76rem;
+    color: var(--text-dim);
+    line-height: 1.3;
+  }
+
+  // Quick Action Utilities Toolbar
+  .overview-actions-zone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+.btn-utility-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+
+  i {
+    font-size: 0.88rem;
+    color: var(--accent2);
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(var(--accent-rgb), 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+    i {
+      transform: scale(1.15);
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &.active-qr {
+    background: rgba(var(--accent-rgb), 0.12);
+    border-color: rgba(var(--accent-rgb), 0.4);
+    color: var(--accent2);
+  }
+
+  .pill-feedback {
+    color: #34d399;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+}
+
+// ─── QR CODE DRAWER CARD ───
+.contacts-qr-drawer {
+  animation: qrSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: var(--shadow-card);
+
+  .qr-preview-box {
+    padding: 12px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    flex-shrink: 0;
+
+    img {
+      width: 120px;
+      height: 120px;
+      display: block;
+    }
+  }
+
+  .qr-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+
+    h4 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 0;
+      max-width: 520px;
+    }
+
+    .qr-url-badge {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--accent2);
+      background: rgba(var(--accent-rgb), 0.06);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      align-self: flex-start;
+      margin-top: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .qr-close-btn {
+    align-self: flex-start;
+  }
+}
+
+@keyframes qrSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ─── PRIMARY EMAIL CARD ───
+.primary-email-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(var(--accent-rgb), 0.05) 100%);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: var(--accent-glow);
+    filter: blur(40px);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .email-main-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .email-icon-box {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: rgba(var(--accent-rgb), 0.12);
+    border: 1px solid rgba(var(--accent-rgb), 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    color: var(--accent2);
+    box-shadow: 0 4px 15px var(--accent-glow);
+    flex-shrink: 0;
+  }
+
+  .email-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .email-header-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .email-category-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--accent2);
+  }
+
+  .email-status-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(34, 211, 165, 0.12);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .email-value-text {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 2px 0 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .email-desc-text {
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .email-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+// ─── NETWORKS SECTION ───
+.networks-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+
+  .networks-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.4px;
+
+    i {
+      color: var(--accent2);
+    }
+  }
+
+  .networks-section-count {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+}
+
+// ─── NETWORKS GRID & CARDS ───
+.networks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.network-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  min-height: 180px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+
+  .network-card-glow {
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    filter: blur(35px);
+    opacity: 0.15;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 255, 255, 0.18);
+
+    .network-card-glow {
+      opacity: 0.35;
+    }
+  }
+
+  // Header Zone
+  .network-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .network-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .platform-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  &:hover .platform-icon-circle {
+    transform: scale(1.08);
+  }
+
+  .platform-name-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .platform-name {
+    font-weight: 800;
+    color: #ffffff;
+    font-size: 0.96rem;
+    line-height: 1.2;
+  }
+
+  .platform-tag {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  // Status Badges
+  .connection-status-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    &.connected {
+      background: rgba(34, 211, 165, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+
+      .status-dot {
+        background: #34d399;
+        box-shadow: 0 0 6px #34d399;
+      }
+    }
+
+    &.not-connected {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-dim);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      .status-dot {
+        background: var(--text-dim);
+      }
+    }
+  }
+
+  // Body Zone
+  .network-card-body {
+    flex: 1;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+
+    .connected-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      i {
+        color: var(--accent2);
+        font-size: 0.78rem;
+      }
+    }
+
+    .unconnected-pitch {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin: 0;
+    }
+  }
+
+  // Actions Zone
+  .network-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+
+    .btn-visit {
+      flex: 1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .btn-card-action {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+      }
+
+      &.disconnect:hover {
+        background: rgba(244, 63, 94, 0.12);
+        border-color: rgba(244, 63, 94, 0.3);
+        color: #f43f5e;
+      }
+    }
+
+    .btn-connect-platform {
+      width: 100%;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed var(--border);
+      color: var(--text);
+
+      &:hover {
+        background: rgba(var(--accent-rgb), 0.1);
+        border-color: rgba(var(--accent-rgb), 0.4);
+        color: var(--accent2);
+        border-style: solid;
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  // ─── PLATFORM BRAND VARIANTS ───
+
+  // GitHub
+  &.platform-github {
+    .platform-icon-circle {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+    .network-card-glow { background: #ffffff; }
+    &.connected {
+      border-color: rgba(255, 255, 255, 0.2);
+      .btn-visit {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #ffffff;
+        &:hover {
+          background: rgba(255, 255, 255, 0.12);
+          box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+        }
+      }
+    }
+  }
+
+  // LinkedIn
+  &.platform-linkedin {
+    .platform-icon-circle {
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      color: #0ea5e9;
+    }
+    .network-card-glow { background: #0ea5e9; }
+    &.connected {
+      border-color: rgba(14, 165, 233, 0.3);
+      .btn-visit {
+        background: rgba(14, 165, 233, 0.1);
+        border: 1px solid rgba(14, 165, 233, 0.3);
+        color: #38bdf8;
+        &:hover {
+          background: #0ea5e9;
+          color: #ffffff;
+          box-shadow: 0 0 15px rgba(14, 165, 233, 0.35);
+        }
+      }
+    }
+  }
+
+  // Facebook
+  &.platform-facebook {
+    .platform-icon-circle {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #3b82f6;
+    }
+    .network-card-glow { background: #3b82f6; }
+    &.connected {
+      border-color: rgba(59, 130, 246, 0.3);
+      .btn-visit {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #60a5fa;
+        &:hover {
+          background: #3b82f6;
+          color: #ffffff;
+          box-shadow: 0 0 15px rgba(59, 130, 246, 0.35);
+        }
+      }
+    }
+  }
+
+  // Instagram
+  &.platform-instagram {
+    .platform-icon-circle {
+      background: rgba(244, 114, 182, 0.1);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      color: #f472b6;
+    }
+    .network-card-glow { background: #f472b6; }
+    &.connected {
+      border-color: rgba(244, 114, 182, 0.3);
+      .btn-visit {
+        background: rgba(244, 114, 182, 0.1);
+        border: 1px solid rgba(244, 114, 182, 0.3);
+        color: #f472b6;
+        &:hover {
+          background: linear-gradient(135deg, #f43f5e, #ec4899);
+          color: #ffffff;
+          box-shadow: 0 0 15px rgba(244, 114, 182, 0.35);
+        }
+      }
+    }
+  }
+
+  // TikTok
+  &.platform-tiktok {
+    .platform-icon-circle {
+      background: rgba(255, 0, 122, 0.1);
+      border: 1px solid rgba(255, 0, 122, 0.3);
+      color: #ff007a;
+    }
+    .network-card-glow { background: #ff007a; }
+    &.connected {
+      border-color: rgba(255, 0, 122, 0.3);
+      .btn-visit {
+        background: rgba(255, 0, 122, 0.1);
+        border: 1px solid rgba(255, 0, 122, 0.3);
+        color: #ff007a;
+        &:hover {
+          background: #ff007a;
+          color: #ffffff;
+          box-shadow: 0 0 15px rgba(255, 0, 122, 0.35);
+        }
+      }
+    }
+  }
+
+  // Not connected dashed styling
+  &.unconnected {
+    background: rgba(255, 255, 255, 0.015);
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.1);
+
+    &:hover {
+      border-color: rgba(var(--accent-rgb), 0.35);
+      background: rgba(255, 255, 255, 0.025);
+    }
+  }
+}
+
+// ─── RECRUITER TIP BANNER ───
+.contacts-tip-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(var(--accent-rgb), 0.04);
+  border: 1px dashed rgba(var(--accent-rgb), 0.2);
+  margin-top: 10px;
+
+  .tip-icon {
+    font-size: 1.4rem;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  .tip-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    .tip-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .tip-text {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+  }
+}
+
+// ─── RESPONSIVE BREAKPOINTS ───
+@media (max-width: 900px) {
+  .contacts-overview-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+
+    .overview-strength-zone {
+      max-width: 100%;
+    }
+
+    .overview-actions-zone {
+      justify-content: flex-start;
+    }
+  }
+
+  .primary-email-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+
+    .email-actions {
+      justify-content: flex-start;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+  }
+
+  .contacts-qr-drawer {
+    flex-direction: column;
+    text-align: center;
+
+    .qr-details {
+      align-items: center;
+
+      .qr-url-badge {
+        align-self: center;
+      }
+    }
+
+    .qr-close-btn {
+      align-self: center;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .networks-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-actions-zone {
+    .btn-utility-pill {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  .onboarding-preview-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

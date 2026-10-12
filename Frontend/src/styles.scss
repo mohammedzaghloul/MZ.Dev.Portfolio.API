@@ -1,0 +1,322 @@
+// `@import` is deprecated in Dart Sass and removed in 3.0.0. These partials
+// only contain plain CSS rules and share no variables or mixins, so `@use` is a
+// direct drop-in replacement here.
+@use 'custom-scroll';
+@use 'scss/variables';
+@use 'scss/base';
+@use 'scss/glass-card';
+@use 'scss/navbar';
+@use 'scss/buttons';
+@use 'scss/hero';
+@use 'scss/sections';
+@use 'scss/footer';
+@use 'scss/modals';
+@use 'scss/utilities';
+@use 'scss/auth';
+@use 'scss/dashboard';
+@use 'scss/theme-picker';
+@use 'scss/contacts-dashboard';
+@use 'scss/portfolio-theme';
+@use 'scss/responsive';
+app-cv-preview .cv-page .cv-section {
+  margin: 0;
+}
+
+app-cv-preview .cv-page .cv-section::after {
+  content: none;
+}
+
+app-cv-workspace .cv-shell.split-view {
+  --bg: #1e1e1e;
+  --surface: #252526;
+  --surface2: #2d2d30;
+  --surface3: #333337;
+  --border: #3c3c3c;
+  --border-hi: #007acc;
+  --accent: #3794ff;
+  --accent-rgb: 55, 148, 255;
+  --accent2: #4daafc;
+  --accent-glow: #3794ff24;
+  --text: #d4d4d4;
+  --text-dim: #b5b5b5;
+  --muted: #858585;
+}
+
+app-cv-workspace .cv-shell.split-view .cv-section-card {
+  border: 1px solid #3c3c3c;
+  border-radius: 10px;
+  background: #252526;
+  box-shadow: 0 1px 3px #00000024;
+}
+
+app-cv-workspace .cv-shell.split-view .cv-section-card.open {
+  border-color: #4b4b4f;
+  background: #252526;
+  box-shadow: 0 2px 8px #00000030;
+}
+
+app-cv-workspace .cv-shell.split-view .section-header {
+  min-height: 66px;
+  padding: 12px 16px;
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view .section-icon {
+  background: #333337;
+  border-color: #454548;
+  color: #b5b5b5;
+}
+
+app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-icon {
+  background: #333337;
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view .section-info h3,
+app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-info h3 {
+  color: #d4d4d4 !important;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+app-cv-workspace .cv-shell.split-view .section-info p {
+  color: #9d9d9d;
+}
+
+app-cv-workspace .cv-shell.split-view .section-arrow,
+app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-arrow {
+  background: #333337;
+  color: #a7a7a7;
+}
+
+app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-body {
+  border-top-color: #3c3c3c;
+}
+
+app-cv-workspace .cv-shell.split-view app-profile-editor label,
+app-cv-workspace .cv-shell.split-view app-text-section-editor label,
+app-cv-workspace .cv-shell.split-view app-skills-editor label,
+app-cv-workspace .cv-shell.split-view app-custom-section-editor label {
+  color: #b5b5b5;
+}
+
+app-cv-workspace .cv-shell.split-view app-profile-editor input,
+app-cv-workspace .cv-shell.split-view app-text-section-editor input,
+app-cv-workspace .cv-shell.split-view app-text-section-editor textarea,
+app-cv-workspace .cv-shell.split-view app-skills-editor input,
+app-cv-workspace .cv-shell.split-view app-skills-editor textarea,
+app-cv-workspace .cv-shell.split-view app-custom-section-editor input,
+app-cv-workspace .cv-shell.split-view app-custom-section-editor textarea {
+  border-color: #454545 !important;
+  background: #1e1e1e !important;
+  color: #d4d4d4 !important;
+  box-shadow: none;
+}
+
+app-cv-workspace .cv-shell.split-view app-profile-editor input:focus,
+app-cv-workspace .cv-shell.split-view app-text-section-editor input:focus,
+app-cv-workspace .cv-shell.split-view app-text-section-editor textarea:focus,
+app-cv-workspace .cv-shell.split-view app-skills-editor input:focus,
+app-cv-workspace .cv-shell.split-view app-skills-editor textarea:focus {
+  border-color: #007acc !important;
+  box-shadow: 0 0 0 2px #007acc40;
+}
+
+app-cv-workspace .cv-shell.split-view app-profile-editor input::placeholder,
+app-cv-workspace .cv-shell.split-view app-text-section-editor textarea::placeholder,
+app-cv-workspace .cv-shell.split-view app-skills-editor textarea::placeholder {
+  color: #858585 !important;
+}
+
+app-cv-workspace .cv-shell.split-view .section-tabs-nav {
+  border-color: #3c3c3c !important;
+  background: #2d2d30 !important;
+}
+
+app-cv-workspace .cv-shell.split-view .tab-nav-btn {
+  color: #b5b5b5 !important;
+}
+
+app-cv-workspace .cv-shell.split-view .tab-nav-btn.active {
+  background: #1e1e1e !important;
+  color: #75beff !important;
+  box-shadow: 0 1px 3px #00000038 !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-profile-editor .mini-group-toggle,
+app-cv-workspace .cv-shell.split-view app-text-section-editor .settings-card,
+app-cv-workspace .cv-shell.split-view app-skills-editor .settings-card,
+app-cv-workspace .cv-shell.split-view app-custom-section-editor .settings-card,
+app-cv-workspace .cv-shell.split-view .advanced-design .settings-card {
+  border-color: #3c3c3c !important;
+  background: #2a2a2b !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-profile-editor .mini-group-toggle,
+app-cv-workspace .cv-shell.split-view .settings-card h4,
+app-cv-workspace .cv-shell.split-view .slider-header {
+  color: #c5c5c5 !important;
+}
+
+app-cv-workspace .cv-shell.split-view .choice-grid {
+  background: #2d2d30 !important;
+}
+
+app-cv-workspace .cv-shell.split-view .choice-btn {
+  color: #b5b5b5 !important;
+}
+
+app-cv-workspace .cv-shell.split-view .choice-btn.active {
+  background: #3c3c3c !important;
+  color: #9dccff !important;
+  box-shadow: 0 1px 3px #00000038 !important;
+}
+
+app-cv-workspace .cv-shell.split-view .value-badge {
+  border-color: #31516e !important;
+  background: #26384a !important;
+  color: #9dccff !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-text-section-editor textarea,
+app-cv-workspace .cv-shell.split-view app-skills-editor textarea {
+  scrollbar-color: #c9c3c6 transparent;
+}
+
+// Image upload component styling for the dark editor
+app-cv-workspace .cv-shell.split-view app-image-upload .image-upload-card {
+  background: #252526 !important;
+  border-color: #3c3c3c !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .image-preview {
+  border-color: #454545 !important;
+  background: #1e1e1e !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .image-placeholder {
+  color: #858585 !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .upload-btn {
+  border-color: #454545 !important;
+  background: #333337 !important;
+  color: #d4d4d4 !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .upload-btn:hover {
+  background: #3c3c3c !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .remove-btn {
+  border-color: #5a3e42 !important;
+  background: #3b292c !important;
+  color: #f48771 !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .remove-btn:hover {
+  background: #4a3034 !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .check-row {
+  color: #c5c5c5 !important;
+}
+
+app-cv-workspace .cv-shell.split-view app-image-upload .check-row input {
+  accent-color: #3794ff;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import {
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .upload-container,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-container {
+  padding: 0;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .upload-header {
+  margin-bottom: 20px;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .upload-header h3,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-title,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-subtitle,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .file-info,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-header h3,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-header p,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .form-group label {
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .upload-header p,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-header p,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .file-info {
+  color: #9d9d9d;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-zone {
+  border-color: #4b5563;
+  background: #202328;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-zone:hover,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-zone.drag-active {
+  border-color: #3794ff;
+  background: #1f2b38;
+  box-shadow: 0 0 0 2px #3794ff24;
+  transform: none;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .field-display,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .field-edit,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import input,
+app-cv-workspace .cv-shell.split-view app-cv-parser-import textarea {
+  border-color: #454545;
+  background: #1e1e1e;
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-section {
+  border-color: #3c3c3c;
+  background: #252526;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .section-title {
+  color: #9dccff;
+}
+
+app-cv-workspace .cv-shell.split-view app-cv-parser-import .error-message {
+  border-color: #643f43;
+  background: #38282a;
+  color: #f48771;
+}
+
+app-cv-workspace .cv-shell.split-view .settings-card {
+  border-color: #3c3c3c;
+  background: #252526;
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view .settings-card h4 {
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view .card-hint,
+app-cv-workspace .cv-shell.split-view .template-hint {
+  color: #9d9d9d;
+}
+
+app-cv-workspace .cv-shell.split-view .simple-template-option,
+app-cv-workspace .cv-shell.split-view .simple-color-option,
+app-cv-workspace .cv-shell.split-view .advanced-design {
+  border-color: #3c3c3c;
+  background-color: #2d2d30;
+  color: #d4d4d4;
+}
+
+app-cv-workspace .cv-shell.split-view .simple-template-option:hover,
+app-cv-workspace .cv-shell.split-view .simple-template-option.active {
+  border-color: #3794ff;
+  background: #26384a;
+}

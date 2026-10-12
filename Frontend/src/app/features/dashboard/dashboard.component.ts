@@ -1,1496 +1,37 @@
-import { Component, OnInit, inject, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, ReactiveFormsModule, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PortfolioService } from '../../core/services/portfolio.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeService, VisibilitySettings } from '../../core/services/theme.service';
 import { ProjectOrderService } from '../../core/services/project-order.service';
 import { CdkDragDrop, moveItemInArray, DragDropModule } from '@angular/cdk/drag-drop';
+import { environment } from '../../../environments/environment';
+import { SkillAutocompleteComponent } from '../../shared/components/skill-autocomplete/skill-autocomplete.component';
+import { getSkillIconBySuggestion } from '../../core/constants/skills-data';
+import { getSiteUrl } from '../../core/constants/api-url';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DragDropModule],
+  imports: [CommonModule, ReactiveFormsModule, DragDropModule, RouterLink, SkillAutocompleteComponent],
   templateUrl: './dashboard.component.html',
-  styles: [`
-    /* Empty States */
-    .empty-state {
-      text-align: center;
-      padding: 3rem 2rem;
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border: 2px dashed var(--border);
-      border-radius: 24px;
-      animation: fadeIn 0.5s ease;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    }
-
-    .empty-icon-wrapper {
-      width: 90px;
-      height: 90px;
-      margin: 0 auto 1.5rem;
-      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: pulse 2s infinite;
-      box-shadow: 0 8px 24px rgba(108, 99, 255, 0.4);
-    }
-
-    .empty-icon {
-      font-size: 2.5rem;
-    }
-
-    .empty-state h3 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 0.5rem;
-    }
-
-    .empty-state p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 1rem;
-      line-height: 1.6;
-    }
-
-    /* Loading States */
-    .loading-state {
-      text-align: center;
-      padding: 3rem 2rem;
-    }
-
-    .ld-ring {
-      display: inline-block;
-      width: 40px;
-      height: 40px;
-      border: 4px solid var(--border);
-      border-top-color: var(--accent2);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    /* Profile Card Enhancements */
-    .profile-card {
-      background: linear-gradient(145deg, var(--surface) 0%, var(--surface2) 100%);
-      border: 2px solid var(--border);
-      border-radius: 24px;
-      padding: 1.5rem;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(108, 99, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      animation: slideUp 0.5s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .profile-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 50%, var(--accent2) 100%);
-      animation: shimmer 3s infinite;
-    }
-
-    @keyframes shimmer {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
-
-    .profile-avatar-wrap {
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--accent2);
-      box-shadow: 0 0 30px rgba(108, 99, 255, 0.5), 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(108, 99, 255, 0.2);
-      animation: pulse 3s infinite;
-      position: relative;
-    }
-
-    .profile-avatar-wrap::after {
-      content: '';
-      position: absolute;
-      top: -4px;
-      left: -4px;
-      right: -4px;
-      bottom: -4px;
-      border-radius: 50%;
-      background: linear-gradient(45deg, var(--accent2), var(--accent), var(--accent2));
-      z-index: -1;
-      animation: rotate 4s linear infinite;
-    }
-
-    @keyframes rotate {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .profile-avatar-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .profile-avatar-fallback {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      background: linear-gradient(135deg, var(--surface2) 0%, var(--surface) 100%);
-    }
-
-    .profile-top {
-      display: flex;
-      gap: 2.5rem;
-      align-items: flex-start;
-    }
-
-    .profile-meta {
-      flex: 1;
-    }
-
-    .profile-meta[style*="text-align:center"] {
-      text-align: center !important;
-    }
-
-    .profile-meta[style*="text-align:center"] .profile-title-badge {
-      display: inline-block;
-    }
-
-    .profile-name {
-      font-size: 1.8rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: 0 2px 10px rgba(108, 99, 255, 0.3);
-      letter-spacing: -0.5px;
-    }
-
-    .profile-title-badge {
-      display: inline-block;
-      padding: 10px 24px;
-      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-      border-radius: 24px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #fff;
-      margin-top: 0.5rem;
-      box-shadow: 0 4px 15px rgba(108, 99, 255, 0.4), 0 0 20px rgba(108, 99, 255, 0.2);
-      transition: all 0.3s ease;
-    }
-
-    .profile-title-badge:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(108, 99, 255, 0.5), 0 0 30px rgba(108, 99, 255, 0.3);
-    }
-
-    .profile-status {
-      display: inline-block;
-      margin-top: 1rem;
-      padding: 8px 20px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      transition: all 0.3s ease;
-    }
-
-    .profile-status.active {
-      background: rgba(0, 255, 163, 0.15);
-      color: var(--success);
-      border-color: rgba(0, 255, 163, 0.3);
-      box-shadow: 0 0 15px rgba(0, 255, 163, 0.2);
-    }
-
-    .profile-status.active:hover {
-      background: rgba(0, 255, 163, 0.25);
-      box-shadow: 0 0 25px rgba(0, 255, 163, 0.3);
-    }
-
-    .profile-status:not(.active) {
-      background: rgba(255, 0, 122, 0.15);
-      color: var(--danger);
-      border-color: rgba(255, 0, 122, 0.3);
-      box-shadow: 0 0 15px rgba(255, 0, 122, 0.2);
-    }
-
-    .profile-status:not(.active):hover {
-      background: rgba(255, 0, 122, 0.25);
-      box-shadow: 0 0 25px rgba(255, 0, 122, 0.3);
-    }
-
-    /* Glass Cards */
-    .glass-card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .glass-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-    }
-
-    /* Project Cards */
-    .project-card {
-      overflow: hidden;
-      animation: fadeInUp 0.5s ease;
-    }
-
-    .project-card-img {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .project-card-img img {
-      transition: transform 0.3s ease;
-    }
-
-    .project-card:hover .project-card-img img {
-      transform: scale(1.05);
-    }
-
-    /* Skill Chips */
-    .skill-chip {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border: 1px solid var(--border);
-      border-radius: 25px;
-      padding: 8px 18px;
-      font-weight: 600;
-      transition: all 0.3s ease;
-      animation: fadeIn 0.5s ease;
-    }
-
-    .skill-chip:hover {
-      transform: scale(1.05);
-      border-color: var(--accent2);
-      box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
-    }
-
-    /* Contact Cards */
-    .contact-card {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.5rem;
-      animation: slideUp 0.5s ease;
-    }
-
-    .contact-link {
-      transition: all 0.3s ease;
-    }
-
-    .contact-link:hover {
-      transform: translateY(-2px);
-      background: var(--accent2);
-      color: #fff !important;
-    }
-
-    /* Animations */
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
-
-    /* Responsive Design */
-    @media (max-width: 768px) {
-      .profile-grid {
-        grid-template-columns: 1fr !important;
-      }
-
-      .profile-top {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-      }
-
-      .profile-avatar-wrap {
-        margin: 0 auto;
-      }
-
-      .profile-stats {
-        grid-template-columns: repeat(2, 1fr) !important;
-      }
-
-      .appearance-grid {
-        grid-template-columns: 1fr !important;
-      }
-
-      .empty-state {
-        padding: 2rem 1rem;
-      }
-
-      .empty-icon-wrapper {
-        width: 60px;
-        height: 60px;
-      }
-
-      .empty-icon {
-        font-size: 2rem;
-      }
-
-      .empty-state h3 {
-        font-size: 1.2rem;
-      }
-    }
-
-    /* Profile Grid Layout */
-    .profile-grid {
-      animation: fadeIn 0.5s ease;
-      gap: 2rem;
-    }
-
-    /* Sidebar Cards */
-    .sidebar-card {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border: 2px solid var(--border);
-      transition: all 0.3s ease;
-      padding: 1.75rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .sidebar-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(108, 99, 255, 0.1), transparent);
-      transition: left 0.5s ease;
-    }
-
-    .sidebar-card:hover::before {
-      left: 100%;
-    }
-
-    .sidebar-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(108, 99, 255, 0.2);
-      border-color: var(--accent2);
-    }
-
-    .sidebar-card h4 {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-      font-size: 1.15rem;
-    }
-
-    .sidebar-card h4 .card-title-text {
-      background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    /* Profile Stats Enhancement */
-    .profile-stats {
-      padding: 1rem !important;
-      gap: 0.75rem !important;
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border-radius: 16px;
-      border: 2px solid var(--border);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .profile-stats::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(108, 99, 255, 0.1) 0%, transparent 70%);
-      animation: rotate 20s linear infinite;
-    }
-
-    @keyframes rotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .stat-item {
-      padding: 0.75rem;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border: 2px solid var(--border);
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      position: relative;
-      z-index: 1;
-    }
-
-    .stat-item::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--accent2), var(--accent));
-      border-radius: 12px 12px 0 0;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .stat-item:hover::before {
-      opacity: 1;
-    }
-
-    .stat-item:hover {
-      transform: translateY(-4px) scale(1.03);
-      background: linear-gradient(135deg, var(--surface2) 0%, var(--surface) 100%);
-      border-color: var(--accent2);
-      box-shadow: 0 8px 24px rgba(108, 99, 255, 0.3), 0 0 0 1px rgba(108, 99, 255, 0.1);
-    }
-
-    .stat-icon {
-      font-size: 1.25rem !important;
-      margin-bottom: 0.25rem !important;
-      filter: drop-shadow(0 2px 8px rgba(108, 99, 255, 0.3));
-      transition: transform 0.3s ease;
-    }
-
-    .stat-item:hover .stat-icon {
-      transform: scale(1.2) rotate(5deg);
-    }
-
-    .stat-value {
-      font-size: 1.5rem !important;
-      font-weight: 900;
-      background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: 0 2px 10px rgba(108, 99, 255, 0.2);
-    }
-
-    .stat-label {
-      font-size: 0.7rem !important;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-    }
-
-    /* Profile About Enhancement */
-    .profile-about {
-      padding: 1rem;
-      background: var(--surface);
-      border-radius: 16px;
-      border: 1px solid var(--border);
-    }
-
-    .profile-about h4 {
-      margin-bottom: 0.5rem;
-      color: var(--accent2);
-      font-size: 1rem;
-    }
-
-    .profile-about p {
-      line-height: 1.6;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-
-    /* Button Enhancements */
-    .btn {
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .btn::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0;
-      height: 0;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.3);
-      transform: translate(-50%, -50%);
-      transition: width 0.6s ease, height 0.6s ease;
-    }
-
-    .btn:hover::before {
-      width: 300px;
-      height: 300px;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(108, 99, 255, 0.5);
-    }
-
-    .btn:active {
-      transform: translateY(0);
-      box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-      border: none;
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-      filter: brightness(1.1);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      border: 2px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent2);
-      background: var(--surface2);
-    }
-
-    /* Section Headers */
-    .section-header {
-      animation: fadeIn 0.5s ease;
-      position: relative;
-    }
-
-    .section-header::after {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      left: 0;
-      width: 60px;
-      height: 3px;
-      background: linear-gradient(90deg, var(--accent2), var(--accent));
-      border-radius: 2px;
-      animation: expandWidth 0.5s ease;
-    }
-
-    @keyframes expandWidth {
-      from { width: 0; }
-      to { width: 60px; }
-    }
-
-    .section-title {
-      background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-
-    /* Sidebar Enhancements */
-    .sidebar {
-      transition: all 0.3s ease;
-    }
-
-    .nav-item {
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-      border-radius: 8px;
-      margin: 4px 0;
-    }
-
-    .nav-item::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 4px;
-      background: linear-gradient(180deg, var(--accent2), var(--accent));
-      transform: scaleY(0);
-      transition: transform 0.3s ease;
-      border-radius: 2px;
-    }
-
-    .nav-item.active::before {
-      transform: scaleY(1);
-    }
-
-    .nav-item.active {
-      background: rgba(108, 99, 255, 0.15);
-      border: 1px solid rgba(108, 99, 255, 0.2);
-    }
-
-    .nav-item:hover {
-      background: rgba(108, 99, 255, 0.1);
-      transform: translateX(4px);
-    }
-
-    /* Logout Button */
-    .btn-logout {
-      background: linear-gradient(135deg, var(--danger) 0%, #ff4757 100%);
-      border: none;
-      color: #fff;
-      font-size: 0.9rem;
-      padding: 6px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 12px rgba(255, 0, 122, 0.3);
-      width: 30px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-logout:hover {
-      transform: scale(1.05);
-      box-shadow: 0 6px 20px rgba(255, 0, 122, 0.5);
-    }
-
-    .btn-logout:active {
-      transform: scale(0.95);
-    }
-
-    /* Scrollbar Removal for Profile Section */
-    .profile-section::-webkit-scrollbar {
-      width: 0px;
-      height: 0px;
-    }
-
-    .profile-section {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    /* Modal Enhancements */
-    .modal {
-      animation: slideUp 0.4s ease;
-      border: 2px solid var(--border);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal form {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .modal-header {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border-bottom: 2px solid var(--border);
-      padding: 1.5rem;
-    }
-
-    .modal-header h3 {
-      background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      font-weight: 700;
-    }
-
-    .modal-footer {
-      padding: 1.5rem;
-      border-top: 2px solid var(--border);
-      display: flex;
-      gap: 1rem;
-      justify-content: flex-end;
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-    }
-
-    /* Theme Cards */
-    .theme-card {
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .theme-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(135deg, rgba(108, 99, 255, 0.1), transparent);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .theme-card:hover::before {
-      opacity: 1;
-    }
-
-    .theme-card:hover {
-      transform: translateY(-6px) scale(1.02);
-      border-color: var(--accent2);
-      box-shadow: 0 12px 32px rgba(108, 99, 255, 0.3);
-    }
-
-    .theme-card.active {
-      border-color: var(--accent2);
-      box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.3), 0 8px 24px rgba(108, 99, 255, 0.2);
-    }
-
-    .theme-card.active::after {
-      content: '✓';
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      color: #fff;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-      font-weight: bold;
-      box-shadow: 0 4px 12px rgba(108, 99, 255, 0.4);
-      animation: popIn 0.3s ease;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0); }
-      50% { transform: scale(1.2); }
-      100% { transform: scale(1); }
-    }
-
-    /* Toggle Switches are styled globally in styles.css */
-
-    /* Modern Sorting Buttons */
-    .btn-sort {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .btn-sort:hover {
-      background: rgba(108, 99, 255, 0.12);
-      border-color: var(--accent2);
-      color: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(108, 99, 255, 0.25);
-    }
-
-    .btn-sort:active {
-      transform: translateY(0);
-    }
-
-    .sort-arrow {
-      font-size: 0.65rem;
-      font-weight: bold;
-      transition: transform 0.25s ease;
-    }
-
-    .btn-sort:hover .sort-arrow {
-      transform: scale(1.2);
-    }
-
-    /* Visibility Items */
-    .visibility-list {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 12px !important;
-      width: 100%;
-    }
-
-    .visibility-item {
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      transition: all 0.3s ease;
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      width: 100%;
-    }
-
-    .visibility-item:hover {
-      border-color: var(--accent2);
-      background: var(--surface2);
-    }
-
-    /* Toast Notifications */
-    .toast {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 9999;
-      animation: slideInRight 0.3s ease;
-    }
-
-    .toast-inner {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      min-width: min(320px, calc(100vw - 36px));
-      max-width: min(420px, calc(100vw - 36px));
-      padding: 0.75rem 1rem;
-      border-radius: 12px;
-      background: rgba(15, 18, 29, 0.9);
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    .toast-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 auto;
-      font-size: 0.8rem;
-    }
-
-    .toast-message {
-      color: #fff;
-      font-size: 0.88rem;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-
-    .toast.success .toast-inner {
-      border-color: rgba(34, 211, 165, 0.25);
-      background: rgba(15, 18, 29, 0.9);
-    }
-
-    .toast.success .toast-icon {
-      background: rgba(34, 211, 165, 0.12);
-      color: #22d3a5;
-      border: 1px solid rgba(34, 211, 165, 0.25);
-      box-shadow: 0 0 12px rgba(34, 211, 165, 0.15);
-    }
-
-    .toast.error .toast-inner {
-      border-color: rgba(244, 63, 94, 0.25);
-      background: rgba(15, 18, 29, 0.9);
-    }
-
-    .toast.error .toast-icon {
-      background: rgba(244, 63, 94, 0.12);
-      color: #f43f5e;
-      border: 1px solid rgba(244, 63, 94, 0.25);
-      box-shadow: 0 0 12px rgba(244, 63, 94, 0.15);
-    }
-
-    @keyframes slideInRight {
-      from {
-        transform: translateX(100%);
-        opacity: 0;
-      }
-      to {
-        transform: translateX(0);
-        opacity: 1;
-      }
-    }
-
-    /* Responsive Design - Dashboard */
-    @media (max-width: 1024px) {
-      .sidebar {
-        width: 260px !important;
-      }
-
-      .main-content {
-        margin-left: 260px !important;
-      }
-
-      .sidebar.collapsed + .main-content {
-        margin-left: 80px !important;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .sidebar {
-        position: fixed !important;
-        left: -100% !important;
-        z-index: 1000 !important;
-        transition: left 0.3s ease !important;
-      }
-
-      .sidebar.mobile-open {
-        left: 0 !important;
-      }
-
-      .main-content {
-        margin-left: 0 !important;
-      }
-
-      .sidebar.collapsed + .main-content {
-        margin-left: 0 !important;
-      }
-
-      .topbar {
-        padding: 1rem !important;
-      }
-
-      .topbar-title {
-        font-size: 1.25rem !important;
-      }
-
-      .content-grid {
-        grid-template-columns: 1fr !important;
-        gap: 1.5rem !important;
-      }
-
-      .card {
-        padding: 1.5rem !important;
-      }
-
-      .form-group {
-        margin-bottom: 1rem !important;
-      }
-
-      .form-control {
-        padding: 0.75rem !important;
-        font-size: 0.9rem !important;
-      }
-
-      .btn {
-        padding: 0.75rem 1.5rem !important;
-        font-size: 0.9rem !important;
-      }
-
-      .table-responsive {
-        overflow-x: auto !important;
-      }
-
-      .mobile-menu-btn {
-        display: flex !important;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .sidebar {
-        width: 100% !important;
-      }
-
-      .topbar {
-        padding: 0.75rem !important;
-      }
-
-      .topbar-title {
-        font-size: 1rem !important;
-      }
-
-      .card {
-        padding: 1rem !important;
-      }
-
-      .form-control {
-        padding: 0.6rem !important;
-        font-size: 0.85rem !important;
-      }
-
-      .btn {
-        padding: 0.6rem 1.25rem !important;
-        font-size: 0.85rem !important;
-      }
-
-      .user-badge {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.5rem !important;
-      }
-
-      .user-avatar {
-        width: 40px !important;
-        height: 40px !important;
-        font-size: 0.9rem !important;
-      }
-
-      .user-name {
-        font-size: 0.9rem !important;
-      }
-
-      .user-role {
-        font-size: 0.8rem !important;
-      }
-
-      .btn-logout {
-        width: 36px !important;
-        height: 36px !important;
-        font-size: 0.85rem !important;
-      }
-    }
-
-    @media (min-width: 769px) {
-      .mobile-menu-btn {
-        display: none !important;
-      }
-    }
-
-    /* Sidebar Logo Styles */
-    .sidebar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.5rem;
-      border-bottom: 2px solid var(--border);
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-    }
-
-    .sidebar-logo {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .logo-icon img {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      object-fit: cover;
-      box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
-      border: 2px solid var(--accent2);
-    }
-
-    .logo-text {
-      font-size: 1.5rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      letter-spacing: -0.5px;
-    }
-
-    .sidebar-toggle {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
-      border: 2px solid var(--border);
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      transition: all 0.3s ease;
-    }
-
-    .sidebar-toggle:hover {
-      background: var(--accent2);
-      color: #fff;
-      border-color: var(--accent2);
-      transform: scale(1.05);
-    }
-
-    .sidebar.collapsed .sidebar-logo {
-      display: none !important;
-    }
-
-    .sidebar.collapsed .sidebar-header {
-      justify-content: center !important;
-      padding: 1.25rem 0.5rem !important;
-    }
-
-    .sidebar.collapsed .logo-text {
-      display: none;
-    }
-
-    /* Advanced CSS Stylesheet Workspace Layout overrides */
-    .css-workspace-layout {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 20px;
-      min-height: 400px;
-      margin-bottom: 0;
-    }
-    
-    .css-editor-column {
-      width: 100% !important;
-    }
-    
-    .css-preview-column {
-      width: 100% !important;
-      min-width: 0;
-    }
-
-    /* Force beautiful Split View side-by-side columns ONLY on Large Screens (Desktop/Laptop) */
-    @media (min-width: 1025px) {
-      .css-workspace-layout.layout-split {
-        display: grid !important;
-        grid-template-columns: minmax(360px, 0.9fr) minmax(460px, 1.1fr) !important;
-        gap: 16px !important;
-        flex-direction: row !important;
-      }
-      
-      .css-workspace-layout.layout-split .css-editor-column,
-      .css-workspace-layout.layout-split .css-preview-column {
-        width: auto !important;
-      }
-    }
-
-    /* Prevent clipping when simulated devices are wider than their wrapper */
-    .preview-iframe-wrapper {
-      justify-content: flex-start !important; /* Prevents center-based left-side truncation on overflow */
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
-    }
-
-    .preview-iframe-wrapper iframe {
-      margin: 0 auto !important; /* Perfect auto-centering when preview fits, robust left-aligned scrolling when it overflows */
-    }
-
-    /* Custom CSS workspace polish */
-    .custom-css-page .section-header {
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: flex-start !important;
-      gap: 1rem !important;
-      margin-bottom: 1.5rem !important;
-      text-align: left !important;
-    }
-
-    .custom-css-page .section-title {
-      font-size: 1.65rem !important;
-      margin-bottom: 0.35rem !important;
-      color: var(--text) !important;
-      -webkit-text-fill-color: var(--text) !important;
-    }
-
-    .custom-css-page .section-header p {
-      color: var(--muted) !important;
-      font-size: 0.95rem !important;
-      max-width: 560px;
-    }
-
-    .custom-css-page > .appearance-panel {
-      padding: 1rem !important;
-      border-radius: 18px !important;
-      border: 1px solid color-mix(in srgb, var(--border) 70%, rgba(var(--accent-rgb), 0.3)) !important;
-      background:
-        linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), transparent 34%),
-        linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface2) 72%, var(--surface))) !important;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
-      overflow: hidden;
-    }
-
-    .custom-css-page .appearance-panel-title {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      margin-bottom: 0.7rem !important;
-      color: var(--text) !important;
-      font-size: 1.08rem !important;
-    }
-
-    .custom-css-page .appearance-panel-title + div {
-      color: var(--text-dim) !important;
-      margin-bottom: 0 !important;
-    }
-
-    .custom-css-page .appearance-panel-title + div + div {
-      display: none !important;
-      align-items: flex-start !important;
-      gap: 0.55rem !important;
-      padding: 0.75rem 0.9rem !important;
-      margin-bottom: 1rem !important;
-      border-radius: 12px !important;
-      color: #fecdd3 !important;
-      background: rgba(244, 63, 94, 0.08) !important;
-      border: 1px solid rgba(244, 63, 94, 0.22) !important;
-    }
-
-    .custom-css-page .editor-toolbar {
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      background: color-mix(in srgb, var(--surface2) 82%, transparent) !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 14px !important;
-      padding: 0.55rem !important;
-      margin-top: 0.85rem !important;
-      margin-bottom: 0.85rem !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
-
-    .custom-css-page .appearance-panel-title + div + div.editor-toolbar {
-      display: flex !important;
-    }
-
-    .custom-css-page .editor-toolbar > div {
-      gap: 0.5rem !important;
-      flex-wrap: wrap !important;
-    }
-
-    .custom-css-page .editor-toolbar span {
-      color: var(--text-dim) !important;
-    }
-
-    .custom-css-page .btn-tool {
-      min-height: 32px !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 0.4rem !important;
-      padding: 0.4rem 0.7rem !important;
-      border-radius: 10px !important;
-      border: 1px solid var(--border) !important;
-      background: rgba(255, 255, 255, 0.035) !important;
-      color: var(--text-dim) !important;
-      font-size: 0.8rem !important;
-      font-weight: 700 !important;
-      text-decoration: none !important;
-      cursor: pointer !important;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease !important;
-    }
-
-    .custom-css-page .btn-tool i,
-    .custom-css-page .section-header .btn i,
-    .custom-css-page .appearance-save-bar .btn i {
-      font-size: 0.82rem;
-      opacity: 0.9;
-    }
-
-    .custom-css-page .btn-tool:hover {
-      transform: translateY(-1px);
-      color: var(--text) !important;
-      border-color: var(--accent2) !important;
-      background: rgba(var(--accent-rgb), 0.1) !important;
-    }
-
-    .custom-css-page .btn-tool[style*="rgba(108, 99, 255, 0.2)"],
-    .custom-css-page .btn-tool[style*="rgba(6, 182, 212, 0.2)"] {
-      color: var(--accent2) !important;
-      border-color: var(--accent2) !important;
-      background: rgba(var(--accent-rgb), 0.16) !important;
-      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.08);
-    }
-
-    .custom-css-page .css-editor-column,
-    .custom-css-page .css-preview-column {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 0.55rem !important;
-      min-width: 0;
-    }
-
-    .custom-css-page .css-editor-column > div:first-child,
-    .custom-css-page .css-preview-column > div:first-child span:first-child {
-      color: var(--accent2) !important;
-      font-size: 0.86rem !important;
-      font-weight: 800 !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 0.45rem !important;
-    }
-
-    .custom-css-page .css-preview-column > div:first-child span:nth-child(2) {
-      display: none !important;
-    }
-
-    .custom-css-page textarea {
-      width: 100% !important;
-      height: 100% !important;
-      min-height: 220px !important;
-      padding: 1rem !important;
-      resize: vertical !important;
-      color: #d6ccff !important;
-      caret-color: var(--accent2);
-      background:
-        linear-gradient(180deg, rgba(var(--accent-rgb), 0.05), transparent 140px),
-        #070912 !important;
-      border: 1px solid color-mix(in srgb, var(--border) 70%, rgba(var(--accent-rgb), 0.35)) !important;
-      border-radius: 14px !important;
-      font-family: Consolas, "Courier New", monospace !important;
-      font-size: 0.86rem !important;
-      line-height: 1.65 !important;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025), 0 14px 30px rgba(0, 0, 0, 0.22);
-      outline: none;
-    }
-
-    .custom-css-page textarea:focus {
-      border-color: var(--accent2) !important;
-      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
-    }
-
-    .custom-css-page .css-autocomplete-dropdown {
-      position: absolute !important;
-      bottom: 12px !important;
-      left: 12px !important;
-      right: 12px !important;
-      overflow: hidden !important;
-      border-radius: 12px !important;
-      border: 1px solid var(--border) !important;
-      background: color-mix(in srgb, var(--surface2) 92%, #000) !important;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44) !important;
-      z-index: 100 !important;
-    }
-
-    .custom-css-page .css-autocomplete-dropdown ul {
-      list-style: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-
-    .custom-css-page .css-autocomplete-dropdown > div:first-child {
-      display: flex !important;
-      justify-content: space-between !important;
-      gap: 1rem !important;
-      padding: 0.5rem 0.75rem !important;
-      color: var(--text-dim) !important;
-      font-size: 0.72rem !important;
-      border-bottom: 1px solid var(--border) !important;
-      background: rgba(255, 255, 255, 0.03) !important;
-    }
-
-    .custom-css-page .suggestion-item {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 1rem !important;
-      padding: 0.65rem 0.75rem !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.03) !important;
-      cursor: pointer !important;
-    }
-
-    .custom-css-page .suggestion-item > div {
-      display: flex !important;
-      align-items: center !important;
-      gap: 0.5rem !important;
-    }
-
-    .custom-css-page .suggestion-item span[style*="font-size: 0.65rem"] {
-      border-radius: 6px !important;
-    }
-
-    .custom-css-page .preview-iframe-wrapper {
-      position: relative !important;
-      display: flex !important;
-      align-items: stretch !important;
-      justify-content: flex-start !important;
-      padding: 0.9rem 0.65rem !important;
-      border-radius: 16px !important;
-      border: 1px solid color-mix(in srgb, var(--border) 70%, rgba(var(--accent2-rgb), 0.28)) !important;
-      background:
-        radial-gradient(circle at 18px 18px, rgba(255,255,255,0.08) 1px, transparent 1.5px),
-        linear-gradient(135deg, #060812, color-mix(in srgb, var(--surface) 35%, #05070d)) !important;
-      background-size: 22px 22px, auto !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.24);
-    }
-
-    .custom-css-page .preview-iframe-wrapper iframe {
-      height: 100% !important;
-      display: block !important;
-      background: var(--bg) !important;
-      transition: width 0.28s ease, max-width 0.28s ease, box-shadow 0.28s ease, border-radius 0.28s ease !important;
-    }
-
-    .custom-css-page .appearance-save-bar {
-      margin-top: 0.85rem !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 1rem !important;
-      flex-wrap: wrap !important;
-    }
-
-    .custom-css-page .appearance-save-bar .btn {
-      border-radius: 12px !important;
-      padding: 0.7rem 1rem !important;
-    }
-
-    .custom-css-page .appearance-save-bar .btn > span {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 0.55rem !important;
-    }
-
-    .custom-css-page .appearance-saved-msg {
-      color: var(--success) !important;
-      font-weight: 700 !important;
-    }
-
-    @media (max-width: 768px) {
-      .custom-css-page .section-header {
-        flex-direction: column !important;
-        align-items: stretch !important;
-      }
-
-      .custom-css-page .section-header > div:last-child,
-      .custom-css-page .section-header button {
-        width: 100% !important;
-      }
-
-      .custom-css-page .btn-tool {
-        flex: 1 1 auto !important;
-      }
-
-      .custom-css-page .preview-iframe-wrapper {
-        padding: 0.75rem !important;
-      }
-    }
-  `]
+  styleUrl: './dashboard.component.css'
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly portfolioService = inject(PortfolioService);
   readonly authService = inject(AuthService);
   readonly themeService = inject(ThemeService);
+
+  /** Template numbers offered in the appearance editor. */
+  readonly themeOptions: string[] = ['1', '2', '3', '4', '5', '6', '7', '8'];
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
   @ViewChild('previewIframe') previewIframe!: ElementRef<HTMLIFrameElement>;
 
@@ -1703,7 +244,19 @@ export class DashboardComponent implements OnInit {
 
   // Toast notifications
   readonly toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
-  private toastTimeout: any;
+  private toastTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  // Avatar error fallback states
+  readonly profileImgFailed = signal<boolean>(false);
+  readonly modalAvatarFailed = signal<boolean>(false);
+
+  onProfileImgError(): void {
+    this.profileImgFailed.set(true);
+  }
+
+  onModalAvatarError(): void {
+    this.modalAvatarFailed.set(true);
+  }
 
   // Inject services
   private projectOrderService = inject(ProjectOrderService);
@@ -1721,6 +274,7 @@ export class DashboardComponent implements OnInit {
   readonly loadingSkills = signal<boolean>(true);
   readonly loadingExperiences = signal<boolean>(true);
   readonly loadingContacts = signal<boolean>(true);
+  readonly portfolioStatusUpdating = signal<boolean>(false);
 
   // Contacts Interactive Signals
   readonly showQrCode = signal<boolean>(false);
@@ -1731,19 +285,57 @@ export class DashboardComponent implements OnInit {
     if (this.toastTimeout) {
       clearTimeout(this.toastTimeout);
     }
+    this.revokeIfBlob(this.profileImgPreviewUrl);
+    this.revokeIfBlob(this.projectImgPreviewUrl);
+    this.revokeIfBlob(this.introVideoPreviewUrl);
+    this.clearProjectVideoFiles();
     this.toast.set({ message, type });
     this.toastTimeout = setTimeout(() => {
       this.toast.set(null);
     }, 3000);
   }
 
+  /** Clipboard with a legacy fallback, since navigator.clipboard rejects
+   *  writes on non-secure origins (plain http). */
+  private copyText(text: string): Promise<boolean> {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => this.copyViaTextarea(text)
+      );
+    }
+    return Promise.resolve(this.copyViaTextarea(text));
+  }
+
+  private copyViaTextarea(text: string): boolean {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      textarea.remove();
+      return copied;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Free the blob URL behind a preview so selecting many files in one
+   *  session does not leak them. */
+  private revokeIfBlob(url: string | null | undefined): void {
+    if (url && url.startsWith('blob:')) {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   getInitials(name: string): string {
-    if (!name) return '??';
+    if (!name) return 'MZ';
     
     // Normalize and handle camelCase or spaced words
     let processedName = name.trim();
-    
-    // If it is a single camelCase word, split it (e.g. "MohammedZaghloul" -> "Mohammed Zaghloul")
     if (!processedName.includes(' ') && !processedName.includes('_') && !processedName.includes('-')) {
       processedName = processedName.replace(/([a-z])([A-Z])/g, '$1 $2');
     }
@@ -1751,33 +343,36 @@ export class DashboardComponent implements OnInit {
     const words = processedName.split(/[\s_\-\.]+/).filter(w => w.length > 0);
     
     if (words.length >= 2) {
-      // First two letters of first word + first two letters of second word (e.g. "MoZa")
-      const first = words[0].substring(0, 2);
-      const second = words[1].substring(0, 2);
-      const formatted = (first.charAt(0).toUpperCase() + first.charAt(1).toLowerCase()) +
-                        (second.charAt(0).toUpperCase() + second.charAt(1).toLowerCase());
-      return formatted;
+      // Clean 2-letter uppercase initials like "MZ" (Mohammed Zaghloul -> MZ)
+      return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
     } else if (words.length === 1) {
-      // If it's a single word, take first 4 letters (e.g. "Mohammed" -> "Moha")
-      const word = words[0];
-      if (word.length >= 4) {
-        return word.substring(0, 2).toUpperCase() + word.substring(2, 4).toLowerCase();
-      }
-      return word.toUpperCase();
+      return words[0].substring(0, Math.min(2, words[0].length)).toUpperCase();
     }
     
-    return '??';
+    return 'MZ';
   }
 
   formatUserName(name: string): string {
     if (!name) return '';
-    const lower = name.toLowerCase().trim();
-    if (lower === 'mohammedzaghloul') return 'Mohammed Zaghloul';
-    if (lower === 'mohamedzaghloul') return 'Mohamed Zaghloul';
-    return name.replace(/([a-z])([A-Z])/g, '$1 $2');
+    const cleaned = name.trim();
+    const lower = cleaned.toLowerCase().replace(/[_\-\.]+/g, '');
+    if (lower === 'mohammedzaghloul' || lower === 'mohamedzaghloul') {
+      return 'Mohammed Zaghloul';
+    }
+    if (cleaned.includes('_') || cleaned.includes('-') || cleaned.includes('.')) {
+      return cleaned
+        .split(/[_\-\.]+/)
+        .filter(w => w.length > 0)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ');
+    }
+    return cleaned.replace(/([a-z])([A-Z])/g, '$1 $2');
   }
 
   isProduction(): boolean {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
     return !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1');
   }
 
@@ -1787,16 +382,39 @@ export class DashboardComponent implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
-    this.safePortfolioUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(`/portfolio/${uid}`));
+    this.safePortfolioUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.portfolioPath}/${uid}`));
     this.initDashboardData(uid);
+  }
+
+  ngOnDestroy(): void {
+    // The toast timer outlives the component otherwise, and holds the whole
+    // component instance alive until it fires.
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
   }
 
   initDashboardData(uid: string): void {
     this.loadingProfile.set(true);
-    this.portfolioService.getUserProfile(uid).subscribe({
+    // Use the authenticated /me endpoint — avoids 404 when localStorage userId is stale
+    this.portfolioService.getMyProfile().subscribe({
       next: (res) => {
         this.profile.set(res);
+        this.profileImgFailed.set(false);
         this.loadingProfile.set(false);
+
+        // Sync the real userId from the API response into auth service & localStorage
+        const realId = res.id || uid;
+        if (realId && realId !== uid) {
+          this.authService.userId.set(realId);
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('ld_userId', realId);
+          }
+        }
+        // Update iframe URL with the verified userId
+        this.safePortfolioUrl.set(
+          this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.portfolioPath}/${realId}`)
+        );
 
         // Unpack templates & apply
         const { theme, vis } = this.themeService.unpackTemplate(res.template);
@@ -1807,7 +425,7 @@ export class DashboardComponent implements OnInit {
         const rawCss = this.decodeCss(vis.custom_css || '');
         this.injectCssIntoIframe(rawCss);
 
-        // Load other items
+        // Load other items using the real userId
         this.loadProjects();
         this.loadSkills();
         this.loadExperiences();
@@ -1822,10 +440,10 @@ export class DashboardComponent implements OnInit {
   }
 
   togglePortfolioStatus(): void {
-    if (!this.profile()) return;
+    if (!this.profile() || this.portfolioStatusUpdating()) return;
 
     const newStatus = !this.profile().isActive;
-    const action = newStatus ? 'activate' : 'deactivate';
+    this.portfolioStatusUpdating.set(true);
 
     const themeStr = this.themeService.currentTheme();
     const vis = this.themeService.visibility();
@@ -1838,15 +456,15 @@ export class DashboardComponent implements OnInit {
     formData.append('IsActive', newStatus.toString());
     formData.append('Template', packed);
 
-    console.log('Updating portfolio status to:', newStatus);
-
     this.portfolioService.updateUserProfile(formData).subscribe({
-        next: (res) => {
-          console.log('Update response:', res);
+        next: () => {
+          this.profile.update((profile) => profile ? { ...profile, isActive: newStatus } : profile);
+          this.portfolioStatusUpdating.set(false);
           this.initDashboardData(this.authService.userId() || '');
-          this.showToast(`Portfolio is now ${newStatus ? 'ACTIVE' : 'INACTIVE'}`, 'success');
+          this.showToast(`Portfolio is now ${newStatus ? 'published' : 'hidden'}.`, 'success');
         },
         error: (err: any) => {
+          this.portfolioStatusUpdating.set(false);
           console.error('Failed to update status:', err);
           this.showToast('Failed to update portfolio status: ' + (err.error?.message || err.message || 'Unknown error'), 'error');
         }
@@ -1880,6 +498,12 @@ export class DashboardComponent implements OnInit {
   }
 
   // Form groups
+  // Project links must be real URLs (scheme optional, a dot is required).
+  private readonly projectUrlPattern = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+([\/?#]\S*)?$/i;
+  // Social fields also accept plain handles or emails — the display layer
+  // formats them per platform — so only obviously broken schemes are rejected.
+  private readonly socialLinkPattern = /^(https?:\/\/)?[\w@.-]+([\/?#]\S*)?$/i;
+
   profileForm = this.fb.group({
     userName: ['', [Validators.required]],
     title: [''],
@@ -1892,9 +516,9 @@ export class DashboardComponent implements OnInit {
     id: [0],
     name: ['', [Validators.required]],
     description: [''],
-    link: [''],
+    link: ['', [Validators.pattern(this.projectUrlPattern)]],
     techStack: [''],
-    githubLink: [''],
+    githubLink: ['', [Validators.pattern(this.projectUrlPattern)]],
     startDate: ['', [Validators.required]],
     endDate: [''],
     isOngoing: [false]
@@ -1902,7 +526,8 @@ export class DashboardComponent implements OnInit {
 
   skillForm = this.fb.group({
     id: [0],
-    name: ['', [Validators.required]]
+    name: ['', [Validators.required, Validators.maxLength(50)]],
+    level: [85, [Validators.required, Validators.min(1), Validators.max(100)]]
   });
 
   experienceForm = this.fb.group({
@@ -1918,11 +543,11 @@ export class DashboardComponent implements OnInit {
   contactForm = this.fb.group({
     id: [0],
     email: ['', [Validators.required, Validators.email]],
-    github: [''],
-    linkedin: [''],
-    facebook: [''],
-    instagram: [''],
-    tiktok: ['']
+    github: ['', [Validators.pattern(this.socialLinkPattern)]],
+    linkedin: ['', [Validators.pattern(this.socialLinkPattern)]],
+    facebook: ['', [Validators.pattern(this.socialLinkPattern)]],
+    instagram: ['', [Validators.pattern(this.socialLinkPattern)]],
+    tiktok: ['', [Validators.pattern(this.socialLinkPattern)]]
   });
 
   // Modals Visibility
@@ -1943,9 +568,15 @@ export class DashboardComponent implements OnInit {
   removeProfileImgRequested = false;
   selectedResumeFile: File | null = null;
   removeResumeRequested = false;
+  selectedIntroVideoFile: File | null = null;
+  introVideoPreviewUrl: string | null = null;
+  removeIntroVideoRequested = false;
 
   selectedProjectImgFile: File | null = null;
   projectImgPreviewUrl: string | null = null;
+  retainedProjectVideos: string[] = [];
+  selectedProjectVideoFiles: File[] = [];
+  selectedProjectVideoPreviews: string[] = [];
 
   selectedCertImgFile: File | null = null;
   certImgPreviewUrl: string | null = null;
@@ -1956,7 +587,6 @@ export class DashboardComponent implements OnInit {
 
   // Form Submitting flags
   readonly isSubmitting = signal<boolean>(false);
-  readonly appearanceSaved = signal<boolean>(false);
 
   // Loaders
   loadProjects(): void {
@@ -2056,19 +686,20 @@ export class DashboardComponent implements OnInit {
   }
 
   get fullPortfolioUrl(): string {
-    const uid = this.authService.userId();
-    if (!uid) return '';
-    return `${window.location.protocol}//${window.location.host}/portfolio/${uid}`;
+    const identifier = this.profile()?.userName?.trim() || this.authService.userId();
+    if (!identifier) return '';
+    return `${getSiteUrl()}${environment.portfolioPath}/${encodeURIComponent(identifier)}`;
   }
 
   copyProfileLink(): void {
-    const uid = this.authService.userId();
-    const url = `${window.location.protocol}//${window.location.host}/portfolio/${uid}`;
-    navigator.clipboard.writeText(url).then(() => {
-      this.showToast('Profile link copied to clipboard', 'success');
-    }).catch((err: any) => {
-      console.error('Copy failed:', err);
-      this.showToast('Failed to copy profile link', 'error');
+    const url = this.fullPortfolioUrl;
+    if (!url) return;
+    this.copyText(url).then((copied) => {
+      if (copied) {
+        this.showToast('Profile link copied to clipboard', 'success');
+      } else {
+        this.showToast('Failed to copy profile link', 'error');
+      }
     });
   }
 
@@ -2079,20 +710,28 @@ export class DashboardComponent implements OnInit {
 
   copyMailTo(email: string): void {
     const mailto = `mailto:${email}`;
-    navigator.clipboard.writeText(mailto).then(() => {
-      this.copiedMail.set(true);
-      this.showToast('Direct email link copied to clipboard', 'success');
-      setTimeout(() => this.copiedMail.set(false), 2000);
+    this.copyText(mailto).then((copied) => {
+      if (copied) {
+        this.copiedMail.set(true);
+        this.showToast('Direct email link copied to clipboard', 'success');
+        setTimeout(() => this.copiedMail.set(false), 2000);
+      } else {
+        this.showToast('Failed to copy email link', 'error');
+      }
     });
   }
 
   copyPortfolioDirectLink(): void {
-    const uid = this.authService.userId();
-    const url = `${window.location.protocol}//${window.location.host}/portfolio/${uid}`;
-    navigator.clipboard.writeText(url).then(() => {
-      this.copiedWeb.set(true);
-      this.showToast('Portfolio link copied to clipboard', 'success');
-      setTimeout(() => this.copiedWeb.set(false), 2000);
+    const url = this.fullPortfolioUrl;
+    if (!url) return;
+    this.copyText(url).then((copied) => {
+      if (copied) {
+        this.copiedWeb.set(true);
+        this.showToast('Portfolio link copied to clipboard', 'success');
+        setTimeout(() => this.copiedWeb.set(false), 2000);
+      } else {
+        this.showToast('Failed to copy portfolio link', 'error');
+      }
     });
   }
 
@@ -2108,9 +747,17 @@ export class DashboardComponent implements OnInit {
     return count;
   }
 
+  getNetworkingStrengthLabel(c: any): string {
+    const count = this.getConnectedCount(c);
+    if (count === 6) return 'Elite';
+    if (count >= 4) return 'Professional';
+    if (count >= 2) return 'Growing';
+    if (count === 1) return 'Starter';
+    return 'Not Set';
+  }
+
   get livePortfolioUrl(): string {
-    const uid = this.authService.userId();
-    return `${window.location.protocol}//${window.location.host}/portfolio/${uid}`;
+    return this.fullPortfolioUrl;
   }
 
   get encodedPortfolioUrl(): string {
@@ -2129,12 +776,18 @@ export class DashboardComponent implements OnInit {
         about: p.about || '',
         template: theme || '1'
       });
+      this.revokeIfBlob(this.profileImgPreviewUrl);
       this.profileImgPreviewUrl = this.getProfileImageUrl();
       this.selectedProfileImgFile = null;
       this.removeProfileImgRequested = false;
       this.selectedResumeFile = null;
       this.removeResumeRequested = false;
+      this.revokeIfBlob(this.introVideoPreviewUrl);
+      this.selectedIntroVideoFile = null;
+      this.introVideoPreviewUrl = null;
+      this.removeIntroVideoRequested = false;
     }
+    this.modalAvatarFailed.set(false);
     this.showProfileModal.set(true);
   }
 
@@ -2142,13 +795,17 @@ export class DashboardComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.selectedProfileImgFile = file;
+      this.revokeIfBlob(this.profileImgPreviewUrl);
       this.profileImgPreviewUrl = URL.createObjectURL(file);
       this.removeProfileImgRequested = false;
+      this.modalAvatarFailed.set(false);
+      this.profileImgFailed.set(false);
     }
   }
 
   removeProfileImage(): void {
     this.selectedProfileImgFile = null;
+    this.revokeIfBlob(this.profileImgPreviewUrl);
     this.profileImgPreviewUrl = null;
     this.removeProfileImgRequested = true;
   }
@@ -2186,6 +843,47 @@ export class DashboardComponent implements OnInit {
     this.removeResumeRequested = true;
   }
 
+  onIntroVideoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!this.isSupportedVideo(file)) {
+      this.showToast('Intro video must be an MP4 or WebM video.', 'error');
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+      this.showToast('Video file must be 100MB or less.', 'error');
+      input.value = '';
+      return;
+    }
+
+    this.selectedIntroVideoFile = file;
+    this.revokeIfBlob(this.introVideoPreviewUrl);
+    this.introVideoPreviewUrl = URL.createObjectURL(file);
+    this.removeIntroVideoRequested = false;
+  }
+
+  removeIntroVideo(): void {
+    this.selectedIntroVideoFile = null;
+    this.revokeIfBlob(this.introVideoPreviewUrl);
+    this.introVideoPreviewUrl = null;
+    this.removeIntroVideoRequested = true;
+  }
+
+  getIntroVideoUrl(): string {
+    const url = this.profile()?.introVideoUrl || '';
+    return url.startsWith('/') ? `${this.portfolioService.apiHost}${url}` : url;
+  }
+
+  private isSupportedVideo(file: File): boolean {
+    const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+    return (extension === '.mp4' && file.type === 'video/mp4') ||
+      (extension === '.webm' && file.type === 'video/webm');
+  }
+
   getResumeUrl(): string {
     const resumeUrl = this.profile()?.resumeUrl || '';
     if (!resumeUrl) return '';
@@ -2214,6 +912,7 @@ export class DashboardComponent implements OnInit {
     form.append('Template', packed);
     form.append('RemoveImage', String(this.removeProfileImgRequested && !this.selectedProfileImgFile));
     form.append('RemoveResume', String(this.removeResumeRequested && !this.selectedResumeFile));
+    form.append('RemoveIntroVideo', String(this.removeIntroVideoRequested && !this.selectedIntroVideoFile));
 
     if (this.selectedProfileImgFile) {
       form.append('ImageFile', this.selectedProfileImgFile);
@@ -2221,6 +920,10 @@ export class DashboardComponent implements OnInit {
 
     if (this.selectedResumeFile) {
       form.append('ResumeFile', this.selectedResumeFile);
+    }
+
+    if (this.selectedIntroVideoFile) {
+      form.append('IntroVideoFile', this.selectedIntroVideoFile);
     }
 
     this.portfolioService.updateUserProfile(form).subscribe({
@@ -2231,6 +934,11 @@ export class DashboardComponent implements OnInit {
         this.removeResumeRequested = false;
         this.selectedProfileImgFile = null;
         this.selectedResumeFile = null;
+        this.removeIntroVideoRequested = false;
+        this.selectedIntroVideoFile = null;
+        this.revokeIfBlob(this.introVideoPreviewUrl);
+        this.introVideoPreviewUrl = null;
+        this.revokeIfBlob(this.profileImgPreviewUrl);
         this.profileImgPreviewUrl = res?.image ? (res.image.startsWith('/') ? `${this.portfolioService.apiHost}${res.image}` : res.image) : null;
         this.isSubmitting.set(false);
         this.showProfileModal.set(false);
@@ -2246,7 +954,10 @@ export class DashboardComponent implements OnInit {
   openAddProject(): void {
     this.projectForm.reset({ id: 0, name: '', description: '', link: '', techStack: '', githubLink: '', startDate: '', endDate: '', isOngoing: false });
     this.selectedProjectImgFile = null;
+    this.revokeIfBlob(this.projectImgPreviewUrl);
     this.projectImgPreviewUrl = null;
+    this.retainedProjectVideos = [];
+    this.clearProjectVideoFiles();
     this.showProjectModal.set(true);
   }
 
@@ -2264,7 +975,10 @@ export class DashboardComponent implements OnInit {
       isOngoing: isOngoing
     });
     this.selectedProjectImgFile = null;
+    this.revokeIfBlob(this.projectImgPreviewUrl);
     this.projectImgPreviewUrl = p.image ? this.getProjectImageUrl(p.image) : null;
+    this.retainedProjectVideos = this.parseProjectVideoUrls(p.videos);
+    this.clearProjectVideoFiles();
     this.showProjectModal.set(true);
   }
 
@@ -2277,17 +991,81 @@ export class DashboardComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.selectedProjectImgFile = file;
+      this.revokeIfBlob(this.projectImgPreviewUrl);
       this.projectImgPreviewUrl = URL.createObjectURL(file);
     }
   }
 
   removeProjectImage(): void {
     this.selectedProjectImgFile = null;
+    this.revokeIfBlob(this.projectImgPreviewUrl);
     this.projectImgPreviewUrl = null;
+  }
+
+  private parseProjectVideoUrls(videos: unknown): string[] {
+    if (Array.isArray(videos)) {
+      return videos.filter((url): url is string => typeof url === 'string' && !!url.trim());
+    }
+    return typeof videos === 'string'
+      ? videos.split(',').map(url => url.trim()).filter(Boolean)
+      : [];
+  }
+
+  private clearProjectVideoFiles(): void {
+    this.selectedProjectVideoPreviews.forEach(url => this.revokeIfBlob(url));
+    this.selectedProjectVideoFiles = [];
+    this.selectedProjectVideoPreviews = [];
+  }
+
+  onProjectVideosSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    let rejected = false;
+
+    for (const file of files) {
+      if (!this.isSupportedVideo(file)) {
+        rejected = true;
+        continue;
+      }
+      if (file.size > 100 * 1024 * 1024) {
+        rejected = true;
+        continue;
+      }
+      if (this.retainedProjectVideos.length + this.selectedProjectVideoFiles.length >= 5) {
+        rejected = true;
+        break;
+      }
+
+      this.selectedProjectVideoFiles.push(file);
+      this.selectedProjectVideoPreviews.push(URL.createObjectURL(file));
+    }
+
+    input.value = '';
+    if (rejected) {
+      this.showToast('Only MP4 or WebM videos up to 100MB each are supported (maximum 5 clips per project).', 'error');
+    }
+  }
+
+  removeRetainedProjectVideo(url: string): void {
+    this.retainedProjectVideos = this.retainedProjectVideos.filter(video => video !== url);
+  }
+
+  removeSelectedProjectVideo(index: number): void {
+    this.revokeIfBlob(this.selectedProjectVideoPreviews[index]);
+    this.selectedProjectVideoFiles.splice(index, 1);
+    this.selectedProjectVideoPreviews.splice(index, 1);
+  }
+
+  getProjectVideoUrl(url: string): string {
+    return url.startsWith('/') ? `${this.portfolioService.apiHost}${url}` : url;
   }
 
   handleSaveProject(): void {
     if (this.projectForm.invalid) return;
+    if (this.retainedProjectVideos.length + this.selectedProjectVideoFiles.length > 5) {
+      this.showToast('A project can contain up to 5 video clips.', 'error');
+      return;
+    }
     this.isSubmitting.set(true);
 
     const uid = this.authService.userId() || '';
@@ -2313,6 +1091,9 @@ export class DashboardComponent implements OnInit {
     }
     
     form.append('userId', uid);
+    form.append('videos', this.retainedProjectVideos.join(','));
+    form.append('videosSpecified', 'true');
+    this.selectedProjectVideoFiles.forEach(file => form.append('VideoFiles', file));
 
     if (id > 0) {
       form.append('id', id.toString());
@@ -2323,9 +1104,13 @@ export class DashboardComponent implements OnInit {
         next: () => {
           this.loadProjects();
           this.isSubmitting.set(false);
+          this.clearProjectVideoFiles();
           this.showProjectModal.set(false);
         },
-        error: () => this.isSubmitting.set(false)
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.showToast(err?.error?.message || 'Could not save project videos. Please try again.', 'error');
+        }
       });
     } else {
       if (this.selectedProjectImgFile) {
@@ -2335,25 +1120,58 @@ export class DashboardComponent implements OnInit {
         next: () => {
           this.loadProjects();
           this.isSubmitting.set(false);
+          this.clearProjectVideoFiles();
           this.showProjectModal.set(false);
         },
-        error: () => this.isSubmitting.set(false)
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.showToast(err?.error?.message || 'Could not save project videos. Please try again.', 'error');
+        }
       });
     }
   }
 
   // Skills
+  readonly skillSearchQuery = signal<string>('');
+
   openAddSkill(): void {
-    this.skillForm.reset({ id: 0, name: '' });
+    this.skillForm.reset({ id: 0, name: '', level: 85 });
+    this.skillSearchQuery.set('');
     this.showSkillModal.set(true);
   }
 
   openEditSkill(s: any): void {
     this.skillForm.patchValue({
       id: s.id,
-      name: s.name || ''
+      name: s.name || '',
+      level: s.level > 0 ? s.level : 85
     });
+    this.skillSearchQuery.set(s.name || '');
     this.showSkillModal.set(true);
+  }
+
+  onSkillSelected(skill: any): void {
+    this.skillForm.patchValue({ name: skill.name });
+  }
+
+  onCustomSkillName(name: string): void {
+    this.skillForm.patchValue({ name });
+  }
+
+  getSkillIcon(name: string): string {
+    return getSkillIconBySuggestion(name);
+  }
+
+  /** FontAwesome class for each reorderable public-section row. */
+  sectionIconClass(sec: string): string {
+    switch (sec) {
+      case 'hero': return 'fas fa-user';
+      case 'about': return 'fas fa-pen-to-square';
+      case 'skills': return 'fas fa-bolt';
+      case 'experience': return 'fas fa-graduation-cap';
+      case 'projects': return 'fas fa-layer-group';
+      default: return 'fas fa-envelope';
+    }
   }
 
   handleSaveSkill(): void {
@@ -2364,7 +1182,7 @@ export class DashboardComponent implements OnInit {
     const id = this.skillForm.get('id')?.value || 0;
     const name = this.skillForm.get('name')?.value || '';
 
-    const payload = { id, name, userId: uid };
+    const payload = { id, name, level: this.skillForm.get('level')?.value ?? 85, userId: uid };
 
     if (id > 0) {
       this.portfolioService.updateSkill(id, payload).subscribe({
@@ -2392,6 +1210,7 @@ export class DashboardComponent implements OnInit {
     this.experienceForm.reset({ id: 0, title: '', company: '', startDate: '', endDate: '', description: '', isCurrentRole: false });
     this.experienceForm.get('endDate')?.enable();
     this.selectedCertImgFile = null;
+    this.revokeIfBlob(this.certImgPreviewUrl);
     this.certImgPreviewUrl = null;
     this.currentCertUrl = '';
     this.showExperienceModal.set(true);
@@ -2428,6 +1247,7 @@ export class DashboardComponent implements OnInit {
 
     this.selectedCertImgFile = null;
     this.currentCertUrl = certUrl;
+    this.revokeIfBlob(this.certImgPreviewUrl);
     this.certImgPreviewUrl = certUrl ? (certUrl.startsWith('/') ? `${this.portfolioService.apiHost}${certUrl}` : certUrl) : null;
     this.showExperienceModal.set(true);
   }
@@ -2436,6 +1256,7 @@ export class DashboardComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.selectedCertImgFile = file;
+      this.revokeIfBlob(this.certImgPreviewUrl);
       this.certImgPreviewUrl = URL.createObjectURL(file);
     }
   }
@@ -2459,6 +1280,7 @@ export class DashboardComponent implements OnInit {
   removeCertificate(): void {
     this.selectedCertImgFile = null;
     this.currentCertUrl = '';
+    this.revokeIfBlob(this.certImgPreviewUrl);
     this.certImgPreviewUrl = null;
   }
 
@@ -2604,6 +1426,35 @@ export class DashboardComponent implements OnInit {
     this.showContactModal.set(true);
   }
 
+  openConnectModal(platform?: string): void {
+    if (this.contacts().length > 0) {
+      this.openEditContact(this.contacts()[0]);
+    } else {
+      this.openAddContact();
+    }
+  }
+
+  disconnectSocialLink(c: any, platform: string): void {
+    if (!c || !c.id) return;
+    const payload = {
+      id: c.id,
+      email: c.email,
+      github: platform === 'github' ? null : (c.github || null),
+      linkedin: platform === 'linkedin' ? null : (c.linkedin || null),
+      facebook: platform === 'facebook' ? null : (c.facebook || null),
+      instagram: platform === 'instagram' ? null : (c.instagram || null),
+      tikTok: platform === 'tiktok' ? null : (c.tikTok || null),
+      userId: this.authService.userId() || ''
+    };
+    this.portfolioService.updateContact(c.id, payload).subscribe({
+      next: () => {
+        this.loadContacts();
+        this.showToast(`${platform.charAt(0).toUpperCase() + platform.slice(1)} disconnected`, 'success');
+      },
+      error: () => this.showToast('Failed to update contact link', 'error')
+    });
+  }
+
   handleSaveContact(): void {
     if (this.contactForm.invalid) return;
     this.isSubmitting.set(true);
@@ -2745,7 +1596,9 @@ export class DashboardComponent implements OnInit {
       next: (res) => {
         this.profile.set(res);
       },
-      error: () => {}
+      error: (err) => {
+        this.showToast(err?.error?.message || 'Could not save appearance settings. Please try again.', 'error');
+      }
     });
   }
 
@@ -2768,19 +1621,19 @@ export class DashboardComponent implements OnInit {
   }
 
   selectThemeCard(num: string): void {
-    console.log('Selecting theme:', num);
     this.themeService.applyTheme(num);
     const vis = this.themeService.visibility();
     this.saveVisibility(vis);
 
-    // Instantly apply theme attribute to preview iframe body without reloading
+    // Scope the selected persona theme to the preview portfolio itself.
     try {
       const iframe = this.previewIframe?.nativeElement;
       if (iframe) {
         const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
         if (iframeDoc && iframeDoc.body) {
-          const themeName = this.themeService.themeMap[num] || 'nebula';
-          iframeDoc.body.setAttribute('data-theme', themeName);
+          const themeName = this.themeService.getThemeName(num);
+          iframeDoc.body.removeAttribute('data-theme');
+          iframeDoc.querySelector('.portfolio-container')?.setAttribute('data-theme', themeName);
         }
       }
     } catch (e) {
@@ -2934,11 +1787,13 @@ export class DashboardComponent implements OnInit {
       next: (res) => {
         this.profile.set(res);
         this.isSubmitting.set(false);
-        this.appearanceSaved.set(true);
         this.reloadPreviewIframe(); // Reload live preview to fully sync layout & visibility settings
-        setTimeout(() => this.appearanceSaved.set(false), 3000);
+        this.showToast('Portfolio appearance saved.', 'success');
       },
-      error: () => this.isSubmitting.set(false)
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.showToast(err?.error?.message || 'Could not save portfolio appearance. Please try again.', 'error');
+      }
     });
   }
 
@@ -3006,4 +1861,3 @@ export class DashboardComponent implements OnInit {
     return `${start} - ${end}`;
   }
 }
-

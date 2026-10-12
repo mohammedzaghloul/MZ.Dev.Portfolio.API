@@ -1,3 +1,4 @@
+using Link.Dev.Profolie.BLL.Helper;
 using Link.Dev.Profolie.DAL.Data;
 using Link.Dev.Profolie.DAL.Model;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -13,23 +14,42 @@ namespace Link.Dev.Profolie.Api.ExMethod
             ,IConfiguration configuration)
         {
 
-            //    Identity        
+            //    Identity
             services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
                 options.Password.RequireDigit = true;
-                options.Password.RequiredLength = 6;
-                options.Password.RequireNonAlphanumeric = false;
-                options.Password.RequireUppercase = false;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Password.RequireUppercase = true;
                 // Enforce unique emails to prevent duplicate-account login errors
                 options.User.RequireUniqueEmail = true;
+
+                // Account lockout. This was never configured, so Identity's default
+                // MaxFailedAccessAttempts = 5 was never reached and the login call
+                // passed lockoutOnFailure: false anyway — password guessing was
+                // bounded only by the per-IP rate limit, which is shared by every
+                // user behind the same reverse proxy.
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
-            //   JWT Authentication          
-            var jwtSecret = configuration["Jwt:Secret"] ?? "321444444dewwwwwwwwwwwwwwwwwwwwwwwwwwwqrtret0534676rewtrt545$%$66542542256ewtyt";
-            var jwtIssuer = configuration["Jwt:ValidIssuer"] ?? "LinkDevPortfolioApi";
-            var jwtAudience = configuration["Jwt:ValidAudience"] ?? "LinkDevPortfolioClient";
+            //   JWT Authentication
+            // One bound options object feeds both the issuer and the validator.
+            var jwtSection = configuration.GetSection(JwtOptions.SectionName);
+            var jwt = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
+
+            // Fail fast when no signing key is configured — silently falling back
+            // to a hardcoded secret would let anyone who reads the source mint
+            // valid tokens.
+            if (string.IsNullOrWhiteSpace(jwt.Secret) || jwt.Secret.Length < 32)
+                throw new InvalidOperationException(
+                    "Jwt:Secret is missing or shorter than 32 characters. Configure it with " +
+                    "'dotnet user-secrets' or the Jwt__Secret environment variable.");
+
+            services.Configure<JwtOptions>(jwtSection);
 
             services.AddAuthentication(options =>
             {
@@ -44,10 +64,35 @@ namespace Link.Dev.Profolie.Api.ExMethod
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwtIssuer,
-                    ValidAudience = jwtAudience,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+                    ValidIssuer = jwt.ValidIssuer,
+                    ValidAudience = jwt.ValidAudience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret)),
                     ClockSkew = TimeSpan.Zero
+                };
+
+                // Signature and lifetime checks alone cannot tell that the account
+                // behind the token still exists. A hidden portfolio remains a valid
+                // account and must not invalidate its owner's session.
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var userId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                        if (string.IsNullOrEmpty(userId))
+                        {
+                            context.Fail("Token is missing a subject identifier.");
+                            return;
+                        }
+
+                        var userManager = context.HttpContext.RequestServices
+                            .GetRequiredService<UserManager<ApplicationUser>>();
+
+                        var user = await userManager.FindByIdAsync(userId);
+                        if (user is null)
+                        {
+                            context.Fail("This account no longer exists.");
+                        }
+                    }
                 };
             });
 

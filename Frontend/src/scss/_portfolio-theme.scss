@@ -1,0 +1,1272 @@
+// ══════════════════════════════════════════════════════════════════
+// Portfolio theme — "MZ Dev" reference design
+//
+// Scoped entirely under `.portfolio-container` (public profile page
+// only) so the dashboard, auth screens and marketing site keep their
+// own look. Rules are ordered to mirror the reference layering:
+// base chrome → hero → sections → about → skills → experience →
+// projects → contact → footer.
+// ══════════════════════════════════════════════════════════════════
+
+.portfolio-container {
+  --glass-border: color-mix(in srgb, var(--border) 75%, rgba(255, 255, 255, 0.16));
+  --gradient-primary: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 55%, var(--accent3) 100%);
+
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: var(--theme-font, 'Outfit'), 'Inter', 'Cairo', 'IBM Plex Sans Arabic', -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+// Cosmic glow blobs are replaced by the flat navy background
+.portfolio-container .bg-glow {
+  display: none;
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Navbar
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 56px;
+  padding: 0;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.portfolio-container .nav-content {
+  max-width: 1120px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.portfolio-container .nav-logo-img {
+  display: none;
+}
+
+.portfolio-container .logo-text-inline {
+  font-size: 1.12rem;
+  font-weight: 900;
+  letter-spacing: 0;
+  background: linear-gradient(90deg, #fff 0 66%, var(--accent) 66% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.portfolio-container .nav-links {
+  gap: 2rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.portfolio-container .nav-links a.nav-link-click {
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 20px 0 17px;
+  line-height: 1;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  transition: color 0.25s ease;
+}
+
+.portfolio-container .nav-links a.nav-link-click:hover {
+  color: var(--accent);
+  background: none;
+}
+
+// First nav item reads as the active section
+.portfolio-container .nav-links li:first-child a.nav-link-click {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+.portfolio-container .nav-icon-btn {
+  display: none;
+}
+
+.portfolio-container .nav-actions .btn.resume-btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: #fff;
+  box-shadow: none;
+  min-height: 34px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  border-radius: 5px;
+}
+
+.portfolio-container .nav-actions .btn.resume-btn:hover {
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.portfolio-container .lang-switch-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--surface2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.portfolio-container .btn-lang {
+  min-width: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #93a4bb;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.portfolio-container .btn-lang.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.portfolio-container .lang-divider {
+  display: none;
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Buttons
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .btn {
+  min-height: 40px;
+  border-radius: 5px;
+  padding: 0.72rem 1.25rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.portfolio-container .btn.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.portfolio-container .btn.btn-primary:hover {
+  background: var(--accent2);
+  transform: translateY(-1px);
+}
+
+.portfolio-container .btn.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: #fff;
+}
+
+.portfolio-container .btn.btn-secondary:hover {
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: var(--accent2);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Hero
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .hero {
+  min-height: 450px;
+  height: auto;
+  padding: 86px 18px 2.5rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  gap: 4.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.portfolio-container .hero-content {
+  max-width: 430px;
+  padding-top: 62px;
+}
+
+.portfolio-container .hero-greeting {
+  display: block;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+
+.portfolio-container .hero-name {
+  font-size: 2.7rem;
+  line-height: 1.02;
+  margin: 0 0 0.45rem;
+  letter-spacing: 0;
+  color: #fff;
+  font-weight: 900;
+}
+
+.portfolio-container .hero-role {
+  color: #fff;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  margin: 0 0 1rem;
+  font-weight: 900;
+}
+
+.portfolio-container .hero-role::after {
+  content: none;
+}
+
+// Colors the leading ".N" of titles like ".NET Backend Developer"
+.portfolio-container .hero-role::first-letter {
+  color: var(--accent);
+}
+
+.portfolio-container .hero-subtitle {
+  max-width: 580px;
+  color: #c4cfdd;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  margin-bottom: 1.45rem;
+}
+
+.portfolio-container .hero-actions {
+  gap: 1.1rem;
+}
+
+.portfolio-container .hero-social-wrap {
+  margin-top: 2rem;
+  gap: 1.15rem;
+}
+
+.portfolio-container .hero-social-label {
+  color: #c4cfdd;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.portfolio-container .hero-social-link {
+  width: auto;
+  height: auto;
+  color: #c4cfdd;
+  background: none;
+  border: 0;
+  font-size: 1rem;
+}
+
+.portfolio-container .hero-social-link:hover {
+  color: var(--accent);
+  background: none;
+  border: 0;
+  transform: none;
+  box-shadow: none;
+}
+
+.portfolio-container .hero-image {
+  min-height: 320px;
+  align-items: flex-start;
+  padding-top: 22px;
+}
+
+.portfolio-container .image-wrapper {
+  width: 290px;
+  height: 290px;
+  animation: none;
+}
+
+// Double ring around the portrait replaces the glow ring
+.portfolio-container .hero-glow-ring {
+  display: none;
+}
+
+.portfolio-container .image-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.44);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.portfolio-container .image-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  pointer-events: none;
+}
+
+.portfolio-container .profile-avatar-image,
+.portfolio-container .profile-placeholder-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 50% 44%, var(--accent) 0 44%, color-mix(in srgb, var(--accent) 45%, var(--bg)) 45% 66%, transparent 67%);
+  box-shadow: inset 0 -84px 64px color-mix(in srgb, var(--bg) 92%, transparent);
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Shared section chrome
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container section.container {
+  max-width: 1120px;
+  padding: 26px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.portfolio-container .section-header {
+  margin-bottom: 1.05rem;
+  text-align: left;
+}
+
+.portfolio-container .section-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #b9c6d5;
+  margin: 0;
+  background: none;
+  -webkit-text-fill-color: #b9c6d5;
+}
+
+.portfolio-container .section-header h2 span {
+  color: inherit;
+  -webkit-text-fill-color: inherit;
+  background: none;
+}
+
+.portfolio-container .section-header h2::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+.portfolio-container .section-header p {
+  display: none;
+}
+
+.portfolio-container .section-header-action {
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.portfolio-container .section-header-action:hover {
+  color: var(--accent2);
+}
+
+// Glass cards flatten into the reference surfaces
+.portfolio-container .glass-card,
+.portfolio-container .glass-card::before,
+.portfolio-container .glass-card::after {
+  border-radius: 12px;
+}
+
+.portfolio-container .glass-card {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+}
+
+.portfolio-container .glass-card:hover {
+  border-color: rgba(var(--accent-rgb), 0.65) !important;
+  box-shadow: none !important;
+  transform: translateY(-2px);
+}
+
+// ──────────────────────────────────────────────────────────────────
+// About
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .about-showcase {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 50px;
+  align-items: start;
+}
+
+.portfolio-container .about-main-card {
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.portfolio-container .about-main-card::before,
+.portfolio-container .about-main-card::after {
+  content: none;
+}
+
+.portfolio-container .about-text {
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #cbd5e1;
+  font-weight: 400;
+  margin-bottom: 1.25rem;
+}
+
+.portfolio-container .about-brand-tag {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #c4cfdd;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: inherit;
+}
+
+.portfolio-container .about-brand-tag .dot {
+  display: none;
+}
+
+.portfolio-container .portfolio-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 24px;
+  align-items: start;
+}
+
+.portfolio-container .stat-card {
+  min-height: 150px;
+  padding: 28px 20px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.portfolio-container .stat-card i {
+  font-size: 1.5rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.portfolio-container .stat-card strong {
+  font-size: 1.35rem;
+  color: #fff;
+}
+
+.portfolio-container .stat-card span {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.portfolio-container .stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent) !important;
+  background: rgba(var(--accent-rgb), 0.05) !important;
+  box-shadow: 0 12px 40px rgba(var(--accent-rgb), 0.2) !important;
+}
+
+// Info rows / "More About Me" stay in the markup but out of the layout
+.portfolio-container .about-info-rows,
+.portfolio-container .about-more-btn {
+  display: none;
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Skills
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .skills-showcase {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 3rem;
+  align-items: flex-start;
+}
+
+.portfolio-container .skill-progress-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.portfolio-container .skill-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 0.24rem;
+}
+
+.portfolio-container .skill-progress-head strong {
+  color: var(--accent2);
+  font-size: 0.78rem;
+}
+
+.portfolio-container .skill-line {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.portfolio-container .skill-line span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gradient-primary);
+}
+
+.portfolio-container .skill-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.8rem;
+}
+
+.portfolio-container .skill-icon-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border);
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: var(--transition);
+  cursor: default;
+}
+
+.portfolio-container .skill-icon-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.portfolio-container .skill-item-icon {
+  font-size: 1.25rem;
+  width: 20px;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.portfolio-container .skill-icon-item:hover .skill-item-icon {
+  transform: scale(1.1);
+}
+
+.portfolio-container .skills-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.8rem;
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Experience timeline
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .experience .timeline {
+  margin: 0;
+  max-width: none;
+  padding-left: 1.65rem;
+}
+
+.portfolio-container .experience .timeline-line {
+  left: 0;
+  width: 1px;
+  background: rgba(67, 111, 151, 0.72);
+}
+
+.portfolio-container .experience .timeline-item {
+  padding-left: 0;
+  margin-bottom: 1.35rem;
+}
+
+.portfolio-container .experience .timeline-node {
+  left: -1.65rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14);
+  top: 0.2rem;
+  transform: none;
+}
+
+.portfolio-container .experience .timeline-node i {
+  display: none;
+}
+
+.portfolio-container .experience .timeline-content {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border-left: 0;
+}
+
+.portfolio-container .experience .timeline-content::before,
+.portfolio-container .experience .timeline-content::after {
+  content: none;
+}
+
+.portfolio-container .experience .timeline-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.portfolio-container .experience .timeline-date {
+  order: -1;
+  padding: 5px 14px;
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent2);
+  border-radius: 30px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.portfolio-container .experience .timeline-content h3 {
+  font-size: 0.88rem;
+  margin: 0 0 0.25rem;
+}
+
+.portfolio-container .experience .timeline-content h4 {
+  font-size: 0.76rem;
+  color: #c4cfdd;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.portfolio-container .experience .timeline-content p {
+  font-size: 0.76rem;
+  color: #c4cfdd;
+  line-height: 1.45;
+  margin: 0;
+}
+
+// Certificate preview card inside the timeline entry
+.portfolio-container .cert-timeline-card {
+  margin-top: 1rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.portfolio-container .cert-img-preview,
+.portfolio-container .cert-pdf-preview {
+  max-width: 280px;
+  height: 160px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.portfolio-container .cert-img-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portfolio-container .cert-img-preview:hover,
+.portfolio-container .cert-pdf-preview:hover {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  transform: translateY(-2px);
+}
+
+.portfolio-container .cert-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.portfolio-container .cert-actions .btn {
+  padding: 0.6rem 1rem;
+  font-size: 0.76rem;
+}
+
+.portfolio-container .cert-actions .btn.btn-secondary {
+  padding: 0.6rem 0.75rem;
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Projects
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  overflow-x: visible;
+  padding: 0;
+}
+
+.portfolio-container .project-card-wrapper {
+  width: 100%;
+}
+
+.portfolio-container .project-card {
+  background: color-mix(in srgb, var(--surface) 90%, transparent) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.18) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.portfolio-container .project-card::before,
+.portfolio-container .project-card::after {
+  content: none;
+}
+
+.portfolio-container .project-card-glow {
+  display: none;
+}
+
+.portfolio-container .glass-shimmer {
+  display: none;
+}
+
+.portfolio-container .project-img-wrap {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+.portfolio-container .project-img {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--surface2);
+  transition: transform 0.5s ease;
+}
+
+.portfolio-container .project-info {
+  padding: 1rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.portfolio-container .tech-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.2rem;
+}
+
+.portfolio-container .tech-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  color: var(--accent2);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.portfolio-container .tech-pill::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.portfolio-container .project-info h3 {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.portfolio-container .project-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(167, 139, 250, 0.9);
+  background: rgba(167, 139, 250, 0.08);
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  padding: 3px 10px;
+  border-radius: 20px;
+  width: fit-content;
+  margin: 0;
+}
+
+.portfolio-container .project-date .pill-dot {
+  background: var(--accent3);
+}
+
+.portfolio-container .project-info p {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgba(196, 213, 230, 0.75);
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+}
+
+.portfolio-container .cta-wrap {
+  margin-top: auto;
+  padding-top: 0.6rem;
+}
+
+.portfolio-container .project-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+
+.portfolio-container .project-cta i {
+  font-size: 0.7rem;
+  transition: transform 0.2s;
+}
+
+.portfolio-container .project-card-wrapper:hover .project-card {
+  transform: translateY(-4px);
+  border-color: rgba(var(--accent-rgb), 0.4) !important;
+  box-shadow: 0 12px 32px rgba(var(--accent-rgb), 0.12) !important;
+}
+
+.portfolio-container .project-card-wrapper:hover .project-img {
+  transform: scale(1.04);
+}
+
+.portfolio-container .project-card-wrapper:hover .project-cta {
+  color: var(--accent2);
+}
+
+.portfolio-container .project-card-wrapper:hover .project-cta i {
+  transform: translateX(3px);
+}
+
+[dir='rtl'] .portfolio-container .project-card-wrapper:hover .project-cta i {
+  transform: translateX(-3px);
+}
+
+// Persona-specific layouts. The profile container owns its theme so visiting a
+// public portfolio never changes the dashboard or another open profile.
+.portfolio-container .glass-card,
+.portfolio-container .project-card,
+.portfolio-container .btn {
+  border-radius: var(--theme-radius, 10px);
+}
+
+.portfolio-container[data-theme="developer"] {
+  background-image:
+    linear-gradient(rgba(var(--accent-rgb), .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-rgb), .035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: center top;
+}
+
+.portfolio-container[data-theme="developer"] .hero-name,
+.portfolio-container[data-theme="developer"] .section-header h2 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -0.045em;
+}
+
+.portfolio-container[data-theme="designer"] .hero {
+  border-bottom: 0;
+}
+
+.portfolio-container[data-theme="designer"] .hero-name {
+  background: linear-gradient(100deg, var(--accent2), var(--accent), var(--accent3));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.portfolio-container[data-theme="designer"] .project-card-wrapper:nth-child(3n + 2) {
+  transform: translateY(16px);
+}
+
+.portfolio-container[data-theme="video"] .projects-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.portfolio-container[data-theme="video"] .project-img {
+  aspect-ratio: 16 / 9;
+}
+
+.portfolio-container[data-theme="video"] .hero-name,
+.portfolio-container[data-theme="video"] .section-header h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+}
+
+.portfolio-container[data-theme="photographer"] .projects-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.portfolio-container[data-theme="photographer"] .project-img {
+  aspect-ratio: 4 / 3;
+}
+
+.portfolio-container[data-theme="photographer"] .project-card {
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+}
+
+.portfolio-container[data-theme="writer"] .about-text,
+.portfolio-container[data-theme="writer"] .project-info p,
+.portfolio-container[data-theme="writer"] .timeline-content p {
+  max-width: 66ch;
+  line-height: 1.9;
+}
+
+.portfolio-container[data-theme="writer"] .section-header {
+  text-align: left;
+}
+
+.portfolio-container[data-theme="consultant"] .glass-card {
+  border-inline-start: 3px solid color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.portfolio-container[data-theme="product"] .hero-content {
+  padding-inline-start: 1.25rem;
+  border-inline-start: 3px solid var(--accent);
+}
+
+.portfolio-container[data-theme="creative"] .project-card,
+.portfolio-container[data-theme="creative"] .about-main-card {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface2));
+}
+
+@media (max-width: 768px) {
+  .portfolio-container[data-theme="designer"] .project-card-wrapper:nth-child(3n + 2) {
+    transform: none;
+  }
+
+  .portfolio-container[data-theme="video"] .projects-grid,
+  .portfolio-container[data-theme="photographer"] .projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Contact
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container .contact-box {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: 2.1rem;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  text-align: start;
+}
+
+.portfolio-container .contact-box::before,
+.portfolio-container .contact-box::after {
+  content: none;
+}
+
+.portfolio-container .contact-heading {
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  margin: 0 0 0.85rem;
+  background: none;
+  -webkit-text-fill-color: #fff;
+}
+
+.portfolio-container .contact-heading span {
+  color: var(--accent2);
+  -webkit-text-fill-color: var(--accent2);
+  background: none;
+}
+
+.portfolio-container .contact-sub {
+  font-size: 0.8rem;
+  color: #c4cfdd;
+  line-height: 1.55;
+  margin: 0 0 1.8rem;
+}
+
+.portfolio-container .contact-lines {
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.portfolio-container .contact-lines a {
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.portfolio-container .contact-lines .info-icon {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.portfolio-container .contact-lines .info-icon i {
+  color: var(--accent);
+}
+
+.portfolio-container .contact-social-links {
+  display: none;
+}
+
+.portfolio-container .contact-form-panel form {
+  gap: 0.78rem;
+}
+
+.portfolio-container .contact-form-panel input,
+.portfolio-container .contact-form-panel textarea {
+  /* The previous rule painted a purple tint gradient over the field, which is
+     exactly the washed-out lavender in the complaint. A plain surface reads far
+     cleaner on the reference's dark navy. */
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.portfolio-container .contact-form-panel input::placeholder,
+.portfolio-container .contact-form-panel textarea::placeholder {
+  color: var(--muted);
+}
+
+.portfolio-container .contact-form-panel input:focus,
+.portfolio-container .contact-form-panel textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
+  outline: none;
+}
+
+.portfolio-container .contact-form-panel button.btn {
+  width: 100%;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  color: #fff;
+  /* Shadow follows the active accent instead of a pinned cyan that disagreed
+     with every theme. */
+  box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.28);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.portfolio-container .contact-form-panel button.btn:hover {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.42);
+  transform: translateY(-2px);
+}
+
+.portfolio-container .contact-form-panel button.btn:disabled {
+  opacity: 0.6;
+  transform: none;
+}
+
+.portfolio-container .contact-empty {
+  grid-column: 1 / -1;
+  color: var(--text-dim);
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Footer
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container footer {
+  padding: 1.2rem 0;
+  background: rgba(2, 8, 18, 0.94);
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  position: relative;
+}
+
+.portfolio-container footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 2px;
+  background: var(--gradient-primary);
+  border-radius: 2px;
+}
+
+.portfolio-container .footer-brand,
+.portfolio-container .footer-social {
+  display: none;
+}
+
+.portfolio-container footer .footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  justify-content: center;
+  padding: 0 18px;
+}
+
+.portfolio-container .footer-copy {
+  margin: 0;
+  color: #9fb0c3;
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Back to top
+// ──────────────────────────────────────────────────────────────────
+.portfolio-container ~ .back-to-top,
+body .back-to-top {
+  background: var(--accent);
+  border: 0;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.35);
+}
+
+// ──────────────────────────────────────────────────────────────────
+// RTL (Arabic profile)
+// ──────────────────────────────────────────────────────────────────
+[dir='rtl'] .portfolio-container .section-header {
+  text-align: right;
+}
+
+[dir='rtl'] .portfolio-container .section-header h2 {
+  flex-direction: row-reverse;
+}
+
+[dir='rtl'] .portfolio-container .experience .timeline {
+  padding-left: 0;
+  padding-right: 1.65rem;
+}
+
+[dir='rtl'] .portfolio-container .experience .timeline-line {
+  left: auto;
+  right: 0;
+}
+
+[dir='rtl'] .portfolio-container .experience .timeline-node {
+  left: auto;
+  right: -1.65rem;
+}
+
+// ──────────────────────────────────────────────────────────────────
+// Responsive
+// ──────────────────────────────────────────────────────────────────
+@media (max-width: 900px) {
+  .portfolio-container .hero {
+    flex-direction: column;
+    padding: 74px 16px 2.2rem;
+    gap: 1.5rem;
+    min-height: auto;
+    text-align: left;
+  }
+
+  .portfolio-container .hero-content {
+    max-width: 100%;
+    padding-top: 0;
+  }
+
+  .portfolio-container .hero-name {
+    font-size: 2.1rem;
+    line-height: 1.12;
+  }
+
+  .portfolio-container .hero-image {
+    min-height: auto;
+    padding-top: 0;
+    justify-content: center;
+  }
+
+  .portfolio-container .image-wrapper {
+    width: min(285px, 72vw);
+    height: min(285px, 72vw);
+    margin: 1.4rem auto 0;
+  }
+
+  .portfolio-container .about-showcase,
+  .portfolio-container .skills-showcase,
+  .portfolio-container .contact-box {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .portfolio-container .portfolio-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.9rem;
+  }
+
+  .portfolio-container .stat-card {
+    min-height: 126px;
+    padding: 0.9rem;
+  }
+
+  .portfolio-container .skill-icon-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .portfolio-container .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .portfolio-container .nav-links {
+    display: none;
+  }
+
+  .portfolio-container .mobile-menu-btn {
+    display: flex;
+  }
+}

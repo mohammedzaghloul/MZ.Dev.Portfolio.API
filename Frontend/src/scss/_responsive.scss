@@ -1,0 +1,311 @@
+/* ── Main Global Responsive ── */
+@media (max-width: 992px) {
+  .hero { flex-direction: column; text-align: center; padding-top: 130px; gap: 60px; }
+  .hero-actions { justify-content: center; }
+  .hero-social-wrap { justify-content: center; }
+  .hero-subtitle { margin-inline: auto; }
+  .hero-stats   { justify-content: center; }
+  .contact-box  { flex-direction: column; text-align: center; gap: 44px; padding: 48px 32px; }
+  .contact-lines { align-items: center; }
+  .contact-social-links { justify-content: center; }
+  .social-links { justify-content: center; }
+  .contact-box::before { display: none; }
+  .section-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .section-header h2 { font-size: 2rem; }
+  .about-layout { grid-template-columns: 1fr; }
+  .about-more-btn { align-self: stretch; justify-content: center; }
+  .timeline-head { flex-direction: column; gap: 6px; }
+}
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .mobile-menu-btn { display: flex; }
+  .nav-actions .nav-icon-btn { display: none; }
+  .hero-name { font-size: 2.9rem; }
+  .hero-greeting { font-size: 1.15rem; }
+  .image-wrapper { width: 290px; height: 290px; }
+  .hero-glow-ring { inset: -34px; }
+  .glow-1 { width: 280px; height: 280px; }
+  .glow-2 { width: 220px; height: 220px; }
+  .timeline-line { left: 20px; }
+  .timeline-node { width: 42px; height: 42px; border-radius: 12px; font-size: 1rem; }
+  .timeline-item { padding-left: 60px; }
+  [dir="rtl"] .timeline-line { left: auto; right: 20px; }
+  [dir="rtl"] .timeline-item { padding-left: 0; padding-right: 60px; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .share-btn { bottom: 20px; left: 20px; font-size: 0.82rem; padding: 10px 20px; }
+  [dir="rtl"] .share-btn { left: auto; right: 20px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  section { padding: 56px 0; }
+}
+
+@media (max-width: 480px) {
+  .hero-name { font-size: 2.3rem; }
+  .contact-box { padding: 36px 24px; }
+  .contact-form-row { grid-template-columns: 1fr; gap: 0; }
+  .timeline-content { padding: 20px; }
+}
+
+/* ── Template-specific Responsive ── */
+@media (max-width: 992px) {
+  .about-showcase {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .skills-showcase {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .contacts-split-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .portfolio-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .skill-icon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  .stat-card {
+    padding: 20px 14px;
+    min-height: 110px;
+  }
+  .stat-card strong {
+    font-size: 1.4rem;
+  }
+  .hero-role {
+    font-size: 1.3rem;
+  }
+  .sidebar { position:fixed; inset-inline-start:-240px; z-index:200; transition:inset-inline-start .3s ease; }
+  .sidebar.mobile-open { inset-inline-start:0; }
+  .mobile-menu-btn { display:block; }
+  .main-content { width:100%; }
+  .cards-grid { grid-template-columns:1fr; }
+}
+
+@media (max-width: 480px) {
+  .portfolio-stats { gap: 10px; }
+  .stat-card { padding: 16px 10px; min-height: 100px; }
+  .stat-card i { font-size: 1rem; }
+  .stat-card strong { font-size: 1.2rem; }
+  .stat-card span { font-size: 0.7rem; }
+}
+
+/* ── Auth Layout Responsive ── */
+@media (max-width: 900px) {
+  .auth-right { display: none; }
+  .auth-left { width: 100%; padding: 20px 16px; }
+  .auth-card { padding: 1.75rem 1.4rem; border-radius: 18px; }
+}
+
+/* ── Advanced 4-Tier Responsive ── */
+@media (max-width: 480px) {
+  html { font-size: 13px !important; }
+  body { font-size: 0.95rem !important; }
+  .sidebar { position: fixed !important; inset-inline-start: -260px !important; width: min(260px, calc(100vw - 56px)) !important; height: 100vh !important; height: 100dvh !important; z-index: 1000 !important; transition: transform 0.3s ease !important; display: flex !important; }
+  .sidebar.mobile-open { inset-inline-start: 0 !important; }
+  .sidebar .nav-label, .sidebar .logo-text, .sidebar .user-badge { display: flex !important; }
+  .sidebar .user-info { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
+  /* No margin-left reset: .main-content is flex:1 in _dashboard.scss, so it
+     fills whatever the sidebar leaves. A margin override here was a no-op that
+     only looked like it did something. */
+  .main-content { width: 100% !important; }
+  .mobile-menu-btn { display: flex !important; }
+  .profile-grid, .profile-stats, .projects-grid, .cards-grid, .appearance-grid, .modal-body { grid-template-columns: 1fr !important; gap: 15px !important; }
+  .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .profile-grid { display: flex !important; flex-direction: column !important; }
+  .modal-body > *, .field-group { grid-column: span 1 !important; }
+  .btn, .btn-primary, .btn-secondary, .modal-footer button, .auth-form button, .project-cta, .cta-wrap a { width: 100% !important; justify-content: center !important; text-align: center !important; display: flex !important; }
+  .section-header { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; }
+  .section-header > div { text-align: center !important; }
+  .section-header > div + div { display: flex !important; flex-direction: column !important; gap: 8px !important; }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  html { font-size: 14px !important; }
+  body { font-size: 1rem !important; }
+  .sidebar { position: fixed !important; inset-inline-start: -260px !important; width: 260px !important; height: 100vh !important; height: 100dvh !important; z-index: 1000 !important; transition: transform 0.3s ease !important; display: flex !important; }
+  .sidebar.mobile-open { inset-inline-start: 0 !important; }
+  .sidebar .nav-label, .sidebar .logo-text, .sidebar .user-badge { display: flex !important; }
+  .sidebar .user-info { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
+  /* See the max-width:480px tier: the flex layout already sizes this. */
+  .main-content { width: 100% !important; }
+  .mobile-menu-btn { display: flex !important; }
+  .projects-grid, .cards-grid, .profile-stats, .theme-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 16px !important; }
+  .profile-grid { grid-template-columns: 1fr !important; }
+  .modal-body { grid-template-columns: repeat(2, 1fr) !important; }
+  .btn, .btn-primary, .btn-secondary, .modal-footer button, .auth-form button, .project-cta, .cta-wrap a { width: auto !important; display: inline-flex !important; }
+  /* Form submit buttons stay full width at this size too — the blanket
+     width:auto above shrank the auth/contact CTAs into little pills. */
+  .btn-full, .auth-form button[type="submit"], .contact-form-panel button[type="submit"] { width: 100% !important; display: flex !important; }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  html { font-size: 15px !important; }
+  body { font-size: 1.1rem !important; }
+  .sidebar { width: 88px !important; transition: width 0.3s ease !important; }
+  .sidebar .nav-label, .sidebar .logo-text, .sidebar .user-info, .sidebar .user-badge { display: none !important; }
+  .sidebar-header { justify-content: center !important; padding: 0.75rem 0.25rem !important; gap: 0.25rem !important; }
+  .sidebar-logo { justify-content: center !important; gap: 0 !important; }
+  .sidebar .logo-icon img { width: 32px !important; height: 32px !important; }
+  .sidebar-nav { padding-inline: 0.5rem !important; }
+  .sidebar .nav-item { justify-content: center !important; gap: 0 !important; padding-inline: 0 !important; }
+  .sidebar-footer { justify-content: center !important; padding: 1rem 0.5rem !important; }
+  .sidebar .btn-logout { width: 42px !important; padding: 0 !important; }
+  .sidebar .btn-logout span { display: none !important; }
+  .projects-grid, .cards-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important; gap: 20px !important; }
+}
+
+@media (min-width: 1025px) {
+  html { font-size: 16px !important; }
+  body { font-size: 1rem !important; }
+  .sidebar { width: 240px !important; transition: width 0.3s ease !important; }
+  .sidebar .nav-label, .sidebar .logo-text, .sidebar .user-badge { display: flex !important; }
+  .sidebar .user-info { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
+  .sidebar.collapsed { width: 72px !important; }
+  .sidebar.collapsed .nav-label, .sidebar.collapsed .logo-text, .sidebar.collapsed .user-info, .sidebar.collapsed .user-badge { display: none !important; }
+  .projects-grid, .cards-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 30px !important; margin: 70px 0px; }
+}
+
+/* Dashboard shell overrides come last so the older global sidebar rules cannot
+   leave the mobile drawer permanently on-canvas or cover the page content. */
+@media (min-width: 1025px) {
+  .app > .sidebar { width: 256px !important; }
+  .app > .sidebar.collapsed { width: 72px !important; }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .app > .sidebar { width: 88px !important; }
+  .app > .sidebar.collapsed { width: 72px !important; }
+}
+
+@media (max-width: 768px) {
+  .app > .sidebar,
+  .app > .sidebar.collapsed {
+    position: fixed !important;
+    inset-inline: auto !important;
+    top: 0;
+    bottom: 0;
+    left: 0 !important;
+    width: min(280px, calc(100vw - 48px)) !important;
+    height: 100dvh !important;
+    transform: translateX(-105%) !important;
+    transition: transform 0.25s ease !important;
+  }
+
+  .app > .sidebar.mobile-open {
+    left: 0 !important;
+    transform: translateX(0) !important;
+  }
+
+  .app > .sidebar-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    border: 0;
+    background: rgba(2, 8, 16, 0.68);
+    backdrop-filter: blur(3px);
+  }
+}
+
+/* Keep the sidebar brand and collapse control unified with hover reveal */
+.app > .sidebar .sidebar-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 14px;
+  position: relative !important;
+}
+
+.app > .sidebar .sidebar-logo {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto !important;
+  overflow: visible !important;
+  cursor: pointer !important;
+}
+
+.app > .sidebar .logo-icon {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.app > .sidebar .logo-icon img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+.app > .sidebar .sidebar-logo .logo-text {
+  display: block !important;
+  min-width: auto;
+  flex: 1 1 auto;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+}
+
+.app > .sidebar .sidebar-toggle {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s ease;
+  pointer-events: none;
+}
+
+.app > .sidebar .sidebar-header:hover .sidebar-toggle,
+.app > .sidebar .sidebar-toggle:focus-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: scale(1) !important;
+  pointer-events: auto !important;
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .app > .sidebar.collapsed .sidebar-header {
+    justify-content: center !important;
+    gap: 0;
+    padding: 16px 8px !important;
+  }
+
+  .app > .sidebar.collapsed .sidebar-logo {
+    justify-content: center;
+    gap: 0;
+  }
+}
+
+@media (min-width: 769px) {
+  .app > .sidebar.collapsed .sidebar-header {
+    justify-content: center !important;
+    gap: 0;
+    padding: 16px 8px !important;
+  }
+
+  .app > .sidebar.collapsed .sidebar-logo {
+    justify-content: center;
+  }
+
+  .app > .sidebar.collapsed .sidebar-toggle {
+    display: none !important;
+  }
+}

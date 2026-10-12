@@ -1,0 +1,749 @@
+<div class="ws cv-builder-root">
+  <!-- ================= FlowCV Top Bar ================= -->
+  <header class="ws__bar">
+    <div class="ws__bar-left">
+      <button type="button" class="ws__back-btn" (click)="goBack()" title="Back to Resumes">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span>Resumes</span>
+      </button>
+
+      <span class="ws__divider" aria-hidden="true"></span>
+
+      <div class="ws__doc">
+        <label class="cv-sr-only" for="cv-title">Resume title</label>
+        <input
+          id="cv-title"
+          class="ws__title"
+          type="text"
+          placeholder="Untitled Resume"
+          [ngModel]="doc().title"
+          (ngModelChange)="patch({ title: $event })" />
+
+        <span
+          class="ws__status"
+          [class.ws__status--saving]="saving()"
+          [class.ws__status--saved]="!saving() && savedAt()"
+          aria-live="polite">
+          @if (saving()) {
+            Saving…
+          } @else if (savedAt()) {
+            Saved
+          } @else {
+            Draft
+          }
+        </span>
+      </div>
+    </div>
+
+    <!-- Center: FlowCV 3-Step Navigation Tabs -->
+    <nav class="ws__step-tabs" role="tablist">
+      <button
+        type="button" role="tab" class="ws__step-tab"
+        [class.active]="tab() === 'content'"
+        [attr.aria-selected]="tab() === 'content'"
+        (click)="tab.set('content')">
+        <span class="step-num">1</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>Content</span>
+      </button>
+
+      <button
+        type="button" role="tab" class="ws__step-tab"
+        [class.active]="tab() === 'style'"
+        [attr.aria-selected]="tab() === 'style'"
+        (click)="tab.set('style')">
+        <span class="step-num">2</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>
+        <span>Customize</span>
+      </button>
+
+      <button
+        type="button" role="tab" class="ws__step-tab"
+        [class.active]="tab() === 'export'"
+        [attr.aria-selected]="tab() === 'export'"
+        (click)="tab.set('export')">
+        <span class="step-num">3</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Download</span>
+      </button>
+
+      <button
+        type="button" role="tab" class="ws__step-tab"
+        [class.active]="tab() === 'import'"
+        [attr.aria-selected]="tab() === 'import'"
+        (click)="tab.set('import')">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="step-icon">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Import</span>
+      </button>
+    </nav>
+
+    <!-- Right: Quick actions -->
+    <div class="ws__bar-right">
+      <button type="button" class="btn btn--ghost ws__demo-btn" (click)="loadDemo()" title="Fill with sample data">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+        </svg>
+        <span>Sample Data</span>
+      </button>
+
+      <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="save()">
+        <span>Save</span>
+      </button>
+
+      <button type="button" class="btn btn--primary ws__download-btn" [disabled]="saving() || isNew()" (click)="downloadPdf()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14" />
+        </svg>
+        <span>Download PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= Body ================= -->
+  <div class="ws__body">
+    <!-- ---------- Left pane ---------- -->
+    <section class="ws__form" aria-label="CV editor">
+      @if (loading()) {
+        <p class="state">Loading…</p>
+      } @else if (loadError(); as message) {
+        <div class="state state--error">
+          <p>{{ message }}</p>
+          <button type="button" class="btn btn--secondary" (click)="reload()">Try again</button>
+        </div>
+      } @else {
+        <div class="ws__panel" role="tabpanel">
+          @switch (tab()) {
+            <!-- ---------- Content ---------- -->
+            @case ('content') {
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('profile')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="8" r="3.6" />
+                      <path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Profile &amp; contact</span>
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('profile')) {
+                  <div class="card__body">
+                    <label class="field">
+                      <span class="field__label">Full name</span>
+                      <input #nameInput class="field__input" type="text" placeholder="Who are you?"
+                        [ngModel]="data().fullName"
+                        (ngModelChange)="patchData({ fullName: $event })" />
+                    </label>
+                    <label class="field">
+                      <span class="field__label">Job title</span>
+                      <input class="field__input" type="text" placeholder="Backend Developer"
+                        [ngModel]="data().title"
+                        (ngModelChange)="patchData({ title: $event })" />
+                    </label>
+                    <label class="field">
+                      <span class="field__label">Email</span>
+                      <input class="field__input" type="email" placeholder="you@example.com"
+                        [ngModel]="data().email"
+                        (ngModelChange)="patchData({ email: $event })" />
+                    </label>
+                    <label class="field">
+                      <span class="field__label">Phone</span>
+                      <input class="field__input" type="text" placeholder="+20 100 000 0000"
+                        [ngModel]="data().phone"
+                        (ngModelChange)="patchData({ phone: $event })" />
+                    </label>
+                    <label class="field">
+                      <span class="field__label">Location</span>
+                      <input class="field__input" type="text" placeholder="Cairo, Egypt"
+                        [ngModel]="data().location"
+                        (ngModelChange)="patchData({ location: $event })" />
+                    </label>
+                    <label class="field">
+                      <span class="field__label">LinkedIn</span>
+                      <input class="field__input" type="text" placeholder="linkedin.com/in/you"
+                        [ngModel]="data().linkedin" (ngModelChange)="patchData({ linkedin: $event })" />
+                    </label>
+                  </div>
+                }
+              </article>
+
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('summary')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5 6.5h14M5 11h14M5 15.5h9" /></svg>
+                  </span>
+                  <span class="card__title">Summary</span>
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('summary')) {
+                  <div class="card__body">
+                    <label class="field">
+                      <span class="field__label">Profile summary</span>
+                      <textarea class="field__input" rows="5"
+                        placeholder="A short professional summary"
+                        [ngModel]="data().summary"
+                        (ngModelChange)="patchData({ summary: $event })"></textarea>
+                    </label>
+                  </div>
+                }
+              </article>
+
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('experience')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="3" y="7.5" width="18" height="12" rx="2.5" />
+                      <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 13h18" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Professional experience</span>
+                  @if (data().experience.length) {
+                    <span class="card__badge">{{ data().experience.length }}</span>
+                  }
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('experience')) {
+                  <div class="card__body">
+                    <app-entry-list-editor
+                      [items]="data().experience"
+                      [spec]="experienceSpec"
+                      (itemsChange)="patchData({ experience: $event })" />
+                  </div>
+                }
+              </article>
+
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('education')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M3 9.5 12 5l9 4.5-9 4.5z" />
+                      <path d="M7 11.8V16c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-4.2" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Education</span>
+                  @if (data().education.length) {
+                    <span class="card__badge">{{ data().education.length }}</span>
+                  }
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('education')) {
+                  <div class="card__body">
+                    <app-entry-list-editor
+                      [items]="data().education"
+                      [spec]="educationSpec"
+                      (itemsChange)="patchData({ education: $event })" />
+                  </div>
+                }
+              </article>
+
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('projects')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
+                      <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" />
+                      <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" />
+                      <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Projects</span>
+                  @if (data().projects.length) {
+                    <span class="card__badge">{{ data().projects.length }}</span>
+                  }
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('projects')) {
+                  <div class="card__body">
+                    <app-entry-list-editor
+                      [items]="data().projects"
+                      [spec]="projectSpec"
+                      (itemsChange)="patchData({ projects: $event })" />
+                  </div>
+                }
+              </article>
+
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('languages')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M3.5 12h17" />
+                      <path d="M12 3.5c2.2 2.4 3.4 5.3 3.4 8.5s-1.2 6.1-3.4 8.5c-2.2-2.4-3.4-5.3-3.4-8.5S9.8 5.9 12 3.5z" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Languages</span>
+                  @if (data().languages.length) {
+                    <span class="card__badge">{{ data().languages.length }}</span>
+                  }
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('languages')) {
+                  <div class="card__body">
+                    @for (language of data().languages; track $index) {
+                      <div class="lang-row">
+                        <input class="field__input" type="text" placeholder="Language"
+                          [ngModel]="language.name"
+                          (ngModelChange)="updateLanguage($index, { name: $event })" />
+                        <label class="cv-sr-only" [for]="'lang-level-' + $index">
+                          Level for {{ language.name }}
+                        </label>
+                        <select class="field__input field__input--level" [id]="'lang-level-' + $index"
+                          [ngModel]="language.level"
+                          (ngModelChange)="updateLanguage($index, { level: +$event })">
+                          @for (level of [1, 2, 3, 4, 5]; track level) {
+                            <option [value]="level">{{ level }}</option>
+                          }
+                        </select>
+                        <button type="button" class="btn btn--ghost btn--danger btn--icon"
+                          aria-label="Remove language"
+                          (click)="removeLanguage($index)">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                        </button>
+                      </div>
+                    }
+                    <button type="button" class="btn btn--secondary btn--sm"
+                      (click)="addLanguage()">+ Add language</button>
+                  </div>
+                }
+              </article>
+
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('skills')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M13 3 5.8 13.4H11l-1 7.6 8-11H12.2z" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Skills</span>
+                  @if (data().skills.length) {
+                    <span class="card__badge">{{ data().skills.length }}</span>
+                  }
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('skills')) {
+                  <div class="card__body">
+                    <label class="field">
+                      <span class="field__label">One skill per line</span>
+                      <textarea class="field__input" rows="5"
+                        [ngModel]="linesToText(data().skills)"
+                        (ngModelChange)="patchData({ skills: textToLines($event) })"></textarea>
+                    </label>
+                  </div>
+                }
+              </article>
+
+              <article class="card">
+                <button type="button" class="card__head" (click)="toggleCard('certificates')">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="9" r="5.5" />
+                      <path d="M8.6 13.6 7.2 21l4.8-2.5 4.8 2.5-1.4-7.4" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Certificates</span>
+                  @if (data().certificates.length) {
+                    <span class="card__badge">{{ data().certificates.length }}</span>
+                  }
+                  <span class="card__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </span>
+                </button>
+                @if (isCardOpen('certificates')) {
+                  <div class="card__body">
+                    <label class="field">
+                      <span class="field__label">One certificate per line</span>
+                      <textarea class="field__input" rows="4"
+                        [ngModel]="linesToText(data().certificates)"
+                        (ngModelChange)="patchData({ certificates: textToLines($event) })"></textarea>
+                    </label>
+                  </div>
+                }
+              </article>
+            }
+
+            <!-- ---------- Style ---------- -->
+            @case ('style') {
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Accent colour</span>
+                </header>
+                <div class="card__body">
+                  <div class="swatches" role="radiogroup" aria-label="Accent colour">
+                    @for (colour of accentPalette; track colour) {
+                      <button
+                        type="button"
+                        class="swatch"
+                        role="radio"
+                        [attr.aria-checked]="design().accent === colour"
+                        [class.swatch--on]="design().accent === colour"
+                        [style.background]="colour"
+                        [attr.aria-label]="'Accent ' + colour"
+                        (click)="setDesign({ accent: colour })">
+                        <span aria-hidden="true">✓</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 19 19 5M9.5 5H19v9.5" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Font</span>
+                </header>
+                <div class="card__body">
+                  <div class="segmented" role="radiogroup" aria-label="Font">
+                    @for (font of fontOptions; track font.id) {
+                      <button type="button" class="segmented__item"
+                        role="radio" [attr.aria-checked]="design().font === font.id"
+                        [class.segmented__item--on]="design().font === font.id"
+                        [style.font-family]="font.stack"
+                        (click)="setDesign({ font: font.id })">{{ font.label }}</button>
+                    }
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 7V5h16v2M12 5v14M9 19h6" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Text size</span>
+                </header>
+                <div class="card__body">
+                  <div class="segmented" role="radiogroup" aria-label="Text size">
+                    @for (option of fontSizeOptions; track option.id) {
+                      <button type="button" class="segmented__item"
+                        role="radio" [attr.aria-checked]="design().fontSize === option.id"
+                        [class.segmented__item--on]="design().fontSize === option.id"
+                        (click)="setDesign({ fontSize: option.id })">{{ option.label }}</button>
+                    }
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M8 5H5v14h3M16 5h3v14h-3M12 5v14" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Spacing</span>
+                </header>
+                <div class="card__body">
+                  <div class="segmented" role="radiogroup" aria-label="Spacing">
+                    @for (option of spacingOptions; track option.id) {
+                      <button type="button" class="segmented__item"
+                        role="radio" [attr.aria-checked]="design().spacing === option.id"
+                        [class.segmented__item--on]="design().spacing === option.id"
+                        (click)="setDesign({ spacing: option.id })">{{ option.label }}</button>
+                    }
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h7" /></svg>
+                  </span>
+                  <span class="card__title">Name and job title</span>
+                </header>
+                <div class="card__body">
+                  <label class="field">
+                    <span class="field__label">Full name size</span>
+                    <select class="field__input" [ngModel]="design().nameSize" (ngModelChange)="setDesign({ nameSize: $event })">
+                      <option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Large</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field__label">Full name weight</span>
+                    <select class="field__input" [ngModel]="design().nameWeight" (ngModelChange)="setDesign({ nameWeight: $event })">
+                      <option value="regular">Regular</option><option value="medium">Medium</option><option value="bold">Bold</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field__label">Job title size</span>
+                    <select class="field__input" [ngModel]="design().titleSize" (ngModelChange)="setDesign({ titleSize: $event })">
+                      <option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Large</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field__label">Job title weight</span>
+                    <select class="field__input" [ngModel]="design().titleWeight" (ngModelChange)="setDesign({ titleWeight: $event })">
+                      <option value="regular">Regular</option><option value="medium">Medium</option><option value="bold">Bold</option>
+                    </select>
+                  </label>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 7h13M4 12h9M4 17h13M20 5v14m0 0-2.5-2.5M20 19l2.5-2.5" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Section order and visibility</span>
+                </header>
+                <div class="card__body">
+                  <ul class="order-list">
+                    @for (key of design().sectionOrder; track key) {
+                      <li class="order-item">
+                        <label class="order-item__name" style="display:flex; flex:1; flex-direction:column; gap:4px; min-width:90px;">
+                          <span>{{ sectionLabel(key) }}</span>
+                          <input class="field__input" type="text" maxlength="48"
+                            [attr.aria-label]="'Rename section ' + sectionLabel(key)"
+                            [ngModel]="design().sectionLabels[key]"
+                            (ngModelChange)="setSectionLabel(key, $event)" />
+                        </label>
+                        <span class="order-item__actions">
+                          <button type="button" class="btn btn--ghost btn--icon" aria-label="Move up"
+                            (click)="moveSection(key, -1)">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                          </button>
+                          <button type="button" class="btn btn--ghost btn--icon" aria-label="Move down"
+                            (click)="moveSection(key, 1)">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                          </button>
+                          <label class="toggle">
+                            <input type="checkbox" [checked]="!isHidden(key)"
+                              (change)="toggleSectionVisible(key)" />
+                            <span>{{ isHidden(key) ? 'Hidden' : 'Shown' }}</span>
+                          </label>
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </article>
+            }
+
+            <!-- ---------- Export ---------- -->
+            @case ('export') {
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Download</span>
+                </header>
+                <div class="card__body">
+                  <p class="hint">The PDF is rendered server-side from the same template, so it matches the preview.</p>
+                  <button type="button" class="btn btn--primary" [disabled]="isNew()" (click)="downloadPdf()">
+                    Download PDF
+                  </button>
+                  @if (isNew()) {
+                    <p class="hint">Save the CV first to enable the download.</p>
+                  }
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M3.5 12h17M12 3.5c2.2 2.4 3.4 5.3 3.4 8.5s-1.2 6.1-3.4 8.5c-2.2-2.4-3.4-5.3-3.4-8.5S9.8 5.9 12 3.5z" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Public link</span>
+                </header>
+                <div class="card__body">
+                  <label class="switch">
+                    <input type="checkbox" [checked]="doc().isPublic"
+                      (change)="patch({ isPublic: $any($event.target).checked })" />
+                    <span>Publish this CV</span>
+                  </label>
+
+                  @if (doc().isPublic && publicLink()) {
+                    <div class="link-row">
+                      <input class="field__input" type="text" readonly [value]="publicLink()" />
+                      <button type="button" class="btn btn--secondary" (click)="copyPublicLink()">Copy</button>
+                    </div>
+                    <p class="hint">Anyone with this link can view the CV without signing in.</p>
+                  }
+                </div>
+              </article>
+            }
+
+            <!-- ---------- Import ---------- -->
+            @case ('import') {
+              <article class="card">
+                <header class="card__head card__head--static">
+                  <span class="card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 15V4m0 0 4 4m-4-4-4 4M5 16v2.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V16" />
+                    </svg>
+                  </span>
+                  <span class="card__title">Import an existing resume</span>
+                </header>
+                <div class="card__body">
+                  <p class="hint">
+                    Upload a PDF, DOCX, DOC or TXT file (max 10 MB). Fields the file does not
+                    mention are left empty rather than guessed.
+                  </p>
+
+                  <label class="file-drop">
+                    <input type="file" accept=".pdf,.docx,.doc,.txt" (change)="onFileSelected($event)" />
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 16V5m0 0 4 4m-4-4-4 4M5 19h14" />
+                    </svg>
+                    <span>{{ importing() ? 'Reading…' : 'Choose a file' }}</span>
+                  </label>
+
+                  @if (importError(); as message) {
+                    <p class="field-error" role="alert">{{ message }}</p>
+                  }
+                </div>
+              </article>
+            }
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ---------- Right pane: live preview ---------- -->
+    <section class="ws__preview" aria-label="Live preview">
+      <div class="ws__preview-bar">
+        <span class="ws__preview-title">
+          <span class="ws__live-dot" aria-hidden="true"></span>
+          <span>Live preview</span>
+        </span>
+
+        <span class="ws__spacer"></span>
+
+        @if (overflows()) {
+          <span class="ws__chip ws__chip--warning">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Exceeds 1 page
+          </span>
+        }
+
+        <span class="ws__chip">A4</span>
+        <span class="ws__chip">{{ overflows() ? 'Multi-page' : '1 page' }}</span>
+
+        <div class="ws__zoom-controls">
+          <button type="button" class="ws__zoom-btn" (click)="zoomOut()" aria-label="Zoom out" title="Zoom out">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" class="ws__zoom-btn ws__zoom-btn--val" (click)="zoomFit()" title="Reset to auto-fit">
+            {{ zoom() }}%
+          </button>
+          <button type="button" class="ws__zoom-btn" (click)="zoomIn()" aria-label="Zoom in" title="Zoom in">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" class="ws__zoom-btn ws__zoom-btn--fit" (click)="zoomFit()" title="Fit to window">
+            Fit
+          </button>
+        </div>
+      </div>
+
+      <div class="ws__preview-canvas">
+        <app-cv-preview
+          #previewRef
+          [data]="data()"
+          [design]="design()"
+          [templateId]="doc().template"
+          [scaleOverride]="zoomOverride()"
+          (overflowChange)="overflows.set($event)" />
+
+        @if (isBlank()) {
+          <!-- A blank sheet has nothing to say for itself. This card says what
+               to do about it, floating over the page it is about. -->
+          <div class="ws__blank">
+            <span class="ws__blank-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 3.5h8.5L19 8v12.5H6z" />
+                <path d="M14 3.5V8h5M9 13h7M9 16.5h5" />
+              </svg>
+            </span>
+            <h2>This page is still blank</h2>
+            <p>
+              Start with your name on the left, load the demo content to see how a finished CV
+              looks, or bring in a resume you already have.
+            </p>
+            <div class="ws__blank-actions">
+              <button type="button" class="btn btn--primary" (click)="focusName()">
+                Start with your name
+              </button>
+              <button type="button" class="btn btn--secondary" (click)="loadDemo()">
+                Load demo content
+              </button>
+              <button type="button" class="btn btn--ghost" (click)="tab.set('import')">
+                Import a resume
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (toast(); as message) {
+    <p class="toast" role="status">{{ message }}</p>
+  }
+</div>

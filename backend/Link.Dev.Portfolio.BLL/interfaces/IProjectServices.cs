@@ -10,8 +10,9 @@ namespace Link.Dev.Profolie.BLL.interfaces
         Task<IReadOnlyList<GetAllProject>> GetAllAsync();
         Task<GetByIdProject> GetByIdAsync(int id);
         Task<IReadOnlyList<GetAllProject>> GetByUserIdAsync(string userId);
-        Task AddAsync(CreateProjectDto entity);
-        Task UpdateAsync(ProjectUpdateDto entity);
-        Task<bool> DeleteAsync(int id);
+        /// <param name="callerId">The authenticated user's id, taken from the token rather than the body.</param>
+        Task AddAsync(CreateProjectDto entity, string callerId);
+        Task UpdateAsync(ProjectUpdateDto entity, string callerId);
+        Task<bool> DeleteAsync(int id, string callerId);
     }
 }

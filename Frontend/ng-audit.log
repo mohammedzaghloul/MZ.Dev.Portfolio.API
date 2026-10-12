@@ -1,0 +1,264 @@
+
+> frontend@0.0.0 start
+> ng serve
+
+[33m❯[39m Building...
+[32m✔[39m Building...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m140.65 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.21 kB[39m[2m | [22m
+[32mchunk-XDY4SFIT.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m7.47 kB[39m[2m | [22m
+[32mchunk-QTTIZ4DW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.82 kB[39m[2m | [22m
+[32mchunk-7MIFELPW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.58 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m186.19 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-RU5Z7DM6.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.48 kB[39m[2m | [22m
+[32mchunk-3AZDDM2F.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m474.26 kB[39m[2m | [22m
+[32mchunk-S7BL23KN.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.38 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-NZB2IQD3.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.32 kB[39m[2m | [22m
+[32mchunk-IQ4TT3AU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m55.84 kB[39m[2m | [22m
+[32mchunk-P7CKHKMB.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.06 kB[39m[2m | [22m
+[32mchunk-ZJB4VZZF.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.81 kB[39m[2m | [22m
+[32mchunk-DWJAPVNZ.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-SKU42C62.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.06 kB[39m[2m | [22m
+[32mchunk-4LZKICZQ.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.25 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-5P33RUAW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+[32mchunk-ZF27HKDE.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m3.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m31.06 kB[39m[2m | [22m
+[32mchunk-FYKCVSJB.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m7.50 kB[39m[2m | [22m
+[32mchunk-DVNQJXGC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.86 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.29 kB[39m[2m | [22m
+[32mchunk-KL4VVQZC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.62 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-6ES3UY45.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.52 kB[39m[2m | [22m
+[32mchunk-J5NL3MGF.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m474.30 kB[39m[2m | [22m
+[32mchunk-GHGKANVO.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.42 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-SJMHVFT4.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.36 kB[39m[2m | [22m
+[32mchunk-GZYLEOYC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m55.88 kB[39m[2m | [22m
+[32mchunk-SZVEZXKO.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.10 kB[39m[2m | [22m
+[32mchunk-RBTXW7VO.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.84 kB[39m[2m | [22m
+[32mchunk-SN7I7PET.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-WMUZ5GVU.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.09 kB[39m[2m | [22m
+[32mchunk-TUTK5CYU.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.29 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-CQY7D6I4.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+[32mchunk-GEYB5DRW.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m3.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [67.494 seconds] - 2026-10-06T20:19:17.914Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4200[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/login").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/register").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/portfolio/1").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/project/1/1").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/profile/1").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/dashboard").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/cv/my-cvs").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[1m[31mERROR: Bad Request ("http://[::1]:4200/src/assets/data/skills-suggestions.json").
+Header "host" with value "[0000:0000:0000:0000:0000:0000:0000:0001]:4200" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [71.478 seconds] - 2026-10-06T20:21:19.381Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:251:32:
+[37m      251 │     this.resizeObserver.observe([32mthis.host()[37m.nativeElement);
+          ╵                                 [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:259:21:
+[37m      259 │       const hostEl = [32mthis.host()[37m.nativeElement;
+          ╵                      [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:308:32:
+[37m      308 │ ...nst measured = Math.round([32mthis.host()[37m.nativeElement.getBoundin...
+          ╵                              [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:312:4:
+[37m      312 │     [32mthis.host()[37m.nativeElement.innerHTML = '';
+          ╵     [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:316:38:
+[37m      316 │       google.accounts.id.renderButton([32mthis.host()[37m.nativeElement, {
+          ╵                                       [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:325:36:
+[37m      325 │     google.accounts.id.renderButton([32mthis.host()[37m.nativeElement, {
+          ╵                                     [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:344:36:
+[37m      344 │ ...t finalWidth = Math.round([32mthis.host()[37m.nativeElement.getBoundin...
+          ╵                              [32m~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [78.607 seconds] - 2026-10-06T20:22:54.055Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2554: Expected 0 arguments, but got 1.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:273:28:
+[37m      273 │           this.renderButton([32mhostEl[37m);
+          ╵                             [32m~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:316:32:
+[37m      316 │ ...nst measured = Math.round([32mthis.host()[37m.nativeElement.getBoundin...
+          ╵                              [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:320:4:
+[37m      320 │     [32mthis.host()[37m.nativeElement.innerHTML = '';
+          ╵     [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:324:38:
+[37m      324 │       google.accounts.id.renderButton([32mthis.host()[37m.nativeElement, {
+          ╵                                       [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:333:36:
+[37m      333 │     google.accounts.id.renderButton([32mthis.host()[37m.nativeElement, {
+          ╵                                     [32m~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2532: Object is possibly 'undefined'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/auth/google-signin/google-signin.component.ts:352:36:
+[37m      352 │ ...t finalWidth = Math.round([32mthis.host()[37m.nativeElement.getBoundin...
+          ╵                              [32m~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m                    [2m | [22m[36m140.65 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m                      [2m | [22m [36m28.21 kB[39m[2m | [22m
+[32mchunk-XDY4SFIT.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m7.47 kB[39m[2m | [22m
+[32mchunk-QTTIZ4DW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m5.82 kB[39m[2m | [22m
+[32mchunk-7MIFELPW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.58 kB[39m[2m | [22m
+[32mchunk-MYLDQKEC.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m   [2m | [22m[2m-[22m                         [2m | [22m[36m938 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m             [2m | [22m[1m186.19 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-RU5Z7DM6.js[39m   [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.48 kB[39m[2m | [22m
+[32mchunk-3AZDDM2F.js[39m   [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m474.26 kB[39m[2m | [22m
+[32mchunk-S7BL23KN.js[39m   [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.38 kB[39m[2m | [22m
+[32mchunk-QJAWTLXO.js[39m   [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.52 kB[39m[2m | [22m
+[32mchunk-6APYQPX5.js[39m   [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.32 kB[39m[2m | [22m
+[32mchunk-ZSXDFV6C.js[39m   [2m | [22m[2m-[22m                         [2m | [22m [36m55.89 kB[39m[2m | [22m
+[32mchunk-IMP4EEW6.js[39m   [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.06 kB[39m[2m | [22m
+[32mchunk-ZJB4VZZF.js[39m   [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.81 kB[39m[2m | [22m
+[32mchunk-DWJAPVNZ.js[39m   [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.40 kB[39m[2m | [22m
+[32mchunk-SKU42C62.js[39m   [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.06 kB[39m[2m | [22m
+[32mchunk-4LZKICZQ.js[39m   [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.25 kB[39m[2m | [22m
+[32mchunk-RLLZSABU.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.62 kB[39m[2m | [22m
+[32mchunk-5P33RUAW.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m4.04 kB[39m[2m | [22m
+[32mchunk-ZF27HKDE.js[39m   [2m | [22m[2m-[22m                         [2m | [22m  [36m3.80 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m               [2m | [22m [36m31.06 kB[39m[2m | [22m
+[32mchunk-FYKCVSJB.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m7.50 kB[39m[2m | [22m
+[32mchunk-DVNQJXGC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.86 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m                    [2m | [22m  [36m2.29 kB[39m[2m | [22m
+[32mchunk-KL4VVQZC.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.62 kB[39m[2m | [22m
+[32mchunk-ZY3V4EHK.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.56 kB[39m[2m | [22m
+[32mchunk-54EZUNS5.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m[36m972 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m          [2m | [22m[36m268 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-6ES3UY45.mjs[39m  [2m | [22m[2mcv-workspace-component[22m    [2m | [22m[36m977.52 kB[39m[2m | [22m
+[32mchunk-J5NL3MGF.mjs[39m  [2m | [22m[2mdashboard-component[22m       [2m | [22m[36m474.30 kB[39m[2m | [22m
+[32mchunk-GHGKANVO.mjs[39m  [2m | [22m[2mpublic-portfolio-component[22m[2m | [22m[36m160.42 kB[39m[2m | [22m
+[32mchunk-BD7PQNWZ.mjs[39m  [2m | [22m[2mpublic-site-component[22m     [2m | [22m [36m93.56 kB[39m[2m | [22m
+[32mchunk-MFY26ZXD.mjs[39m  [2m | [22m[2mregister-component[22m        [2m | [22m [36m62.36 kB[39m[2m | [22m
+[32mchunk-4ZJ25ZLA.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m55.93 kB[39m[2m | [22m
+[32mchunk-TQG6BHPO.mjs[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m55.10 kB[39m[2m | [22m
+[32mchunk-RBTXW7VO.mjs[39m  [2m | [22m[2mproject-details-component[22m [2m | [22m [36m44.84 kB[39m[2m | [22m
+[32mchunk-SN7I7PET.mjs[39m  [2m | [22m[2mauth-settings-component[22m   [2m | [22m [36m32.44 kB[39m[2m | [22m
+[32mchunk-WMUZ5GVU.mjs[39m  [2m | [22m[2mreset-password-component[22m  [2m | [22m [36m27.09 kB[39m[2m | [22m
+[32mchunk-TUTK5CYU.mjs[39m  [2m | [22m[2mverify-email-component[22m    [2m | [22m  [36m9.29 kB[39m[2m | [22m
+[32mchunk-4C54GLDD.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.66 kB[39m[2m | [22m
+[32mchunk-CQY7D6I4.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m4.08 kB[39m[2m | [22m
+[32mchunk-GEYB5DRW.mjs[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m3.83 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.014 seconds] - 2026-10-06T20:23:05.606Z
+
+Page reload sent to client(s).

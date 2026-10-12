@@ -1,56 +1,146 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { GoogleSigninComponent } from '../google-signin/google-signin.component';
+import { FacebookSigninComponent } from '../facebook-signin/facebook-signin.component';
+import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { OtpInputComponent } from '../otp-input/otp-input.component';
+import { extractApiError } from '../../../core/utils/api-error';
+
+/**
+ * Server policy, expressed as a single pattern so the form and the meter cannot
+ * drift apart: at least 8 characters, one uppercase letter, one digit, one symbol.
+ */
+const PASSWORD_RULES = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './register.component.html',
-  styles: []
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, GoogleSigninComponent, FacebookSigninComponent, SpinnerComponent, OtpInputComponent],
+  templateUrl: './register.component.html'
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-
-  ngOnInit(): void {
-    document.documentElement.dir = 'ltr';
-    document.documentElement.lang = 'en';
-  }
+  private readonly toast = inject(ToastService);
 
   readonly registerForm = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.maxLength(30)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-    confirmPassword: ['', [Validators.required]]
-  }, { validators: this.passwordMatchValidator });
+    // Matches the server policy exactly (IdentityServices): 8+ characters with an
+    // uppercase letter, a digit and a symbol. Previously the client demanded only
+    // 6 chars + a digit, so a user could satisfy the form and be rejected by the API.
+    password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(PASSWORD_RULES)]],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?[1-9]\d(?:[\s-]?\d){5,13}$/)]]
+  });
 
-  readonly errorMsg = signal<string | null>(null);
-  readonly successMsg = signal<string | null>(null);
+  readonly otpForm = this.fb.nonNullable.group({
+    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
+  });
+
   readonly isLoading = signal<boolean>(false);
+  readonly isResending = signal<boolean>(false);
   readonly showPassword = signal<boolean>(false);
-  readonly showConfirmPassword = signal<boolean>(false);
 
-  togglePasswordVisibility(field: 'password' | 'confirmPassword'): void {
-    if (field === 'password') {
-      this.showPassword.update((value) => !value);
-      return;
+  /**
+   * Mirrors the server's password rules so the strength meter can name exactly what
+   * is still missing instead of showing a vague "weak".
+   */
+  private readonly passwordChecks = [
+    { label: 'Use at least 8 characters.', test: (v: string) => v.length >= 8 },
+    { label: 'Add an uppercase letter.', test: (v: string) => /[A-Z]/.test(v) },
+    { label: 'Add a number.', test: (v: string) => /\d/.test(v) },
+    { label: 'Add a symbol.', test: (v: string) => /[^A-Za-z0-9]/.test(v) }
+  ];
+
+  /**
+   * Drives the four-segment meter. Reports the highest level whose rule is unmet so
+   * the label is always the next thing to do, and settles on "Strong" only when
+   * every rule passes.
+   */
+  readonly passwordStrength = computed(() => {
+    const value = this.passwordValue();
+
+    if (!value) {
+      return { level: 0, label: 'At least 8 characters, an uppercase letter, a number and a symbol.' };
     }
 
-    this.showConfirmPassword.update((value) => !value);
+    let unmet: string | null = null;
+
+    for (const check of this.passwordChecks) {
+      if (!check.test(value)) {
+        unmet = check.label;
+        break;
+      }
+    }
+
+    if (!unmet) {
+      return { level: 4, label: 'Strong password.' };
+    }
+
+    const passed = this.passwordChecks.filter((c) => c.test(value)).length;
+
+    // 1 of 4 rules met reads as "very weak" (danger), 3 of 4 as "almost there".
+    if (passed <= 1) return { level: 1, label: `Weak — ${unmet.toLowerCase()}` };
+
+    return { level: passed === 2 ? 2 : 3, label: unmet };
+  });
+
+  /** Bound from the template's (input) handler so the meter stays reactive. */
+  readonly passwordValue = signal<string>('');
+
+  onPasswordInput(event: Event): void {
+    this.passwordValue.set((event.target as HTMLInputElement).value);
   }
 
-  private passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
-    const password = control.get('password');
-    const confirmPassword = control.get('confirmPassword');
-    if (password && confirmPassword && password.value !== confirmPassword.value) {
-      confirmPassword.setErrors({ passwordMismatch: true });
-      return { passwordMismatch: true };
+  /**
+   * What the backend says is still pending after registration: "phone"
+   * (show the OTP boxes), "email" (show the check-your-inbox panel) or
+   * "both" (OTP boxes plus the email reminder).
+   */
+  readonly pendingVerification = signal<'phone' | 'email' | 'both' | null>(null);
+
+  /** Seconds left before "Resend code" becomes clickable again. */
+  readonly resendCooldown = signal<number>(0);
+  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
+
+  get showOtpVerification(): boolean {
+    const pending = this.pendingVerification();
+    return pending === 'phone' || pending === 'both';
+  }
+
+  get showEmailNotice(): boolean {
+    const pending = this.pendingVerification();
+    return pending === 'email' || pending === 'both';
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword.update((value) => !value);
+  }
+
+  private startResendCooldown(seconds = 60): void {
+    this.resendCooldown.set(seconds);
+    if (this.cooldownTimer) {
+      clearInterval(this.cooldownTimer);
     }
-    return null;
+    this.cooldownTimer = setInterval(() => {
+      const next = this.resendCooldown() - 1;
+      this.resendCooldown.set(Math.max(0, next));
+      if (next <= 0 && this.cooldownTimer) {
+        clearInterval(this.cooldownTimer);
+        this.cooldownTimer = null;
+      }
+    }, 1000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.cooldownTimer) {
+      clearInterval(this.cooldownTimer);
+    }
   }
 
   onSubmit(): void {
@@ -59,24 +149,128 @@ export class RegisterComponent implements OnInit {
       return;
     }
 
-    this.errorMsg.set(null);
-    this.successMsg.set(null);
     this.isLoading.set(true);
 
-    const { username, email, password, confirmPassword } = this.registerForm.value;
-    const registerDto = { userName: username, email, password, confirmPassword };
+    // getRawValue returns the concrete nonNullable types, so the trims below
+    // are safe without null checks.
+    const { username, email, password, phoneNumber } = this.registerForm.getRawValue();
+    const registerDto = {
+      userName: username.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+      // The server stores the number in normalised form (no +, spaces or dashes),
+      // and matches it back on the OTP lookup, so send it that way from the start.
+      phoneNumber: phoneNumber.trim().replace(/[\s-]/g, '')
+    };
 
     this.authService.register(registerDto).subscribe({
-      next: () => {
+      next: (res) => {
         this.isLoading.set(false);
-        this.successMsg.set('تم إنشاء الحساب بنجاح! جاري توجيهك لصفحة تسجيل الدخول...');
+
+        // The server returns a token directly when no verification channel is
+        // configured (degraded flow): the account is already active.
+        if (res && res.token) {
+          this.authService.saveToken(res.token, true);
+          this.toast.success(res.message || 'Your account is ready. Welcome aboard!');
+          this.router.navigate(['/dashboard']);
+          return;
+        }
+
+        // Otherwise the API tells us exactly what is still pending — show the
+        // matching next step instead of always assuming a WhatsApp OTP.
+        const pending: 'phone' | 'email' | 'both' = res?.pendingVerification ?? 'phone';
+        this.pendingVerification.set(pending);
+        this.otpForm.controls.code.reset();
+        this.toast.info(res.message || 'Account created! Complete the verification to continue.');
+        if (pending === 'phone' || pending === 'both') {
+          this.startResendCooldown();
+        }
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        // Identity errors arrive as a list ("Username 'x' is already taken",
+        // "Passwords must have at least one digit") — surface them all.
+        const message = extractApiError(err, 'Registration failed. Please review your details and try again.');
+        this.toast.error(message);
+      }
+    });
+  }
+
+  backToForm(): void {
+    this.pendingVerification.set(null);
+  }
+
+  onResendOtp(): void {
+    if (this.isResending() || this.resendCooldown() > 0) {
+      return;
+    }
+
+    this.isResending.set(true);
+
+    const phoneNumber = this.registerForm.controls.phoneNumber.value.trim().replace(/[\s-]/g, '');
+
+    this.authService.resendRegisterOtp(phoneNumber).subscribe({
+      next: (res) => {
+        this.isResending.set(false);
+        this.toast.success(res?.message || 'A new code has been sent.');
+        this.startResendCooldown();
+      },
+      error: (err) => {
+        this.isResending.set(false);
+        const message = extractApiError(err, 'Could not resend the code. Please try again.');
+        this.toast.error(message);
+        if (err?.status !== 429) {
+          this.startResendCooldown(30);
+        }
+      }
+    });
+  }
+
+  onVerifyOtp(): void {
+    if (this.otpForm.invalid) {
+      this.otpForm.markAllAsTouched();
+      return;
+    }
+
+    this.isLoading.set(true);
+
+    const phoneNumber = this.registerForm.controls.phoneNumber.value.trim().replace(/[\s-]/g, '');
+    const code = this.otpForm.controls.code.value;
+
+    this.authService.verifyPhone({ phoneNumber, code }).subscribe({
+      next: (res) => {
+        this.isLoading.set(false);
+        if (res?.token) {
+          this.authService.saveToken(res.token, true);
+        }
+        this.toast.success(res?.message || 'Phone verified. Welcome aboard!');
         setTimeout(() => {
-          this.router.navigate(['/login']);
+          this.router.navigate(['/dashboard']);
         }, 1500);
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMsg.set(err.error?.message || err.error?.title || 'فشل تسجيل الحساب. البريد الإلكتروني أو اسم المستخدم قد يكون مسجلاً بالفعل.');
+        const message = extractApiError(err, 'That code is invalid or expired. Request a new one.');
+        this.toast.error(message);
+      }
+    });
+  }
+
+  onResendVerificationEmail(): void {
+    if (this.isResending()) return;
+
+    this.isResending.set(true);
+
+    this.authService.sendVerificationEmail(this.registerForm.controls.email.value).subscribe({
+      next: (res) => {
+        this.isResending.set(false);
+        const message = res?.message || 'Verification email sent. Check your inbox.';
+        this.toast.success(message);
+      },
+      error: (err) => {
+        this.isResending.set(false);
+        const message = extractApiError(err, 'Could not send the verification email. Try again later.');
+        this.toast.error(message);
       }
     });
   }

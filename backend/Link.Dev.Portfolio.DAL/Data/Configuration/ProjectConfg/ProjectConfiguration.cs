@@ -20,6 +20,11 @@ namespace Link.Dev.Profolie.DAL.Data.Configuration.ProjectConfg
             builder.Property(p => p.Image)
                 .HasMaxLength(500);
 
+            // Stored as a comma-separated string: one extra nvarchar(max) column,
+            // no join table needed for a simple list of up to a handful of images.
+            builder.Property(p => p.Images)
+                .HasMaxLength(2000);
+
             builder.Property(p => p.UserId)
                 .IsRequired()
                 .HasMaxLength(450);

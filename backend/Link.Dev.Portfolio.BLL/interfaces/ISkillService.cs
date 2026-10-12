@@ -7,8 +7,8 @@ namespace Link.Dev.Profolie.BLL.interfaces
         Task<IReadOnlyList<SkillResponse>> GetAllAsync();
         Task<SkillResponse> GetByIdAsync(int id);
         Task<IReadOnlyList<SkillResponse>> GetByUserIdAsync(string userId);
-        Task<SkillResponse> AddAsync(CreateSkillDto dto);
-        Task UpdateAsync(UpdateSkillDto dto);
-        Task<bool> DeleteAsync(int id);
+        Task<SkillResponse> AddAsync(CreateSkillDto dto, string callerId);
+        Task UpdateAsync(UpdateSkillDto dto, string callerId);
+        Task<bool> DeleteAsync(int id, string callerId);
     }
 }

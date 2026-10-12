@@ -13,6 +13,10 @@ namespace Link.Dev.Profolie.BLL.Dto.ProjectDto
         public string? Link { get; set; }
         public string? Image { get; set; }
         public IFormFile? ImageFile { get; set; }
+        public List<IFormFile>? Images { get; set; }
+        public string? Videos { get; set; }
+        public bool VideosSpecified { get; set; }
+        public List<IFormFile>? VideoFiles { get; set; }
         public string? TechStack { get; set; }
         public string? GithubLink { get; set; }
         public DateTime? StartDate { get; set; }

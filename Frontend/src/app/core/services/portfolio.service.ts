@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { getPortfolioApiBaseUrl } from '../constants/api-url';
 
 @Injectable({
   providedIn: 'root'
@@ -8,15 +9,30 @@ import { Observable } from 'rxjs';
 export class PortfolioService {
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl = window.location.hostname === 'localhost' 
-    ? 'https://localhost:7208/api' 
-    : 'https://mz-dev-portfolio.runasp.net/api';
+  private readonly baseUrl = getPortfolioApiBaseUrl();
 
   readonly apiHost = this.baseUrl.replace('/api', '');
 
   // ── User Profile ──
+
+  /** Authenticated endpoint — resolves profile from JWT, never gets 404 due to stale userId */
+  getMyProfile(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/UserProfile/me`);
+  }
+
+  /** Public endpoint to load any user's profile by ID */
   getUserProfile(userId: string): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/UserProfile/${userId}`);
+  }
+
+  /** Public endpoint that accepts a raw id, userName, or profile slug */
+  getUserProfileByIdentifier(identifier: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/UserProfile/identifier/${encodeURIComponent(identifier)}`);
+  }
+
+  /** The showcase profile, used when /profile or /portfolio is opened without an id */
+  getDefaultProfile(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/UserProfile/default`);
   }
 
   updateUserProfile(formData: FormData): Observable<any> {
@@ -94,5 +110,20 @@ export class PortfolioService {
   // ── Attachment / Uploads ──
   uploadAttachment(formData: FormData): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/Attachment/upload`, formData);
+  }
+
+  // ── Visitor Messages (public contact form) ──
+  sendVisitorMessage(dto: { userId: string | null; name: string; email: string; subject: string; message: string }): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/Message`, dto);
+  }
+
+  getMyVisitorMessages(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/Message/mine`);
+  }
+
+  uploadCv(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<any>(`${this.baseUrl}/Cv/upload`, formData);
   }
 }

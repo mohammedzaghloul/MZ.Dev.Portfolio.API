@@ -1,12 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Link.Dev.Profolie.BLL.Dto.OAuth
 {
-    public class LoginResponse: Response
+    public class LoginResponse : Response<LoginDto>
     {
-        public string Token { get; set; } 
-        public DateTime Expiration { get; set; }
+        // Token and Expiration are already in Response<T>
     }
 }

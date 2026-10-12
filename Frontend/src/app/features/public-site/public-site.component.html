@@ -1,0 +1,244 @@
+<main class="site-shell" id="main-content">
+  <nav class="site-nav" aria-label="التنقل الرئيسي">
+    <a class="brand" routerLink="/">
+      <img src="/mz_favicon.png" width="34" height="34" alt="Mohammed Zaghloul logo" />
+      <span>محمد زغلول</span>
+    </a>
+
+    <div class="nav-links">
+      <a routerLink="/services" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: false }">الخدمات</a>
+      <a routerLink="/projects" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">المشاريع</a>
+      <a routerLink="/blog" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: false }">المقالات</a>
+      <a routerLink="/cv-builder" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">منشئ السيرة الذاتية</a>
+      <a routerLink="/contact" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">تواصل</a>
+      <a routerLink="/login" class="login-link">{{ is('cvBuilder') ? 'تسجيل الدخول' : 'Login' }}</a>
+    </div>
+  </nav>
+
+  <header class="hero-section" *ngIf="is('home')">
+    <span class="hero-subtitle">Backend .NET Developer</span>
+
+    <h1 class="hero-title">محمد زغلول</h1>
+
+    <p class="hero-description">
+      أطور Web APIs ولوحات تحكم ومواقع احترافية باستخدام
+      <span dir="ltr">ASP.NET Core</span>،
+      <span dir="ltr">Angular</span>،
+      <span dir="ltr">SQL Server</span>.
+    </p>
+
+    <div class="hero-actions">
+      <a routerLink="/projects" class="btn-primary">
+        شاهد أعمالي
+      </a>
+
+      <a routerLink="/contact" class="btn-outline">
+        تواصل معي
+      </a>
+    </div>
+  </header>
+
+  <aside class="service-highlight-card" *ngIf="is('home')" aria-label="ملخص الخبرات">
+    <h2>ASP.NET Core APIs</h2>
+    <p>JWT, EF Core, SQL Server, Clean Architecture</p>
+    <div class="panel-grid">
+      <div><b>API</b><small>Backend</small></div>
+      <div><b>UI</b><small>Angular</small></div>
+      <div><b>DB</b><small>SQL Server</small></div>
+    </div>
+  </aside>
+
+  <section class="page-hero projects-hero" *ngIf="is('projects')">
+    <p class="eyebrow">المشاريع</p>
+    <h1>نماذج عملية من Backend APIs وAngular Dashboards</h1>
+    <p>
+      أمثلة منظمة لأعمال مبنية حول ASP.NET Core وAngular وSQL Server، مع تركيز على الكود النظيف،
+      الصلاحيات، وتجربة إدارة عملية.
+    </p>
+    <div class="actions">
+      <a routerLink="/contact" class="btn btn-primary">ابدأ مشروعك معي</a>
+      <a routerLink="/services" class="btn btn-secondary">استعرض الخدمات</a>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="is('home')">
+    <div class="section-head">
+      <p class="eyebrow">الخدمات</p>
+      <h2>ما الذي يمكنني تنفيذه لمشروعك؟</h2>
+    </div>
+    <div class="card-grid">
+      <a class="service-card" *ngFor="let service of services" [routerLink]="service.link">
+        <i [class]="service.icon" aria-hidden="true"></i>
+        <h3>{{ service.title }}</h3>
+        <p>{{ service.text }}</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="is('home') || is('projects')">
+    <div class="section-head">
+      <p class="eyebrow">المشاريع</p>
+      <h2>نماذج من الأعمال</h2>
+    </div>
+    <div class="project-grid">
+      <article class="project-card" *ngFor="let project of projects">
+        <span>{{ project.stack }}</span>
+        <h3>{{ project.name }}</h3>
+        <p>{{ project.text }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="page-hero" *ngIf="is('services')">
+    <p class="eyebrow">خدماتي</p>
+    <h1>خدمات تطوير مواقع وواجهات وبرمجيات Backend</h1>
+    <p>أقدم حلول عملية تبدأ من API منظم، وتمتد إلى لوحة تحكم وموقع تعريفي أو Portfolio كامل.</p>
+  </section>
+
+  <section class="section" *ngIf="is('services')">
+    <div class="stack-list">
+      <a class="stack-item" *ngFor="let service of services; let i = index" [routerLink]="service.link">
+        <span>{{ i + 1 }}</span>
+        <div>
+          <h2>{{ service.title }}</h2>
+          <p>{{ service.text }}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="page-hero" *ngIf="is('backendApi')">
+    <p class="eyebrow">خدمة متخصصة</p>
+    <h1>تطوير Backend API باستخدام ASP.NET Core</h1>
+    <p>أقدم خدمة تطوير Web APIs منظمة وآمنة باستخدام ASP.NET Core وSQL Server وEntity Framework Core.</p>
+    <a routerLink="/contact" class="btn btn-primary">تواصل معي لتنفيذ API لمشروعك</a>
+  </section>
+
+  <section class="split-section" *ngIf="is('backendApi')">
+    <div>
+      <h2>مناسب لـ</h2>
+      <ul>
+        <li *ngFor="let item of backendFits">{{ item }}</li>
+      </ul>
+    </div>
+    <div>
+      <h2>ما الذي ستحصل عليه؟</h2>
+      <ul>
+        <li *ngFor="let item of backendIncludes">{{ item }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="page-hero" *ngIf="is('businessWebsite')">
+    <p class="eyebrow">موقع تعريفي</p>
+    <h1>تصميم موقع تعريفي سريع ومتجاوب</h1>
+    <p>موقع واضح يعرض خدماتك ويقود العميل للتواصل، مع صفحات عامة قابلة للفهرسة وتحسين SEO أساسي.</p>
+    <a routerLink="/contact" class="btn btn-primary">اطلب موقع تعريفي</a>
+  </section>
+
+  <section class="page-hero" *ngIf="is('portfolioWebsite')">
+    <p class="eyebrow">Portfolio</p>
+    <h1>تصميم Portfolio احترافي للمطورين والمصممين</h1>
+    <p>صفحة شخصية منظمة تعرض المهارات والمشاريع والخبرات وروابط التواصل بطريقة تساعد على الثقة والظهور في البحث.</p>
+    <a routerLink="/contact" class="btn btn-primary">اطلب Portfolio</a>
+  </section>
+
+  <section class="page-hero" *ngIf="is('blog')">
+    <p class="eyebrow">Blog</p>
+    <h1>مقالات عن ASP.NET Core وClean Architecture</h1>
+    <p>مقالات عملية تساعد العميل والمطور على فهم قيمة Backend المنظم في المشاريع الحديثة.</p>
+  </section>
+
+  <section class="section" *ngIf="is('blog')">
+    <div class="article-grid">
+      <a class="article-card" *ngFor="let article of articles" [routerLink]="article.link">
+        <h2>{{ article.title }}</h2>
+        <p>{{ article.summary }}</p>
+        <span>اقرأ المقال</span>
+      </a>
+    </div>
+  </section>
+
+  <article class="article-page" *ngIf="is('aspnetArticle')">
+    <p class="eyebrow">ASP.NET Core</p>
+    <h1>ما هو ASP.NET Core Web API ولماذا تحتاجه المشاريع الحديثة؟</h1>
+    <p>
+      API هو طبقة تسمح للتطبيقات والواجهات بالتواصل مع البيانات وقواعد العمل بشكل منظم. بدل ما تكون كل منطق المشروع داخل الواجهة، يتم وضعه في Backend واضح يمكن اختباره وتأمينه وتطويره.
+    </p>
+    <h2>لماذا يحتاج أي موقع أو تطبيق إلى Backend؟</h2>
+    <p>
+      Backend مسؤول عن تسجيل الدخول، الصلاحيات، حفظ البيانات، إرسال الإشعارات، إدارة الطلبات، وربط النظام بخدمات أخرى. وجود API جيد يجعل المشروع قابل للنمو بدل أن يبقى مجرد صفحات ثابتة.
+    </p>
+    <h2>مميزات ASP.NET Core</h2>
+    <p>
+      ASP.NET Core مناسب للمشاريع العملية لأنه سريع، قوي في إدارة الاعتمادية، يدعم Entity Framework Core، ويوفر أدوات ممتازة للتوثيق مثل Swagger.
+    </p>
+    <h2>مثال عملي</h2>
+    <p>
+      في مشروع Portfolio ديناميكي، يمكن للـ API إدارة المشاريع والمهارات والمقالات ورسائل التواصل، بينما تعرض Angular البيانات في صفحات عامة ولوحة تحكم.
+    </p>
+    <a routerLink="/contact" class="btn btn-primary">تواصل معي لو محتاج API</a>
+  </article>
+
+  <article class="article-page" *ngIf="is('cleanArticle')">
+    <p class="eyebrow">Clean Architecture</p>
+    <h1>لماذا أستخدم Clean Architecture في مشاريع ASP.NET Core؟</h1>
+    <p>
+      المشكلة في الكود العشوائي أنه يجعل أي تعديل بسيط مكلف. عندما تختلط قواعد العمل مع الوصول للبيانات ومع الـ Controllers، يصبح المشروع صعب الاختبار والصيانة.
+    </p>
+    <h2>يعني إيه Layers؟</h2>
+    <p>
+      تقسيم المشروع إلى طبقات مثل API وBLL وDAL يجعل كل جزء له مسؤولية واضحة. الـ API يستقبل الطلبات، BLL يحتوي منطق العمل، وDAL يتعامل مع قاعدة البيانات.
+    </p>
+    <h2>لماذا هذا أفضل؟</h2>
+    <p>
+      هذا التنظيم يجعل إضافة ميزة جديدة أو تغيير قاعدة البيانات أو تعديل قواعد العمل أسهل، لأن كل طبقة لا تعرف إلا ما تحتاجه فقط.
+    </p>
+    <h2>مثال من مشروع Portfolio</h2>
+    <p>
+      إدارة المشاريع والمقالات يمكن فصلها في Services وRepositories، بينما تظل Controllers خفيفة وواضحة. هذا يساعد على بناء API قابل للتوسع.
+    </p>
+    <a routerLink="/services/backend-api" class="btn btn-primary">اعرف خدمة Backend API</a>
+  </article>
+
+  <section class="page-hero" *ngIf="is('contact')">
+    <p class="eyebrow">Contact</p>
+    <h1>تواصل معي لتنفيذ مشروعك</h1>
+    <p>لو تحتاج Backend API أو Dashboard أو Portfolio أو موقع تعريفي، أرسل تفاصيل المشروع وسأرد عليك بخطة تنفيذ واضحة.</p>
+    <div class="contact-links">
+      <a href="mailto:mohammedzaghloul.dev@gmail.com"><i class="fas fa-envelope"></i> Email</a>
+      <a href="tel:+966551234567"><i class="fas fa-phone"></i> +966 55 123 4567</a>
+      <a href="https://wa.me/966551234567?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D9%85%20%D9%8A%D8%B1%D9%8A%D8%AF%20%D8%A3%D8%AD%D8%A8%20%D8%AA%D9%82%D8%A8%D9%8A%D9%84%20%D9%85%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A5%D8%AD%D8%AA%D9%8A%D8%A7%D8%AC%D9%8A%D8%A9" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> واتساب</a>
+      <a href="https://github.com/mohammedzaghloul" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a>
+      <a href="https://linkedin.com/in/mohammedzaghloul" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> LinkedIn</a>
+    </div>
+  </section>
+
+  <section class="page-hero cv-builder-hero" *ngIf="is('cvBuilder')" dir="rtl">
+    <p class="eyebrow">ميزة جديدة</p>
+    <h1>أنشئ سيرتك الذاتية باستخدام CV Builder</h1>
+    <p>أنشئ سيرة احترافية، حسّن توافقها مع ATS، ثم نزّلها بصيغة PDF. ابدأ من صفحة فارغة أو استورد سيرتك ودع الذكاء الاصطناعي يساعدك في استخراج بياناتها.</p>
+    <div class="actions">
+      <a routerLink="/cv/create" class="btn btn-primary">ابدأ إنشاء سيرتك</a>
+      <a routerLink="/cv/my-cvs" class="btn btn-secondary">سيرتي الذاتية</a>
+    </div>
+  </section>
+
+  <section class="section cv-builder-steps" *ngIf="is('cvBuilder')" dir="rtl" aria-label="خطوات إنشاء السيرة الذاتية">
+    <ol class="cv-flow">
+      <li *ngFor="let step of cvSteps">{{ step }}</li>
+    </ol>
+  </section>
+
+  <footer class="site-footer" aria-label="تذييل الموقع">
+    <div class="footer-inner">
+      <p>محمد زغلول</p>
+      <div class="footer-links">
+        <a routerLink="/contact">تواصل</a>
+        <a routerLink="/projects">المشاريع</a>
+        <a routerLink="/blog">المقالات</a>
+      </div>
+      <p>© 2026 محمد زغلول · جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+</main>

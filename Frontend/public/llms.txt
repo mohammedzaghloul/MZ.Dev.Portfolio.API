@@ -1,0 +1,32 @@
+# Mohammed Zaghloul Portfolio
+
+Mohammed Zaghloul Portfolio is a public website for a Backend .NET Developer offering ASP.NET Core API development, Angular dashboards, business websites, portfolio websites, and a CV Builder feature.
+
+## Summary
+
+This site serves public service pages, project examples, technical blog articles, contact information, and public developer portfolio pages. Agents may read and cite visible service descriptions, project descriptions, article content, skills, public contact links, and social links.
+
+## Key Public Pages
+
+- `/`: Public home page for Mohammed Zaghloul, Backend .NET Developer.
+- `/services`: Public services overview.
+- `/services/backend-api`: ASP.NET Core Backend API service page.
+- `/services/business-website`: Business website service page.
+- `/services/portfolio-website`: Portfolio website service page.
+- `/projects`: Public project examples.
+- `/blog`: Public technical articles list.
+- `/blog/aspnet-core-api`: Article about ASP.NET Core Web API.
+- `/blog/clean-architecture-aspnet-core`: Article about Clean Architecture in ASP.NET Core.
+- `/cv-builder`: Public CV Builder feature page.
+- `/contact`: Public contact page.
+- `/portfolio/{userId}`: Arabic public developer portfolio page.
+- `/profile/{userId}`: English public developer portfolio page.
+- `/project/{userId}/{projectId}`: Public project detail page with description, technologies, links, and media.
+
+## Private Pages
+
+- `/login`, `/register`, `/admin`, and `/dashboard` are account-management pages and should not be treated as public portfolio content.
+
+## Citation Guidance
+
+When citing this site, use the person's name, job title, service descriptions, project descriptions, article titles, listed skills, and public contact or social links shown on the page.

@@ -1,0 +1,138 @@
+<div class="list cv-builder-root">
+  <!-- ===== FlowCV Page Header ===== -->
+  <header class="list__header">
+    <div class="list__header-left">
+      <h1 class="list__title">Resumes</h1>
+      <p class="list__subtitle">
+        Create, edit and download your professional resumes.
+      </p>
+    </div>
+
+    <!-- Quick stats badge -->
+    <div class="list__header-stats">
+      <div class="stat-badge">
+        <span class="stat-badge__dot"></span>
+        <span class="stat-badge__text">{{ records.length }} {{ records.length === 1 ? 'Resume' : 'Resumes' }}</span>
+      </div>
+      @if (publicCount() > 0) {
+        <div class="stat-badge stat-badge--online">
+          <span class="stat-badge__dot stat-badge__dot--online"></span>
+          <span class="stat-badge__text">{{ publicCount() }} Published</span>
+        </div>
+      }
+    </div>
+  </header>
+
+  <!-- ===== FlowCV Card Grid ===== -->
+  <div class="grid">
+    <!-- 1. FlowCV "+ New Resume" Action Card -->
+    <button type="button" class="card card--create" aria-label="New resume — Start from scratch" (click)="create()">
+      <span class="card-create__inner">
+        <span class="card-create__icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </span>
+        <span class="card-create__title">New resume</span>
+        <span class="card-create__subtitle">Start from scratch</span>
+      </span>
+    </button>
+
+    <!-- 2. FlowCV "Import Resume" Action Card -->
+    <button type="button" class="card card--import" aria-label="Import resume — PDF, DOCX or TXT" (click)="importResume()">
+      <span class="card-create__inner">
+        <span class="card-create__icon card-create__icon--import">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </span>
+        <span class="card-create__title">Import resume</span>
+        <span class="card-create__subtitle">PDF, DOCX or TXT</span>
+      </span>
+    </button>
+
+    <!-- 3. Existing Resume Cards -->
+    @for (record of records; track record.id) {
+      <div class="card card--resume">
+        <!-- Document Canvas Preview -->
+        <div class="card__canvas" (click)="open(record)">
+          <div class="card__sheet">
+            <app-cv-preview
+              [data]="dataFor(record)"
+              [design]="designFor(record)"
+              [templateId]="$any(templateOf(record))"
+              [scaleOverride]="thumbScale" />
+          </div>
+
+          <!-- FlowCV Hover Overlay -->
+          <div class="card__hover-mask">
+            <button type="button" class="btn-hover-edit" (click)="$event.stopPropagation(); open(record)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              <span>Edit resume</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Footer: title + [meta · status  |  icon buttons] -->
+        <div class="card__details">
+          <h2 class="card__title" (click)="open(record)" [title]="record.title || 'Untitled Resume'">
+            {{ record.title || 'Untitled Resume' }}
+          </h2>
+
+          <div class="card__footer-row">
+            <!-- Left: date · status -->
+            <div class="card__meta">
+              <span class="card__time">
+                {{ record.updatedAt ? (record.updatedAt | date: 'MMM d, y') : 'Recent' }}
+              </span>
+              <span class="card__dot" aria-hidden="true">·</span>
+              <span class="card__status" [class.card__status--public]="record.isPublic">
+                {{ record.isPublic ? 'Public' : 'Private' }}
+              </span>
+            </div>
+
+            <!-- Right: action icons -->
+            <div class="card__actions">
+              <button type="button" class="action-icon-btn" title="Edit" (click)="open(record)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button type="button" class="action-icon-btn" title="Preview" (click)="preview(record)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+              @if (record.slug) {
+                <button type="button" class="action-icon-btn" title="Copy link" (click)="copyLink(record)">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  </svg>
+                </button>
+              }
+              <button
+                type="button"
+                class="action-icon-btn action-icon-btn--delete"
+                [title]="deleting === record.id ? 'Deleting…' : 'Delete'"
+                [disabled]="deleting === record.id"
+                (click)="remove(record)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

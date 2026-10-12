@@ -1,0 +1,114 @@
+/*
+ * The reference layout, with the design knobs exposed as CSS custom properties.
+ *
+ * Rule 5: with `DEFAULT_DESIGN` every `var()` below resolves to exactly the
+ * value hard-coded in the reference, so an untouched CV renders identically.
+ * The accent deliberately reaches only the name, the section headings and their
+ * borders — body copy, contact glyphs and the language dots stay black.
+ *
+ * `:where()` on the reset is load-bearing. Angular's emulated encapsulation
+ * rewrites `.page *` into `.page[_ng] *[_ng]`, which outranks every single-class
+ * rule below it and collapses the whole page's spacing. `:where()` contributes
+ * no specificity, so the reset ties with the rules that follow and loses to
+ * them, exactly as the reference behaved.
+ */
+:host { display: block; }
+
+.page-wrap {
+  --s: 1;
+  width: calc(794px * var(--s));
+  height: calc(1123px * var(--s));
+  overflow: hidden;
+}
+
+.page {
+  width: 794px;
+  height: 1123px;
+  box-sizing: border-box;
+  padding: 36px 34px;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  column-gap: 26px;
+  background: #fff;
+  color: #000;
+  font-family: var(--font, 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif);
+  font-size: var(--fs, 11.5px);
+  line-height: 1.35;
+  transform: scale(var(--s));
+  transform-origin: top left;
+  overflow: hidden;
+  /* Set by the editor's preview pane only. Printed and exported sheets keep the
+     flat, shadowless edge the reference has. */
+  box-shadow: var(--cv-page-shadow, none);
+
+  :where(*) { box-sizing: border-box; margin: 0; padding: 0; }
+}
+
+/*
+  The app's global stylesheet sets a display face on every h1-h4. The CV page is
+  printed on white paper with one typeface, so the headings take the template's
+  own font from `.page` — otherwise every heading in the preview renders in the
+  site's UI font and the preview stops matching the exported PDF.
+*/
+.name,
+.sec {
+  font-family: inherit;
+}
+
+.name {
+  font-size: var(--name-size, 29px);
+  font-weight: var(--name-weight, 700);
+  line-height: 1.1;
+  color: var(--accent, #000);
+}
+
+.job { font-size: var(--title-size, 21px); font-weight: var(--title-weight, 600); margin: 4px 0 16px; }
+
+.contact {
+  list-style: none;
+  margin-bottom: calc(18px * var(--gap, 1));
+  li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: calc(7px * var(--gap, 1));
+    word-break: break-word;
+  }
+  svg { width: 14px; height: 14px; flex: none; fill: #000; }
+}
+
+.sec {
+  font-size: 15px;
+  font-weight: 700;
+  padding-bottom: 3px;
+  margin: calc(16px * var(--gap, 1)) 0 calc(8px * var(--gap, 1));
+  border-bottom: 1.5px solid var(--accent, #000);
+  color: var(--accent, #000);
+  &.first { margin-top: 0; }
+}
+
+.item { margin-bottom: calc(10px * var(--gap, 1)); }
+.b { font-weight: 700; }
+
+.bullets {
+  list-style: disc;
+  padding-left: 14px;
+  li { margin-bottom: calc(2px * var(--gap, 1)); }
+}
+.main .bullets li { padding-left: 2px; }
+
+.lang {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: calc(7px * var(--gap, 1));
+}
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  i {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #d9d9d9;
+    &.on { background: #000; }
+  }
+}

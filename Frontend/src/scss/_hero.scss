@@ -1,0 +1,179 @@
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88vh;
+  padding-top: 120px;
+  padding-bottom: 40px;
+  position: relative;
+  gap: 40px;
+}
+
+.hero-content { flex: 1; max-width: 620px; }
+[dir="rtl"] .hero-content { text-align: right; }
+
+/* Greeting line above the name ("Hi, I'm") */
+.hero-greeting {
+  display: inline-block;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--accent2);
+  margin-bottom: 6px;
+}
+
+.hero-name {
+  font-size: 4.4rem;
+  line-height: 1.04;
+  margin-bottom: 14px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  color: #fff;
+}
+
+.hero-role {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 18px;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+}
+.hero-role::after {
+  content: '.';
+  color: var(--accent2);
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  margin-bottom: 28px;
+  line-height: 1.9;
+  max-width: 540px;
+}
+
+/* Compat: legacy gradient hero heading used by the marketing pages */
+.hero-title {
+  font-size: 4rem;
+  line-height: 1.06;
+  margin-bottom: 20px;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+.hero-title span,
+.hero-title.highlight-text {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; align-items: center; }
+
+.hero-image { flex: 1; display: flex; justify-content: center; align-items: center; }
+
+.image-wrapper {
+  position: relative;
+  width: 400px;
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: hero-float 7s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+/* Big radial glow circle behind the portrait (reference design) */
+.hero-glow-ring {
+  position: absolute;
+  inset: -70px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 45%, var(--accent-glow) 0%, rgba(var(--accent-rgb), 0.08) 45%, transparent 70%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+.hero-glow-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(var(--accent-rgb), 0.25);
+  animation: spin-slow 40s linear infinite;
+}
+.hero-glow-ring::after {
+  content: '';
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.18);
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.profile-avatar-image {
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(var(--accent-rgb), 0.35);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), 0 0 60px var(--accent-glow);
+  position: relative;
+  z-index: 1;
+}
+
+.profile-placeholder-fallback {
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--surface2), var(--surface));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6rem;
+  border: 3px solid rgba(var(--accent-rgb), 0.35);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), 0 0 60px var(--accent-glow);
+  position: relative;
+  z-index: 1;
+}
+
+.hero-social-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hero-social-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+.hero-social-icons {
+  display: flex;
+  gap: 10px;
+}
+.hero-social-link {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  transition: all 0.25s;
+  font-size: 1rem;
+}
+.hero-social-link:hover {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px var(--accent-glow);
+}

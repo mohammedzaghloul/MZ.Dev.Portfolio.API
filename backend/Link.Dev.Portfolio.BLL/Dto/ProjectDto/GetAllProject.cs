@@ -10,6 +10,8 @@ namespace Link.Dev.Profolie.BLL.Dto.ProjectDto
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
         public string? Image { get; set; }
+        public string? Images { get; set; }
+        public string? Videos { get; set; }
         public string? Link { get; set; }
         public string? TechStack { get; set; }
         public string? GithubLink { get; set; }

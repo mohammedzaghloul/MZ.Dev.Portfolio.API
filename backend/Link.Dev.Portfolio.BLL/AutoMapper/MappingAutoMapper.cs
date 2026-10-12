@@ -19,17 +19,25 @@ namespace Link.Dev.Profolie.BLL.AutoMapper
 
             // Project Mappings
             CreateMap<Project, GetAllProject>()
-                .ForMember(dest => dest.Image, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.Image));
+                .ForMember(dest => dest.Image, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.Image))
+                .ForMember(dest => dest.Images, opt => opt.MapFrom<string?>(src => src.Images))
+                .ForMember(dest => dest.Videos, opt => opt.MapFrom<string?>(src => src.Videos));
             CreateMap<GetAllProject, Project>();
 
             CreateMap<Project, GetByIdProject>()
-                .ForMember(dest => dest.Image, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.Image));
+                .ForMember(dest => dest.Image, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.Image))
+                .ForMember(dest => dest.Images, opt => opt.MapFrom<string?>(src => src.Images))
+                .ForMember(dest => dest.Videos, opt => opt.MapFrom<string?>(src => src.Videos));
             CreateMap<GetByIdProject, Project>();
 
             CreateMap<CreateProjectDto, Project>()
-                .ForMember(dest => dest.Image, opt => opt.Ignore());
+                .ForMember(dest => dest.Image, opt => opt.Ignore())
+                .ForMember(dest => dest.Images, opt => opt.Ignore())
+                .ForMember(dest => dest.Videos, opt => opt.Ignore());
             CreateMap<ProjectUpdateDto, Project>()
-                .ForMember(dest => dest.Image, opt => opt.Ignore());
+                .ForMember(dest => dest.Image, opt => opt.Ignore())
+                .ForMember(dest => dest.Images, opt => opt.Ignore())
+                .ForMember(dest => dest.Videos, opt => opt.Ignore());
 
             // Skill Mappings
             CreateMap<Skill, SkillResponse>().ReverseMap();
@@ -54,8 +62,10 @@ namespace Link.Dev.Profolie.BLL.AutoMapper
                 .ForMember(dest => dest.About, opt => opt.MapFrom(src => src.About))
                 .ForMember(dest => dest.Image, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.Image))
                 .ForMember(dest => dest.ResumeUrl, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.ResumeUrl))
+                .ForMember(dest => dest.IntroVideoUrl, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.IntroVideoUrl))
                 .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
-                .ForMember(dest => dest.Template, opt => opt.MapFrom(src => src.Template));
+                .ForMember(dest => dest.Template, opt => opt.MapFrom(src => src.Template))
+                .ForMember(dest => dest.Views, opt => opt.MapFrom(src => src.Views));
         }
     }
 }

@@ -1,1 +1,7 @@
-<router-outlet></router-outlet>
+<!-- Keyboard users had to Tab through the whole navbar on every page to reach the
+     content. This is the first focusable element and only becomes visible on focus. -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<app-loading-bar />
+<router-outlet />
+<app-toast-container />

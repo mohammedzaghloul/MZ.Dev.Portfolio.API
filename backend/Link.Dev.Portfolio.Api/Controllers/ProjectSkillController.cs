@@ -2,6 +2,7 @@ using Link.Dev.Profolie.BLL.Dto.ProjectSkillDto;
 using Link.Dev.Profolie.BLL.interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Link.Dev.Profolie.Api.Controllers
 {
@@ -15,6 +16,9 @@ namespace Link.Dev.Profolie.Api.Controllers
         {
             _projectSkillService = projectSkillService;
         }
+
+        /// <summary>Ownership is taken from the token; the service checks the target project belongs to it.</summary>
+        private string CallerId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
 
         // GET api/projectskill
         [HttpGet]
@@ -53,7 +57,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         [Authorize]
         public async Task<ActionResult<ProjectSkillResponse>> Create([FromBody] CreateProjectSkillDto dto)
         {
-            var created = await _projectSkillService.AddAsync(dto);
+            var created = await _projectSkillService.AddAsync(dto, CallerId);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
@@ -62,7 +66,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         [Authorize]
         public async Task<ActionResult> Delete(int id)
         {
-            await _projectSkillService.DeleteAsync(id);
+            await _projectSkillService.DeleteAsync(id, CallerId);
             return NoContent();
         }
     }

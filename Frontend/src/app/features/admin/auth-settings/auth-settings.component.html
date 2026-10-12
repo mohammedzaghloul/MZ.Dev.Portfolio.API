@@ -1,0 +1,98 @@
+<div class="settings-page">
+  <header class="settings-header">
+    <a routerLink="/dashboard" class="back-link">
+      <i class="fas fa-arrow-left"></i> Back to dashboard
+    </a>
+    <h1><i class="fas fa-user-shield"></i> Authentication Settings</h1>
+    <p class="subtitle">Choose how new accounts verify themselves and which mailbox sends site email.</p>
+  </header>
+
+  <div *ngIf="loading()" class="settings-card">
+    <span class="ld-ring"></span>
+    <span>Loading settings…</span>
+  </div>
+
+  <div *ngIf="!loading()" class="settings-card">
+    <section class="block">
+      <h2><i class="fas fa-mobile-screen"></i> Verification method</h2>
+      <p class="block-hint">Applies to new registrations. Existing accounts keep how they verified.</p>
+
+      <div class="options">
+        <label
+          *ngFor="let option of methods"
+          class="option"
+          [class.selected]="selectedMethod === option.value"
+        >
+          <input
+            type="radio"
+            name="verificationMethod"
+            [value]="option.value"
+            [(ngModel)]="selectedMethod"
+            [attr.aria-label]="option.label"
+          />
+          <span class="option-icon"><i [class]="option.icon"></i></span>
+          <span class="option-body">
+            <span class="option-label">{{ option.label }}</span>
+            <span class="option-desc">{{ option.description }}</span>
+          </span>
+          <span class="option-check"><i class="fas fa-check"></i></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><i class="fas fa-paper-plane"></i> Default sender email</h2>
+      <p class="block-hint">
+        Verification and password-reset emails are sent from this address.
+        Leave empty to use the address configured on the server.
+      </p>
+
+      <div class="input-wrap">
+        <input
+          type="email"
+          [(ngModel)]="defaultEmail"
+          placeholder="no-reply@example.com"
+          aria-label="Default sender email"
+        />
+        <i class="fas fa-envelope"></i>
+      </div>
+      <p class="field-note" *ngIf="defaultEmail && !defaultEmail.includes('@')">
+        This does not look like a valid email address.
+      </p>
+    </section>
+
+    <div class="summary">
+      <h3><i class="fas fa-circle-info"></i> Result</h3>
+      <p>
+        New users register with
+        <strong>{{ currentOption.label }}</strong>.
+        <ng-container *ngIf="selectedMethod === 'PhoneOtp'">
+          No phone number is requested and no confirmation email is sent.
+        </ng-container>
+        <ng-container *ngIf="selectedMethod === 'EmailLink'">
+          No WhatsApp OTP is sent and the phone number is optional.
+        </ng-container>
+        <ng-container *ngIf="selectedMethod === 'Both'">
+          Both the WhatsApp OTP and the email link are required.
+        </ng-container>
+      </p>
+    </div>
+
+    <div *ngIf="errorMsg()" class="form-error">
+      <i class="fas fa-circle-exclamation"></i> {{ errorMsg() }}
+    </div>
+    <div *ngIf="successMsg()" class="form-success">
+      <i class="fas fa-circle-check"></i> {{ successMsg() }}
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-primary btn-full"
+      (click)="save()"
+      [disabled]="saving()"
+    >
+      <span *ngIf="!saving()">Save settings <i class="fas fa-check"></i></span>
+      <span *ngIf="saving()" class="ld-ring"></span>
+    </button>
+  </div>
+</div>

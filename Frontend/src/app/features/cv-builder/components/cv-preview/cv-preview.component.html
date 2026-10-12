@@ -1,0 +1,19 @@
+<!--
+  The pane that hosts the sheet. It stretches to whatever the parent gives it and
+  reserves the token inset around the page so the A4 sheet never touches the
+  edge of the canvas.
+-->
+<div class="cv-preview">
+  @if (renderer(); as component) {
+    <div class="cv-preview__sheet">
+      <ng-container
+        *ngComponentOutlet="
+          component;
+          inputs: { data: data, design: design, scale: scale() }
+        "
+      />
+    </div>
+  } @else {
+    <p class="cv-preview__unavailable">This template is not available yet.</p>
+  }
+</div>

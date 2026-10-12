@@ -2,25 +2,31 @@ using Link.Dev.Profolie.BLL.Dto.SkillDto;
 using Link.Dev.Profolie.BLL.interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Link.Dev.Profolie.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class SkillController : ControllerBase
+    public class SkillController : PortfolioReadControllerBase
     {
         private readonly ISkillService _skillService;
 
-        public SkillController(ISkillService skillService)
+        public SkillController(ISkillService skillService, IUserProfileService userProfileService)
+            : base(userProfileService)
         {
             _skillService = skillService;
         }
 
-        // GET api/skill
+        /// <summary>Ownership is taken from the token, never from the request body.</summary>
+        private string CallerId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
+        // GET api/skill — current caller's skills
         [HttpGet]
+        [Authorize]
         public async Task<ActionResult<IReadOnlyList<SkillResponse>>> GetAll()
         {
-            var skills = await _skillService.GetAllAsync();
+            var skills = await _skillService.GetByUserIdAsync(CallerId);
             return Ok(skills);
         }
 
@@ -29,6 +35,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         public async Task<ActionResult<SkillResponse>> GetById(int id)
         {
             var skill = await _skillService.GetByIdAsync(id);
+            await EnsurePortfolioIsReadableAsync(skill.UserId);
             return Ok(skill);
         }
 
@@ -36,6 +43,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<IReadOnlyList<SkillResponse>>> GetByUserId(string userId)
         {
+            await EnsurePortfolioIsReadableAsync(userId);
             var skills = await _skillService.GetByUserIdAsync(userId);
             return Ok(skills);
         }
@@ -45,7 +53,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         [Authorize]
         public async Task<ActionResult<SkillResponse>> Create([FromBody] CreateSkillDto dto)
         {
-            var created = await _skillService.AddAsync(dto);
+            var created = await _skillService.AddAsync(dto, CallerId);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
@@ -57,7 +65,7 @@ namespace Link.Dev.Profolie.Api.Controllers
             if (id != dto.Id)
                 return BadRequest("ID mismatch.");
 
-            await _skillService.UpdateAsync(dto);
+            await _skillService.UpdateAsync(dto, CallerId);
             return NoContent();
         }
 
@@ -66,7 +74,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         [Authorize]
         public async Task<ActionResult> Delete(int id)
         {
-            await _skillService.DeleteAsync(id);
+            await _skillService.DeleteAsync(id, CallerId);
             return NoContent();
         }
     }

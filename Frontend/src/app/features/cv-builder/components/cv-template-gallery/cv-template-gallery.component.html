@@ -1,0 +1,96 @@
+<div class="gallery cv-builder-root">
+  <!-- Hero header -->
+  <header class="gallery__head">
+    <div class="gallery__head-inner">
+      <div class="gallery__hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="gallery__title">Choose a template</h1>
+        <p class="gallery__subtitle">
+          Pick a starting point — every section, style and colour can be changed afterwards.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <ul class="gallery__grid">
+    @for (id of available; track id) {
+      <li class="tile">
+        <div class="tile__thumb">
+          <app-cv-preview
+            [data]="sample"
+            [design]="design"
+            [templateId]="id"
+            [scaleOverride]="thumbScale" />
+          <div class="tile__overlay">
+            <button type="button" class="tile__use-btn" (click)="use(id)">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3v10M3 8h10"/>
+              </svg>
+              Use this template
+            </button>
+          </div>
+        </div>
+
+        <div class="tile__body">
+          <div class="tile__info">
+            <h2 class="tile__name">{{ info[id].name }}</h2>
+            <p class="tile__desc">{{ info[id].description }}</p>
+          </div>
+          <button type="button" class="btn btn--primary tile__btn" (click)="use(id)">
+            Use template
+          </button>
+        </div>
+      </li>
+    }
+
+    <!-- Import card: bring an existing resume rather than start blank. -->
+    <li class="tile tile--import">
+      <div class="tile__thumb tile__thumb--import" aria-hidden="true">
+        <div class="tile__import-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="10" fill="var(--cv-primary-tint)"/>
+            <path d="M24 14v14m0 0-5-5m5 5 5-5" stroke="var(--cv-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 32v3a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-3" stroke="var(--cv-primary)" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="tile__import-label">PDF · DOCX · TXT</p>
+      </div>
+
+      <div class="tile__body">
+        <div class="tile__info">
+          <h2 class="tile__name">Import existing resume</h2>
+          <p class="tile__desc">Upload a file and let AI extract your information — edit what it finds.</p>
+        </div>
+        <button type="button" class="btn btn--secondary tile__btn" (click)="importChosen.emit()">
+          Choose a file
+        </button>
+      </div>
+    </li>
+
+    @for (id of reserved; track id) {
+      <li class="tile tile--reserved">
+        <div class="tile__thumb tile__thumb--empty" aria-hidden="true">
+          <div class="tile__coming-soon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>Coming soon</span>
+          </div>
+        </div>
+        <div class="tile__body">
+          <div class="tile__info">
+            <h2 class="tile__name">{{ info[id].name }}</h2>
+            <p class="tile__desc">{{ info[id].description }}</p>
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+</div>
