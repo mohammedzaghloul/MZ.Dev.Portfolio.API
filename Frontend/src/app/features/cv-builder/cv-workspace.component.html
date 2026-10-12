@@ -83,7 +83,7 @@
           id="cv-title"
           class="ws__title"
           type="text"
-          placeholder="Untitled Resume"
+          placeholder="Untitled resume"
           [ngModel]="doc().title"
           (ngModelChange)="patch({ title: $event })" />
 
@@ -203,10 +203,7 @@
        guidance that applies regardless of which tab or pane is open. -->
   @if (completeness().percent < 100) {
     <div class="ws__complete" role="status">
-      <div class="ws__complete-head">
-        <span class="ws__complete-label">Resume completeness</span>
-        <span class="ws__complete-pct">{{ completeness().percent }}%</span>
-      </div>
+      <span class="ws__complete-label">Resume</span>
       <div
         class="ws__complete-track"
         role="progressbar"
@@ -216,8 +213,9 @@
         [attr.aria-label]="'Resume completeness ' + completeness().percent + ' percent'">
         <div class="ws__complete-fill" [style.width.%]="completeness().percent"></div>
       </div>
+      <span class="ws__complete-pct">{{ completeness().percent }}%</span>
       @if (completenessHint(); as hint) {
-        <p class="ws__complete-hint">{{ hint }}</p>
+        <span class="ws__complete-hint">{{ hint }}</span>
       }
     </div>
   } @else {
@@ -277,37 +275,37 @@
                   <div class="card__body">
                     <label class="field">
                       <span class="field__label">Full name</span>
-                      <input #nameInput class="field__input" type="text" placeholder="Who are you?"
+                      <input #nameInput class="field__input" type="text" placeholder="Full name"
                         [ngModel]="data().fullName"
                         (ngModelChange)="patchData({ fullName: $event })" />
                     </label>
                     <label class="field">
                       <span class="field__label">Job title</span>
-                      <input class="field__input" type="text" placeholder="Backend Developer"
+                      <input class="field__input" type="text" placeholder="e.g. Frontend Developer"
                         [ngModel]="data().title"
                         (ngModelChange)="patchData({ title: $event })" />
                     </label>
                     <label class="field">
                       <span class="field__label">Email</span>
-                      <input class="field__input" type="email" placeholder="you@example.com"
+                      <input class="field__input" type="email" placeholder="name@email.com"
                         [ngModel]="data().email"
                         (ngModelChange)="patchData({ email: $event })" />
                     </label>
                     <label class="field">
                       <span class="field__label">Phone</span>
-                      <input class="field__input" type="text" placeholder="+20 100 000 0000"
+                      <input class="field__input" type="text" placeholder="+00 000 000 0000"
                         [ngModel]="data().phone"
                         (ngModelChange)="patchData({ phone: $event })" />
                     </label>
                     <label class="field">
                       <span class="field__label">Location</span>
-                      <input class="field__input" type="text" placeholder="Cairo, Egypt"
+                      <input class="field__input" type="text" placeholder="City, Country"
                         [ngModel]="data().location"
                         (ngModelChange)="patchData({ location: $event })" />
                     </label>
                     <label class="field">
                       <span class="field__label">LinkedIn</span>
-                      <input class="field__input" type="text" placeholder="linkedin.com/in/you"
+                      <input class="field__input" type="text" placeholder="linkedin.com/in/username"
                         [ngModel]="data().linkedin" (ngModelChange)="patchData({ linkedin: $event })" />
                     </label>
                   </div>
@@ -321,7 +319,7 @@
                     <label class="field">
                       <span class="field__label">Profile summary</span>
                       <textarea class="field__input" rows="5"
-                        placeholder="A short professional summary"
+                        placeholder="A short summary of who you are and what you do"
                         [ngModel]="data().summary"
                         (ngModelChange)="patchData({ summary: $event })"></textarea>
                     </label>
@@ -371,7 +369,7 @@
                   <div class="card__body">
                     @for (language of data().languages; track $index) {
                       <div class="lang-row">
-                        <input class="field__input" type="text" placeholder="Language"
+                        <input class="field__input" type="text" placeholder="e.g. English"
                           [ngModel]="language.name"
                           (ngModelChange)="updateLanguage($index, { name: $event })" />
                         <label class="cv-sr-only" [for]="'lang-level-' + $index">
