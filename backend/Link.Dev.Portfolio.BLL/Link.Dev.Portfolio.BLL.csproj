@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
@@ -34,4 +34,14 @@
     <ProjectReference Include="..\Link.Dev.Portfolio.DAL\Link.Dev.Portfolio.DAL.csproj" />
   </ItemGroup>
 
+
+  <!-- Both interfaces/IAttachmentService.cs and interfaces/Upload/IAttachmentService.cs
+       declare namespace ...interfaces.Upload, so compiling both is a CS0101 duplicate.
+       This has been in the repository since the initial commit. The file under
+       interfaces/Upload/ is the older, shorter contract; the implementation in
+       Services/Upload/AttachmentService.cs matches the one at interfaces/.
+       The stale copy is kept on disk rather than deleted; it is not compiled. -->
+  <ItemGroup>
+    <Compile Remove="interfaces\Upload\IAttachmentService.cs" />
+  </ItemGroup>
 </Project>
