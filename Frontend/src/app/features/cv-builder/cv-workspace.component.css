@@ -1479,11 +1479,63 @@ textarea.field__input {
    bar stays put and the panes give up their own scrolling at that point.
    ------------------------------------------------------------------ */
 @media (max-width: 900px) {
+  /* ---------- Mobile pane switch ----------
+     Stacking both panes means the preview sits a full screen below the editor,
+     so the one thing you check after every keystroke is never on screen. The
+     switch keeps exactly one pane visible and sized to the viewport. */
+  .ws__viewswitch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--cv-space-1);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: var(--cv-space-2) var(--cv-space-3);
+    background: var(--cv-surface);
+    border-bottom: 1px solid var(--cv-border);
+  }
+
+  .ws__viewswitch-btn {
+    /* 44px minimum target: this is a thumb control. */
+    min-height: 44px;
+    padding: var(--cv-space-2) var(--cv-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--cv-radius-sm);
+    background: transparent;
+    color: var(--cv-text-muted);
+    font: inherit;
+    font-size: var(--cv-fs-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--cv-transition-fast), color var(--cv-transition-fast);
+  }
+
+  .ws__viewswitch-btn.is-active {
+    background: var(--cv-primary-tint);
+    border-color: var(--cv-primary);
+    color: var(--cv-text);
+  }
+
   .ws__body {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* One pane at a time. The hidden pane is removed from the layout rather than
+     just made transparent, so it cannot be reached by tabbing. */
+  .ws__body--previewing .ws__form,
+  .ws__form:has(+ .ws__preview) {
+    min-height: 0;
+  }
+
+  .ws__body--previewing .ws__form {
+    display: none;
+  }
+
+  .ws__body:not(.ws__body--previewing) .ws__preview {
+    display: none;
   }
 
   .ws__form {
@@ -1537,5 +1589,79 @@ textarea.field__input {
   .ws__step-tab {
     flex: 1 1 auto;
     justify-content: center;
+  }
+}
+
+/* ==================================================================
+   Completeness indicator
+
+   Hidden on mobile: the pane switch already owns that row there, and a
+   percentage is a desktop-scale cue rather than a phone one.
+   ================================================================== */
+
+/* Declared here so it is display:none until the mobile media query opts
+   it back in. */
+.ws__viewswitch {
+  display: none;
+}
+
+.ws__complete {
+  padding: var(--cv-space-2) var(--cv-space-4);
+  border-bottom: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+}
+
+.ws__complete-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cv-space-3);
+  margin-bottom: 6px;
+}
+
+.ws__complete-label {
+  font-size: var(--cv-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cv-text-muted);
+}
+
+.ws__complete-pct {
+  font-size: var(--cv-fs-xs);
+  font-weight: 700;
+  color: var(--cv-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws__complete-track {
+  height: 6px;
+  border-radius: var(--cv-radius-pill);
+  background: var(--cv-surface-sunken);
+  overflow: hidden;
+}
+
+.ws__complete-fill {
+  height: 100%;
+  border-radius: inherit;
+  /* --cv-primary-solid, not --cv-primary: this is a filled bar, and the
+     solid variant is the one validated against the dark surfaces. */
+  background: var(--cv-primary-solid);
+  transition: width var(--cv-transition);
+}
+
+.ws__complete-hint {
+  margin: 6px 0 0;
+  font-size: var(--cv-fs-xs);
+  color: var(--cv-text-muted);
+}
+
+.ws__complete--done {
+  font-size: var(--cv-fs-xs);
+  color: var(--cv-success);
+}
+
+@media (max-width: 900px) {
+  .ws__complete {
+    display: none;
   }
 }

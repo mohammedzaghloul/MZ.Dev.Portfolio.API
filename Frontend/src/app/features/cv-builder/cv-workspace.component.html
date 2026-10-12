@@ -174,7 +174,59 @@
   </header>
 
   <!-- ================= Body ================= -->
-  <div class="ws__body">
+
+  <!-- Mobile pane switch. Both panes are always in the DOM, so switching is a
+       class flip rather than a re-render and the preview keeps its zoom. The
+       stylesheet hides this bar on desktop, where both panes are visible. -->
+  <div class="ws__viewswitch" role="tablist" aria-label="Editor panes">
+    <button
+      type="button"
+      role="tab"
+      class="ws__viewswitch-btn"
+      [class.is-active]="mobileView() === 'edit'"
+      [attr.aria-selected]="mobileView() === 'edit'"
+      (click)="setMobileView('edit')">
+      Edit
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ws__viewswitch-btn"
+      [class.is-active]="mobileView() === 'preview'"
+      [attr.aria-selected]="mobileView() === 'preview'"
+      (click)="setMobileView('preview')">
+      Preview
+    </button>
+  </div>
+
+  <!-- Completeness. Sits above the two panes because it is the one piece of
+       guidance that applies regardless of which tab or pane is open. -->
+  @if (completeness().percent < 100) {
+    <div class="ws__complete" role="status">
+      <div class="ws__complete-head">
+        <span class="ws__complete-label">Resume completeness</span>
+        <span class="ws__complete-pct">{{ completeness().percent }}%</span>
+      </div>
+      <div
+        class="ws__complete-track"
+        role="progressbar"
+        [attr.aria-valuenow]="completeness().percent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-label]="'Resume completeness ' + completeness().percent + ' percent'">
+        <div class="ws__complete-fill" [style.width.%]="completeness().percent"></div>
+      </div>
+      @if (completenessHint(); as hint) {
+        <p class="ws__complete-hint">{{ hint }}</p>
+      }
+    </div>
+  } @else {
+    <p class="ws__complete ws__complete--done" role="status">
+      Your resume has every recommended section filled in.
+    </p>
+  }
+
+  <div class="ws__body" [class.ws__body--previewing]="mobileView() === 'preview'">
     <!-- ---------- Left pane ---------- -->
     <section class="ws__form" aria-label="CV editor">
       @if (loading()) {

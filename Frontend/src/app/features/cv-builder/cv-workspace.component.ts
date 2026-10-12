@@ -328,6 +328,54 @@ export class CvWorkspaceComponent implements OnInit {
   readonly data = computed(() => this.doc().data);
 
   /**
+   * Which pane the mobile layout is showing.
+   *
+   * Below 900px the two panes stack, which means the editor can push the preview
+   * an entire screen away - and the preview is the thing people check after
+   * every edit. A segmented switch keeps one of the two on screen at all times
+   * instead of leaving both to share the scroll.
+   *
+   * Only rendered by the stylesheet inside the mobile media query; on desktop
+   * both panes are visible and this value is simply unused.
+   */
+  readonly mobileView = signal<'edit' | 'preview'>('edit');
+  readonly setMobileView = (view: 'edit' | 'preview') => this.mobileView.set(view);
+
+  /**
+   * How much of the resume is filled in, as 0-100.
+   *
+   * Deliberately counts only fields a recruiter actually looks for. The goal is
+   * "is this worth showing", not a score that nags the user over a missing
+   * LinkedIn URL. Each item is one part of the whole, so filling four of the
+   * eight reads 50% rather than 44%.
+   */
+  readonly completeness = computed(() => {
+    const d = this.data();
+    const has = (v: unknown) => typeof v === 'string' ? v.trim().length > 0 : Array.isArray(v) ? v.length > 0 : !!v;
+    const parts = [
+      has(d.fullName), has(d.title), has(d.email), has(d.phone),
+      has(d.summary), d.experience.length > 0, d.education.length > 0,
+      d.skills.length > 0,
+    ];
+    const filled = parts.filter(Boolean).length;
+    return { filled, total: parts.length, percent: Math.round((filled / parts.length) * 100) };
+  });
+
+  /** The first unfilled field worth calling out, shown next to the percentage. */
+  readonly completenessHint = computed(() => {
+    const d = this.data();
+    const has = (v: unknown) => typeof v === 'string' ? v.trim().length > 0 : Array.isArray(v) ? v.length > 0 : !!v;
+    if (!has(d.fullName)) return 'Add your name to get started';
+    if (!has(d.title)) return 'Add a job title';
+    if (!has(d.email)) return 'Add an email so recruiters can reach you';
+    if (!has(d.summary)) return 'Add a short summary';
+    if (!d.experience.length) return 'Add at least one role';
+    if (!d.education.length) return 'Add your education';
+    if (!d.skills.length) return 'Add your skills';
+    return null;
+  });
+
+  /**
    * True while nothing has been typed into the document.
    *
    * The page renders as an empty white sheet in that state, which reads as a
