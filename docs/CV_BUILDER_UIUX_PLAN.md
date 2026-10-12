@@ -1,8 +1,38 @@
 # CV Builder — UI/UX plan (FlowCV-style, site palette)
 
-Status: **Phase 1 (discovery) complete.** Phases 2+ are blocked — see *Blockers*.
+Status: **Phase 2 complete** (tokens remapped to the site palette, dashboard
+de-duplicated and rebranded). Phases 3+ pending.
 
-## Blockers (need a decision before Phase 2)
+## Decisions taken
+
+### Git — resolved by forensics, not by repair
+
+`Portfolio-recovered\.git` was unrecoverable in place, so the work moved to a
+fresh repository rather than rewriting anything:
+
+- `M:\Courses\Portfolio\.git` was found **intact** (HEAD, config, objects, refs,
+  index all present; 2 packs). It registers `H:/All-Project/Portfolio-recovered`
+  at commit `371b437 [feature/cv-builder-rebuild]` and carries the remote
+  `https://github.com/mohammedzaghloul/MZ.Dev.PortfolioAPI.git`.
+- `H:\All-Project\API\Portfolio\.git` holds only `gk\config` (83 bytes) — a
+  third-party git GUI's branch-access marker, not git internals. No HEAD, config,
+  objects, refs or packed-refs remain there.
+- Four bundles (~62 MB, 10/11) sit in `H:\All-Project\_backup\`.
+
+Working repository: **`H:\All-Project\Portfolio-v2`**, cloned from the remote,
+branch `feature/cv-builder-uiux` created from `feature/cv-builder-rebuild`.
+Nothing was pushed. A bundle is written to `_backup` after each phase.
+
+### Theming — option (a): map to `:root`, dark only
+
+The CV Builder's application chrome uses the site's `:root` variables and does
+**not** follow the portfolio themes. This matches the existing decision in
+`theme.service.ts` rather than working against it. The brief's theme names are
+ignored; there is no light mode in this codebase, so neither is one here.
+
+The resume itself is untouched: white A4 paper, black text, unchanged templates.
+
+## Blockers (resolved — kept for the record)
 
 **1. Git is unusable in this worktree — no branch, no commits.**
 `Portfolio-recovered\.git` is a file pointing at
@@ -67,30 +97,50 @@ Consequences:
 - **Below 900px**: bottom segmented `Edit | Preview` switch, 44px targets.
 - RTL-ready via logical properties; all strings in one constants file.
 
-## Token mapping (proposal — Phase 2)
+## Token mapping (implemented — Phase 2)
 
-Map CV Builder tokens onto the site's `:root` variables. The builder then
-inherits the site palette and switches with it whenever `:root` changes.
+`cv-builder.tokens.css` now maps onto the site's `:root` variables, with a
+literal fallback on each so the feature still renders if a variable is absent.
+No component stylesheet contains a colour literal any more.
 
-| CV Builder token | Site variable | Value (default) | Contrast on surface |
+| CV Builder token | Site variable | Value (default) | Contrast |
 |---|---|---|---|
 | `--cv-bg` | `--bg` | `#020B16` | — |
 | `--cv-surface` | `--surface` | `#071827` | — |
 | `--cv-surface-sunken` | `--surface2` | `#0B2033` | — |
+| `--cv-surface-hover` | `--surface3` | `#102B43` | — |
 | `--cv-border` | `--border` | `#15334D` | — |
 | `--cv-text` | `--text` | `#F3F8FF` | 18.6:1 on `--bg` (AAA) |
-| `--cv-text-muted` | `--muted` | `#748DA4` | 5.7:1 on `--bg` (AA) |
-| `--cv-primary` | `--accent` | `#078BFF` | 5.2:1 on `--surface` (AA) |
-| `--cv-primary-soft` | `rgba(var(--accent-rgb), .12)` | from `7,139,255` | — |
-| `--cv-danger` | `--danger` | `#F87171` | needs checking |
+| `--cv-text-muted` | `--muted` | `#748DA4` | 5.71:1 on `--bg` (AA) |
+| `--cv-text-dim` | `--text-dim` | `#A9BED2` | — |
+| `--cv-primary` | `--accent` | `#078BFF` | 5.23:1 on `--surface` (AA) |
+| `--cv-primary-hover` | `--accent2` | `#35B9FF` | — |
+| `--cv-primary-soft` / `-tint` | `--accent-rgb` | `7,139,255` | — |
+| `--cv-danger` | `--danger` | `#F87171` | — |
+| `--cv-canvas` | *(no site token)* | `#0B131C` | preview desk, desaturated so it cannot compete with the resume accent |
 
-### Contrast fix required
-`#078BFF` with **white text = 3.42:1**, which fails WCAG AA for normal text
-(needs 4.5:1) and only passes the 3:1 large-text bar. Primary buttons
-("Download PDF") cannot use white-on-accent directly. Fix: derive a darker
-accessible accent for solid button fills (target ≥4.5:1 with white) while
-keeping `--cv-primary` as the *text/icon* accent on dark surfaces, where it
-already passes at 5.2:1. This is the one contrast case to report.
+### Contrast fix applied
+
+`#078BFF` with **white text = 3.42:1**, which fails WCAG AA for normal text.
+So the accent is used for two different jobs and needed two values:
+
+- `--cv-primary` = `#078BFF`, kept for **text, icons, focus rings and tints**,
+  where it already passes at 5.23:1 on `--surface`.
+- `--cv-primary-solid` = `#0566c7`, a darker shade of the same blue at
+  **5.61:1 with white**, used only as a button/control **fill**. Its hover is
+  `#045AAF`.
+
+The alternative — dark text on the existing accent — was rejected: it reads
+as a disabled control on a dark page, and the darker fill keeps the hue
+recognisable as the same accent.
+
+### Tokens must actually be loaded
+
+Three components referenced `var(--cv-*)` without pulling in the token file, so
+every token resolved to nothing on those routes and the page fell back to the
+literals underneath it. `cv-preview`, `entry-list-editor` and `cv-my-cvs` now
+load it. Worth remembering: a token file that is not in `styleUrls` is not
+defined, and the failure is silent.
 
 ## Components (current inventory)
 
