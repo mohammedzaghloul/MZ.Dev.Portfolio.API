@@ -144,39 +144,31 @@
       <div class="pcard__section">
         <div class="pcard__section-head">
           <span class="field__label">Personal details</span>
-          <button
-            type="button"
-            class="btn btn--secondary btn--sm"
-            [attr.aria-expanded]="detailsPickerOpen()"
-            (click)="detailsPickerOpen.set(!detailsPickerOpen())">
-            {{ strings.detailsAdd }}
-          </button>
         </div>
 
-        @if (detailsPickerOpen()) {
-          <div class="pcard__picker">
-            <div class="pcard__picker-list">
-              @for (key of visibleAvailableDetailKeys(); track key) {
-                <button type="button" class="pcard__picker-item" (click)="addDetail(key)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="detailIcon(key)" /></svg>
-                  <span>{{ detailLabel(key) }}</span>
-                </button>
-              }
-            </div>
-            @if (availableDetailKeys().length > 4) {
-              <button
-                type="button"
-                class="pcard__picker-more"
-                [attr.aria-expanded]="detailsExpanded()"
-                (click)="detailsExpanded.set(!detailsExpanded())">
-                {{ detailsExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
-              </button>
-            }
-            <!-- Inside the panel: it is guidance for this picker, not a
-                 paragraph floating under it. -->
-            <p class="pcard__picker-note">{{ strings.detailsNote }}</p>
-          </div>
-        }
+        <!-- Always visible, not behind a button that opens a panel.
+             The options are few and they are the whole point of this
+             section: a separate "Add details" button hid seven one-word
+             choices behind a second click, in a panel that looked like a
+             form. A chip row says what you can add and adds it in one go. -->
+        <div class="pcard__chips">
+          @for (key of visibleAvailableDetailKeys(); track key) {
+            <button type="button" class="pcard__chip" (click)="addDetail(key)">
+              <span class="pcard__chip-plus" aria-hidden="true">+</span>
+              <span>{{ detailLabel(key) }}</span>
+            </button>
+          }
+          @if (availableDetailKeys().length > 4) {
+            <button
+              type="button"
+              class="pcard__chip pcard__chip--more"
+              [attr.aria-expanded]="detailsExpanded()"
+              (click)="detailsExpanded.set(!detailsExpanded())">
+              {{ detailsExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
+            </button>
+          }
+        </div>
+        <p class="pcard__picker-note">{{ strings.detailsNote }}</p>
 
         @for (key of shownDetailKeys(); track key) {
           <label class="field">
@@ -241,36 +233,31 @@
       <div class="pcard__section">
         <div class="pcard__section-head">
           <span class="field__label">{{ strings.linksTitle }}</span>
-          <button
-            type="button"
-            class="btn btn--secondary btn--sm"
-            [attr.aria-expanded]="linkPickerOpen()"
-            (click)="linkPickerOpen.set(!linkPickerOpen()); linkSearch.set('')">
-            {{ strings.linksAdd }}
-          </button>
         </div>
 
-        @if (linkPickerOpen()) {
-          <div class="pcard__picker">
-            <input
-              class="field__input pcard__picker-search"
-              type="search"
-              [placeholder]="strings.linksSearchPlaceholder"
-              [ngModel]="linkSearch()"
-              (ngModelChange)="linkSearch.set($event)" />
-            <div class="pcard__picker-list">
-              @for (type of filteredLinkTypes(); track type.id) {
-                <button type="button" class="pcard__picker-item" (click)="addLink(type.id)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="type.icon.d" /></svg>
-                  <span>{{ type.label }}</span>
-                </button>
-              }
-              @if (!filteredLinkTypes().length) {
-                <p class="hint">{{ strings.linksSearchEmpty }}</p>
-              }
-            </div>
-          </div>
-        }
+        <!-- Same reasoning as the details above. There are more of these, so
+             they start short and grow on Show More rather than needing a
+             search box inside a panel. -->
+        <div class="pcard__chips">
+          @for (type of filteredLinkTypes(); track type.id) {
+            <button type="button" class="pcard__chip" (click)="addLink(type.id)">
+              <span class="pcard__chip-plus" aria-hidden="true">+</span>
+              <span>{{ type.label }}</span>
+            </button>
+          }
+          @if (!filteredLinkTypes().length) {
+            <p class="hint">{{ strings.linksSearchEmpty }}</p>
+          }
+          @if (linksExpanded() || linkSearch()) {
+            <button
+              type="button"
+              class="pcard__chip pcard__chip--more"
+              [attr.aria-expanded]="linksExpanded()"
+              (click)="linksExpanded.set(!linksExpanded())">
+              {{ linksExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
+            </button>
+          }
+        </div>
 
         @for (link of links(); track $index; let i = $index) {
           <div class="pcard__link-row" [class.pcard__link-row--hidden]="i >= linkMax()">
@@ -343,3 +330,4 @@
     </div>
   }
 </article>
+

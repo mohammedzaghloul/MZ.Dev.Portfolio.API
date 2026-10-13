@@ -134,19 +134,37 @@ export class CvProfileCardComponent {
   /* ---- picker state ------------------------------------------------- */
 
   readonly tipsOpen = signal(false);
-  readonly detailsPickerOpen = signal(false);
   readonly detailsExpanded = signal(false);
   readonly notShownOpen = signal(false);
-  readonly linkPickerOpen = signal(false);
   readonly linkSearch = signal('');
+  /** Whether the full link list is showing; see visibleLinkTypes. */
+  readonly linksExpanded = signal(false);
 
-  readonly filteredLinkTypes = computed<CvLinkType[]>(() => {
+  /** How many link chips show before Show More. */
+  static readonly LINK_CHIP_COUNT = 10;
+
+  /**
+   * The link types offered as chips.
+   *
+   * Twenty-six chips is not a list anybody reads, so the common ones show and
+   * Show More reveals the rest. The search still narrows it - it is how you
+   * reach the twenty-fourth network - but it is no longer the only way in.
+   */
+  readonly visibleLinkTypes = computed<CvLinkType[]>(() => {
     const query = this.linkSearch().trim().toLowerCase();
-    if (!query) return [...CV_LINK_TYPES];
-    return CV_LINK_TYPES.filter(
-      (type) => type.label.toLowerCase().includes(query) || type.id.includes(query)
-    );
+    const matched = query
+      ? CV_LINK_TYPES.filter(
+          (type) => type.label.toLowerCase().includes(query) || type.id.includes(query)
+        )
+      : [...CV_LINK_TYPES];
+    // A search means you already know which one you want; only the
+    // unsearched list is worth truncating.
+    return query || this.linksExpanded()
+      ? matched
+      : matched.slice(0, CvProfileCardComponent.LINK_CHIP_COUNT);
   });
+
+  readonly filteredLinkTypes = computed<CvLinkType[]>(() => this.visibleLinkTypes());
 
   /* ---- photo state --------------------------------------------------- */
 
@@ -188,7 +206,6 @@ export class CvProfileCardComponent {
 
   addDetail(key: PersonalDetailKey): void {
     this.patchData.emit({ personalDetails: { ...this._detailValues(), [key]: '' } });
-    this.detailsPickerOpen.set(false);
   }
 
   setDetail(key: PersonalDetailKey, value: string): void {
@@ -218,7 +235,6 @@ export class CvProfileCardComponent {
       { type: typeId, value: '' }
     ];
     this.patchData.emit({ links });
-    this.linkPickerOpen.set(false);
     this.linkSearch.set('');
   }
 

@@ -2351,7 +2351,7 @@ textarea.field__input {
 .srow__act svg,
 .srow__icon svg,
 .iconpick__item svg,
-.card__icon svg {
+.card__icon--fa svg {
   fill: currentColor;
   stroke: none;
 }

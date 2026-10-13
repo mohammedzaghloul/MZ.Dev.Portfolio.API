@@ -443,3 +443,60 @@
 .pcard__section-head .btn {
   margin: 0;
 }
+
+/* ==================================================================
+   The add-chips.
+
+   Details and links were each behind a button that opened a panel: two
+   clicks to see seven one-word options, in a box that looked like
+   another form. The chips are the options, always on screen, and pressing
+   one adds it. Twenty-six links would still be too many to read, so those
+   start short and Show More reveals the rest.
+   ================================================================== */
+
+.pcard__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cv-space-2);
+  margin-bottom: var(--cv-space-2);
+}
+
+.pcard__chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--cv-border);
+  border-radius: 999px;
+  background: var(--cv-surface);
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: var(--cv-fs-sm);
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    border-color var(--cv-transition-fast),
+    color var(--cv-transition-fast),
+    background-color var(--cv-transition-fast);
+}
+
+.pcard__chip:hover {
+  border-color: var(--cv-primary);
+  color: var(--cv-primary);
+  background: var(--cv-primary-tint);
+}
+
+.pcard__chip-plus {
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pcard__chip--more {
+  border-style: dashed;
+  color: var(--cv-text);
+  font-weight: 600;
+}
+
+.pcard__chip--more:hover {
+  border-style: solid;
+}

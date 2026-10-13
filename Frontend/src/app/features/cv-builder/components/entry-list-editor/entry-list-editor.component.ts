@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CV_CONTROL_ICONS } from '../cv-section-icons';
 
 /** One editable field of a record. */
 export interface EntryField {
@@ -7,6 +8,17 @@ export interface EntryField {
   label: string;
   placeholder?: string;
   multiline?: boolean;
+  /**
+   * How much of the row the field takes.
+   *
+   * Every field was full width, so three short ones - start date, end date,
+   * location - stacked into three rows to hold about twenty characters each.
+   * The pane was mostly whitespace and the record read as longer than it is.
+   * Marking the short ones lets them share a line, which is the whole reason
+   * this hint exists; `full` stays the default so a field nobody sized keeps
+   * behaving exactly as it did.
+   */
+  width?: 'full' | 'half' | 'third';
 }
 
 /** Describes how a whole repeated section is laid out. */
@@ -47,6 +59,9 @@ export class EntryListEditorComponent<T extends object = Entry> {
   @Input({ required: true }) items: T[] = [];
   @Input({ required: true }) spec!: EntrySpec;
   @Output() readonly itemsChange = new EventEmitter<T[]>();
+
+  /** The row controls; see CV_CONTROL_ICONS. */
+  readonly ctl = CV_CONTROL_ICONS;
 
   /** Which records are expanded. A fresh record starts open. */
   open = new Set<number>();

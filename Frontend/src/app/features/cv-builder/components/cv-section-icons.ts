@@ -1,4 +1,5 @@
-import {
+﻿import {
+  faAlignLeft,
   faArrowDown,
   faArrowUp,
   faBookOpen,
@@ -7,25 +8,37 @@ import {
   faBullseye,
   faBuilding,
   faCertificate,
+  faChevronDown,
   faChevronRight,
+  faCheck,
+  faClone,
   faChartColumn,
   faCode,
+  faExpand,
   faEye,
+  faArrowsUpDown,
   faEyeSlash,
   faFileLines,
   faGlobe,
+  faFont,
   faGraduationCap,
+  faGripLines,
+  faIdCard,
   faHeart,
   faHouse,
+  faLightbulb,
   faLayerGroup,
   faNewspaper,
   faPalette,
+  faTextHeight,
+  faTrash,
   faPencil,
   faPuzzlePiece,
   faShareNodes,
   faScrewdriverWrench,
   faStar,
-  faWandMagicSparkles
+  faWandMagicSparkles,
+  faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
@@ -95,7 +108,12 @@ export const CV_CONTROL_ICONS = {
   arrowUp: faArrowUp.icon[4] as string,
   arrowDown: faArrowDown.icon[4] as string,
   chevronRight: faChevronRight.icon[4] as string,
-  pen: faPencil.icon[4] as string
+  chevronDown: faChevronDown.icon[4] as string,
+  pen: faPencil.icon[4] as string,
+  trash: faTrash.icon[4] as string,
+  close: faXmark.icon[4] as string,
+  check: faCheck.icon[4] as string,
+  tip: faLightbulb.icon[4] as string
 } as const;
 
 /** The glyph for an id, or null when the section is switched off. */
@@ -103,3 +121,21 @@ export function findSectionIcon(id: string): SectionIcon | null {
   if (!id) return null;
   return CV_SECTION_ICONS.find((icon) => icon.id === id) ?? null;
 }
+/**
+ * The cards in the design pane.
+ *
+ * Same reason as CV_CONTROL_ICONS: the section rows moved to solid glyphs, and
+ * a pane whose cards are still hairline squares and circles reads as two eras
+ * of the same screen.
+ */
+export const CV_DESIGN_ICONS = {
+  template: faClone.icon[4] as string,
+  accent: faPalette.icon[4] as string,
+  font: faFont.icon[4] as string,
+  textSize: faTextHeight.icon[4] as string,
+  spacing: faGripLines.icon[4] as string,
+  identity: faIdCard.icon[4] as string,
+  align: faAlignLeft.icon[4] as string,
+  margin: faExpand.icon[4] as string,
+  scale: faArrowsUpDown.icon[4] as string
+} as const;

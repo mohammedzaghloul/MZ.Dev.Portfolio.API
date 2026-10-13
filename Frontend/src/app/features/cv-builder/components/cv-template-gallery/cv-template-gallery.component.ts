@@ -4,7 +4,7 @@ import { SAMPLE_CV } from '../../models/cv-data.model';
 import { DEFAULT_DESIGN } from '../../models/design-settings.model';
 import { PERSONAL_DETAIL_LABELS, manifestFor, photoBadgeLabel } from '../../models/template-manifest';
 import { CvThumbnailComponent } from '../cv-thumbnail/cv-thumbnail.component';
-import { TEMPLATE_IDS, TEMPLATE_INFO, isTemplateReady, readyTemplateIds } from '../templates';
+import { TEMPLATE_IDS, TEMPLATE_INFO, isTemplateReady, pickableTemplateIds } from '../templates';
 
 /**
  * The template picker shown before a CV is created.
@@ -37,7 +37,7 @@ export class CvTemplateGalleryComponent {
    * Only slots that have a component behind them are offered, so a template
    * that is registered but not yet written never shows as a dead card.
    */
-  readonly available = readyTemplateIds();
+  readonly available = pickableTemplateIds();
 
   /** The reserved slots, so the layout does not look broken while they wait. */
   readonly reserved = TEMPLATE_IDS.filter((id) => !isTemplateReady(id));

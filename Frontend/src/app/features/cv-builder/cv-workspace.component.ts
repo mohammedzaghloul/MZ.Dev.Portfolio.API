@@ -35,7 +35,7 @@ import {
   SectionOverride,
   normalizeDesign
 } from './models/design-settings.model';
-import { CV_CONTROL_ICONS, CV_SECTION_ICONS, findSectionIcon } from './components/cv-section-icons';
+import { CV_CONTROL_ICONS, CV_DESIGN_ICONS, CV_SECTION_ICONS, findSectionIcon } from './components/cv-section-icons';
 import {
   CvDocument,
   demoCvData,
@@ -230,6 +230,9 @@ export class CvWorkspaceComponent implements OnInit {
 
   /** The controls on a section row; see CV_CONTROL_ICONS. */
   readonly ctl = CV_CONTROL_ICONS;
+
+  /** The cards in the design pane; see CV_DESIGN_ICONS. */
+  readonly dgn = CV_DESIGN_ICONS;
 
   /** The icon id for a section, or '' when the user switched it off. */
   sectionIcon(key: CvSectionKey): string {
@@ -547,8 +550,8 @@ export class CvWorkspaceComponent implements OnInit {
     fields: [
       { key: 'role', label: 'Role', placeholder: 'Backend Developer' },
       { key: 'company', label: 'Company', placeholder: 'Company name' },
-      { key: 'period', label: 'Period', placeholder: '2021 â€“ 2023' },
-      { key: 'place', label: 'Location', placeholder: 'Leave empty if unknown' }
+      { key: 'period', label: 'Period', placeholder: '2021 â€“ 2023', width: 'half' },
+      { key: 'place', label: 'Location', placeholder: 'Leave empty if unknown', width: 'half' }
     ],
     headingKeys: ['role', 'company'],
     bullets: true,
@@ -559,8 +562,8 @@ export class CvWorkspaceComponent implements OnInit {
     fields: [
       { key: 'name', label: 'Project', placeholder: 'Project name' },
       { key: 'company', label: 'Company', placeholder: 'Optional' },
-      { key: 'period', label: 'Period', placeholder: '2023' },
-      { key: 'place', label: 'Location', placeholder: 'Optional' }
+      { key: 'period', label: 'Period', placeholder: '2023', width: 'half' },
+      { key: 'place', label: 'Location', placeholder: 'Optional', width: 'half' }
     ],
     headingKeys: ['name', 'company'],
     bullets: true,
@@ -571,8 +574,8 @@ export class CvWorkspaceComponent implements OnInit {
     fields: [
       { key: 'degree', label: 'Degree', placeholder: 'BSc Computer Science' },
       { key: 'school', label: 'School', placeholder: 'University name' },
-      { key: 'period', label: 'Period', placeholder: '2016 â€“ 2020' },
-      { key: 'place', label: 'Location', placeholder: 'Optional' }
+      { key: 'period', label: 'Period', placeholder: '2016 â€“ 2020', width: 'half' },
+      { key: 'place', label: 'Location', placeholder: 'Optional', width: 'half' }
     ],
     headingKeys: ['degree', 'school'],
     addLabel: 'Add education'
