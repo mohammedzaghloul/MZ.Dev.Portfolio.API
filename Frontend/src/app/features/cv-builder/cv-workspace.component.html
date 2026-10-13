@@ -460,11 +460,11 @@
                         [attr.aria-checked]="doc().template === id"
                         (click)="setTemplate(id)">
                         <span class="tpick__thumb">
-                          <app-cv-preview
+                          <app-cv-thumbnail
+                            data-testid="cv-thumb"
                             [data]="data()"
                             [design]="design()"
-                            [templateId]="id"
-                            [scaleOverride]="0.14" />
+                            [templateId]="id" />
                         </span>
                         <span class="tpick__name">{{ templateInfo[id].name }}</span>
                       </button>

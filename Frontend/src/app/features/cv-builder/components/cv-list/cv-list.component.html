@@ -73,11 +73,11 @@
                 <span class="card__blank-label">Blank resume</span>
               </div>
             } @else {
-              <app-cv-preview
+              <app-cv-thumbnail
+                data-testid="cv-thumb"
                 [data]="dataFor(record)"
                 [design]="designFor(record)"
-                [templateId]="$any(templateOf(record))"
-                [scaleOverride]="thumbScale()" />
+                [templateId]="$any(templateOf(record))" />
             }
           </div>
 

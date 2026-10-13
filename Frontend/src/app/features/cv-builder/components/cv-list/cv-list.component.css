@@ -461,3 +461,11 @@
   text-transform: uppercase;
   color: var(--cv-text-muted);
 }
+
+/* The thumbnail owns its own clipping and aspect ratio now, so the frame only
+   has to give it the card's full box. */
+.card__sheet app-cv-thumbnail {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

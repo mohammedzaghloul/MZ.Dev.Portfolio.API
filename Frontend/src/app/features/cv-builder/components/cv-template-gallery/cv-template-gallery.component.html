@@ -22,11 +22,11 @@
     @for (id of available; track id) {
       <li class="tile">
         <div class="tile__thumb">
-          <app-cv-preview
+          <app-cv-thumbnail
+            data-testid="cv-thumb"
             [data]="sample"
             [design]="design"
-            [templateId]="id"
-            [scaleOverride]="thumbScale" />
+            [templateId]="id" />
           <div class="tile__overlay">
             <button type="button" class="tile__use-btn" (click)="use(id)">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, ElementRef,
+  ChangeDetectionStrategy, Component, DestroyRef,
   EventEmitter, Input, Output, computed, inject, signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -11,31 +11,20 @@ import { emptyCvData } from '../../models/cv-document.model';
 import { decodeCv } from '../../models/cv-data-codec';
 import { DEFAULT_DESIGN, normalizeDesign } from '../../models/design-settings.model';
 import { parseTemplateId } from '../templates';
-import { CvPreviewComponent } from '../cv-preview/cv-preview.component';
-import { PAGE_WIDTH } from '../../models/cv-fit';
-
-/**
- * Padding inside the thumbnail frame, in px. The A4 page is centred inside
- * this, so the scale is derived from the width left over rather than from the
- * card width itself.
- */
-const THUMB_PADDING = 20;
-
-/**
- * Fallback scale until the first ResizeObserver callback lands.
- *
- * Matches the 260px minimum column of the dashboard grid, so the first paint is
- * already the right size rather than snapping a frame later.
- */
-const THUMB_SCALE_FALLBACK = (260 - THUMB_PADDING) / PAGE_WIDTH;
+import { CvThumbnailComponent } from '../cv-thumbnail/cv-thumbnail.component';
 
 /**
  * "My CVs" — the list of CVs the signed-in user owns (FlowCV experience).
+ *
+ * The thumbnail is `CvThumbnailComponent`, which owns its own scale, aspect
+ * ratio and clipping. This list used to measure its frame and hand the scale to
+ * the full preview component; that is how a scrollbar and an unscaled page got
+ * into these cards.
  */
 @Component({
   selector: 'app-cv-list',
   standalone: true,
-  imports: [DatePipe, CvPreviewComponent],
+  imports: [DatePipe, CvThumbnailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cv-list.component.html',
   styleUrls: ['./cv-list.component.css', '../../cv-builder.tokens.css']
@@ -43,22 +32,7 @@ const THUMB_SCALE_FALLBACK = (260 - THUMB_PADDING) / PAGE_WIDTH;
 export class CvListComponent {
   private readonly api = inject(CvApiService);
   private readonly router = inject(Router);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor() {
-    // Track the width of the thumbnail frame so the A4 page can be scaled to
-    // fit it exactly. Observed rather than computed from a media query, because
-    // the grid columns are fluid and the card width depends on the container.
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width ?? 0;
-      if (width > 0) {
-        this.thumbScale.set((width - THUMB_PADDING) / PAGE_WIDTH);
-      }
-    });
-    observer.observe(this.host.nativeElement);
-    this.destroyRef.onDestroy(() => observer.disconnect());
-  }
 
   /**
    * True when a record has no content worth showing.
@@ -88,17 +62,6 @@ export class CvListComponent {
   @Output() deleted = new EventEmitter<string>();
   @Output() createRequested = new EventEmitter<void>();
   @Output() exploreTemplates = new EventEmitter<void>();
-
-  /**
-   * Scale applied to the A4 page inside each thumbnail.
-   *
-   * Derived from the measured width of the thumbnail frame rather than fixed,
-   * because the grid is fluid (minmax(260px, 1fr)). A constant scale that
-   * happened to suit the old fixed 220px card let the 794px-wide page overflow
-   * its frame on any wider card, which is what produced the scrollbars and the
-   * crop.
-   */
-  readonly thumbScale = signal(THUMB_SCALE_FALLBACK);
 
   readonly defaultDesign = DEFAULT_DESIGN;
 

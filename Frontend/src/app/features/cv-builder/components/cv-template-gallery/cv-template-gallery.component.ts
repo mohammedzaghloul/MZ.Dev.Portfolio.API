@@ -1,25 +1,22 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
 
 import { SAMPLE_CV } from '../../models/cv-data.model';
 import { DEFAULT_DESIGN } from '../../models/design-settings.model';
 import { photoBadgeLabel } from '../../models/template-manifest';
-import { CvPreviewComponent } from '../cv-preview/cv-preview.component';
+import { CvThumbnailComponent } from '../cv-thumbnail/cv-thumbnail.component';
 import { TEMPLATE_IDS, TEMPLATE_INFO, isTemplateReady, readyTemplateIds } from '../templates';
-
-/** Gallery thumbnails sit in the same 143x202 frame as the list. */
-const THUMB_SCALE = 0.18;
 
 /**
  * The template picker shown before a CV is created.
  *
  * Each card renders the real template with `SAMPLE_CV`, so what the user picks
  * is exactly what the editor opens with. Choosing a template stores nothing but
- * its id on a new blank CV — no markup is ever copied from here.
+ * its id on a new blank CV â€” no markup is ever copied from here.
  */
 @Component({
   selector: 'app-cv-template-gallery',
   standalone: true,
-  imports: [CvPreviewComponent],
+  imports: [CvThumbnailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cv-template-gallery.component.html',
   styleUrls: ['./cv-template-gallery.component.css', '../../cv-builder.tokens.css']
@@ -27,7 +24,6 @@ const THUMB_SCALE = 0.18;
 export class CvTemplateGalleryComponent {
   readonly sample = SAMPLE_CV;
   readonly design = DEFAULT_DESIGN;
-  readonly thumbScale = THUMB_SCALE;
 
   /**
    * Only slots that have a component behind them are offered, so a template
@@ -61,3 +57,4 @@ export class CvTemplateGalleryComponent {
     this.templateChosen.emit(id);
   }
 }
+
