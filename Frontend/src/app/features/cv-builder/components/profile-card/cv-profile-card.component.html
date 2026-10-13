@@ -1,4 +1,4 @@
-<article class="card" id="card-profile">
+﻿<article class="card" id="card-profile">
   <!-- The header is a row of controls, not one big button: the Tips button
        inside it must stay a real, separately focusable control. The main
        button toggles the card; the chevron mirrors it for the eye. -->
@@ -155,22 +155,27 @@
 
         @if (detailsPickerOpen()) {
           <div class="pcard__picker">
-            @for (key of visibleAvailableDetailKeys(); track key) {
-              <button type="button" class="pcard__picker-item" (click)="addDetail(key)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="detailIcon(key)" /></svg>
-                <span>{{ detailLabel(key) }}</span>
-              </button>
-            }
+            <div class="pcard__picker-list">
+              @for (key of visibleAvailableDetailKeys(); track key) {
+                <button type="button" class="pcard__picker-item" (click)="addDetail(key)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="detailIcon(key)" /></svg>
+                  <span>{{ detailLabel(key) }}</span>
+                </button>
+              }
+            </div>
             @if (availableDetailKeys().length > 4) {
               <button
                 type="button"
                 class="pcard__picker-more"
+                [attr.aria-expanded]="detailsExpanded()"
                 (click)="detailsExpanded.set(!detailsExpanded())">
                 {{ detailsExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
               </button>
             }
+            <!-- Inside the panel: it is guidance for this picker, not a
+                 paragraph floating under it. -->
+            <p class="pcard__picker-note">{{ strings.detailsNote }}</p>
           </div>
-          <p class="hint">{{ strings.detailsNote }}</p>
         }
 
         @for (key of shownDetailKeys(); track key) {
