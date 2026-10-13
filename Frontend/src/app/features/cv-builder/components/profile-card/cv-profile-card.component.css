@@ -379,3 +379,67 @@
   justify-content: center;
   gap: var(--cv-space-2);
 }
+
+/* ---- Details / links panels, corrected ------------------------------- */
+
+/* The items were laid out one per row and each sized to its own text, so four
+   options became a tall column of pills with the right half of the panel
+   empty. Two even columns fill the panel and halve the height. */
+.pcard__picker .pcard__picker-list {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  max-height: none;
+}
+
+.pcard__picker-item {
+  width: 100%;
+}
+
+/* "Show more" was a bare underlined link floating at the edge, which read as
+   broken rather than as a control. It is now a full-width quiet button. */
+.pcard__picker-more {
+  display: block;
+  width: 100%;
+  margin-top: var(--cv-space-2);
+  padding: var(--cv-space-2);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-surface);
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: var(--cv-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--cv-transition-fast), color var(--cv-transition-fast);
+}
+
+.pcard__picker-more:hover {
+  border-color: var(--cv-primary);
+  color: var(--cv-primary);
+}
+
+/* The gentle note belongs to the picker it explains. */
+.pcard__picker-note {
+  margin: var(--cv-space-3) 0 0;
+  padding-top: var(--cv-space-3);
+  border-top: 1px solid var(--cv-border);
+  color: var(--cv-text-muted);
+  font-size: var(--cv-fs-xs);
+  line-height: 1.5;
+}
+
+/* Section headers: the label was the same quiet grey as a field hint while the
+   button beside it was a loud pill, so the pair read as unrelated. */
+.pcard__section-head .field__label {
+  margin-bottom: 0;
+  color: var(--cv-text);
+  font-size: var(--cv-fs-md);
+  font-weight: 700;
+}
+
+.pcard__section-head .btn {
+  margin: 0;
+}
