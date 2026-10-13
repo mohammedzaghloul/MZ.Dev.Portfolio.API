@@ -1,4 +1,4 @@
-/* ==================================================================
+﻿/* ==================================================================
    CV Builder editor shell.
 
    Every colour, radius and duration here comes from cv-builder.tokens.css.
@@ -19,7 +19,7 @@
 
    The editor reuses <section> for its two panes, which is why it used to open
    with a 200px band of dead space above the tabs and grew past the bottom of
-   the window — the page scrolled instead of the panes scrolling.
+   the window â€” the page scrolled instead of the panes scrolling.
 
    The reset below is scoped to `.ws`, so it switches those rules off for the
    editor only. `:where()` keeps it at zero specificity on purpose: the
@@ -344,7 +344,7 @@
 /* Section rail.
 
    Sits above the scrolling pane rather than inside it, so it stays put while
-   the cards move underneath — a rail that scrolled away with the content would
+   the cards move underneath â€” a rail that scrolled away with the content would
    be no better than not having one. */
 .ws__rail {
   display: flex;
@@ -464,7 +464,7 @@
   transition: background var(--cv-transition-fast), color var(--cv-transition-fast);
 }
 
-/* The icon is tinted from the start rather than only when the card is open —
+/* The icon is tinted from the start rather than only when the card is open â€”
    FlowCV keeps its accent-coloured section icons on collapsed cards too, and
    the result is a list that reads as navigable at a glance. */
 .card__icon svg {
@@ -726,7 +726,7 @@ textarea.field__input {
 }
 
 /* The sheet is much taller than the frame, so the frame clips it and the
-   thumbnail shows the top of the page — the part that identifies a layout. */
+   thumbnail shows the top of the page â€” the part that identifies a layout. */
 .tpick__thumb {
   display: block;
   height: 104px;
@@ -815,7 +815,7 @@ textarea.field__input {
 
    The heading is a real input sitting in the card header, the way FlowCV lays
    it out, so it is edited where the user is already looking instead of in a
-   different tab. That means the header is no longer one big <button> — it is a
+   different tab. That means the header is no longer one big <button> â€” it is a
    row of separate controls, and only the chevron toggles the body.
    ------------------------------------------------------------------ */
 
@@ -1019,7 +1019,7 @@ textarea.field__input {
 /* A real switch rather than a checkbox: the control is the only thing on the
    card that turns something on or off, and a tick box does not read as
    "publish". Built on the native input so keyboard and screen readers are
-   unchanged — only its appearance is replaced. */
+   unchanged â€” only its appearance is replaced. */
 .switch input {
   appearance: none;
   -webkit-appearance: none;
@@ -1166,7 +1166,7 @@ textarea.field__input {
 }
 
 /* The live dot: the one moving thing in a still screen, so it is the only
-   place motion is used. It breathes rather than blinks — the same pulse the
+   place motion is used. It breathes rather than blinks â€” the same pulse the
    status badge on the portfolio uses. */
 .ws__live-dot {
   width: 7px;
@@ -1575,7 +1575,7 @@ textarea.field__input {
    they take a row of their own and share it evenly.
 
    These selectors used to be `.tabs` / `.tab`, which no element in this
-   template carries — the classes were renamed to `ws__step-tabs` /
+   template carries â€” the classes were renamed to `ws__step-tabs` /
    `ws__step-tab` and this block was left behind, so the breakpoint did
    nothing at all. */
 @media (max-width: 520px) {
@@ -1795,7 +1795,7 @@ textarea.field__input {
   justify-content: flex-end;
 }
 
-/* The status slot is a fixed width on purpose: "Draft" -> "Saving…" ->
+/* The status slot is a fixed width on purpose: "Draft" -> "Savingâ€¦" ->
    "Saved" must not resize the bar. */
 .ws__status {
   flex: none;
@@ -2335,4 +2335,31 @@ textarea.field__input {
 .srow--hidden .srow__icon {
   background: var(--cv-surface-hover);
   color: var(--cv-text-muted);
+}
+
+
+
+/* ==================================================================
+   Font Awesome solid glyphs.
+
+   The section icons moved from hand-drawn 24x24 stroked paths to Font
+   Awesome's solid set. Solid glyphs are painted, not stroked, so the old
+   `fill: none; stroke: currentColor` would have drawn nothing at all -
+   these rules only switch the paint mode and leave the size alone.
+   ================================================================== */
+
+.srow__icon svg,
+.iconpick__item svg,
+.card__icon svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The trigger for the icon grid stays marked while the grid is open, so the
+   button you pressed is still identifiable above the panel it opened. */
+.srow__act--on {
+  opacity: 1;
+  border-color: var(--cv-primary);
+  background: var(--cv-primary-tint);
+  color: var(--cv-primary);
 }
