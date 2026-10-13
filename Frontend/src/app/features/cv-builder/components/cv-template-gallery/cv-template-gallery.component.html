@@ -21,34 +21,49 @@
   <ul class="gallery__grid">
     @for (id of available; track id) {
       <li class="tile">
-        <div class="tile__thumb">
-          <app-cv-thumbnail
-            data-testid="cv-thumb"
-            [data]="sample"
-            [design]="design"
-            [templateId]="id" />
-          <div class="tile__overlay">
-            <button type="button" class="tile__use-btn" (click)="use(id)">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 3v10M3 8h10"/>
-              </svg>
-              Use this template
-            </button>
+        <!-- The whole card opens the details. A real <button> rather than a
+             click handler on the <li>, so it is focusable and announced. The
+             "Use" buttons below stopPropagation so looking never creates. -->
+        <button
+          type="button"
+          class="tile__open"
+          (click)="openDetails(id)"
+          [attr.aria-label]="'See details of the ' + info[id].name + ' template'">
+          <div class="tile__thumb">
+            <app-cv-thumbnail
+              data-testid="cv-thumb"
+              [data]="sample"
+              [design]="design"
+              [templateId]="id" />
+            <div class="tile__overlay" aria-hidden="true">
+              <span class="tile__use-btn">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/>
+                </svg>
+                See details
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div class="tile__body">
-          <div class="tile__info">
-            <h2 class="tile__name">{{ info[id].name }}</h2>
-            <p class="tile__desc">{{ info[id].description }}</p>
+          <div class="tile__body">
+            <div class="tile__info">
+              <h2 class="tile__name">{{ info[id].name }}</h2>
+              <p class="tile__desc">{{ info[id].description }}</p>
+            </div>
+            <span
+              class="tile__badge"
+              [class.tile__badge--photo]="photoBadge(id) === 'With photo'"
+              [attr.title]="'This template ' + (photoBadge(id) === 'With photo' ? 'renders a photo when you add one' : 'has no photo slot')">
+              {{ photoBadge(id) }}
+            </span>
           </div>
-          <span
-            class="tile__badge"
-            [class.tile__badge--photo]="photoBadge(id) === 'With photo'"
-            [attr.title]="'This template ' + (photoBadge(id) === 'With photo' ? 'renders a photo when you add one' : 'has no photo slot')">
-            {{ photoBadge(id) }}
-          </span>
-          <button type="button" class="btn btn--primary tile__btn" (click)="use(id)">
+        </button>
+
+        <div class="tile__foot">
+          <button type="button" class="btn btn--ghost btn--sm" (click)="openDetails(id)">
+            Details
+          </button>
+          <button type="button" class="btn btn--primary btn--sm" (click)="use(id)">
             Use template
           </button>
         </div>
@@ -78,6 +93,80 @@
         </button>
       </div>
     </li>
+
+    <!-- Details for the chosen template, straight from its manifest. -->
+    @if (selected(); as t) {
+      <div
+        class="tdetail"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="t.name + ' template details'"
+        (keydown.escape)="closeDetails()"
+        (click)="closeDetails()">
+        <div class="tdetail__panel" (click)="$event.stopPropagation()">
+          <header class="tdetail__head">
+            <h2 class="tdetail__name">{{ t.name }}</h2>
+            <button
+              type="button"
+              class="tdetail__close"
+              aria-label="Close details"
+              (click)="closeDetails()">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"/>
+              </svg>
+            </button>
+          </header>
+
+          <div class="tdetail__body">
+            <div class="tdetail__preview">
+              <app-cv-thumbnail [data]="sample" [design]="design" [templateId]="t.id" />
+            </div>
+
+            <div class="tdetail__facts">
+              <p class="tdetail__desc">{{ t.description }}</p>
+
+              <dl class="tdetail__list">
+                <dt>Photo</dt>
+                <dd>
+                  <span class="tile__badge" [class.tile__badge--photo]="t.photo !== 'none'">
+                    {{ t.photoBadge }}
+                  </span>
+                </dd>
+
+                <dt>Links</dt>
+                <dd>{{ t.linksMax }} shown on the page</dd>
+
+                <dt>Personal details</dt>
+                <dd>
+                  @if (t.details.length) {
+                    {{ t.details.join(', ') }}
+                  } @else {
+                    Not rendered by this template
+                  }
+                </dd>
+
+                <dt>Sections</dt>
+                <dd>{{ t.sections.length }} available</dd>
+              </dl>
+
+              <p class="hint">
+                Anything this template does not show stays on your CV and comes
+                back if you switch to a template that renders it.
+              </p>
+            </div>
+          </div>
+
+          <footer class="tdetail__foot">
+            <button type="button" class="btn btn--secondary" (click)="closeDetails()">
+              Keep looking
+            </button>
+            <button type="button" class="btn btn--primary" (click)="use(t.id)">
+              Use this template
+            </button>
+          </footer>
+        </div>
+      </div>
+    }
 
     @for (id of reserved; track id) {
       <li class="tile tile--reserved">
