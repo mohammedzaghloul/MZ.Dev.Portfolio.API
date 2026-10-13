@@ -44,6 +44,7 @@ import {
 } from './models/cv-document.model';
 import { CvSavePolicy } from './models/cv-save-policy';
 import { CvPreviewComponent } from './components/cv-preview/cv-preview.component';
+import { CvThumbnailComponent } from './components/cv-thumbnail/cv-thumbnail.component';
 import { CvProfileCardComponent } from './components/profile-card/cv-profile-card.component';
 import { EntryListEditorComponent, EntrySpec } from './components/entry-list-editor/entry-list-editor.component';
 import { TemplateId, TEMPLATE_INFO, isTemplateReady, readyTemplateIds } from './components/templates';
@@ -87,7 +88,7 @@ function readTipDismissed(): boolean {
 @Component({
   selector: 'app-cv-workspace',
   standalone: true,
-  imports: [FormsModule, NgTemplateOutlet, CvPreviewComponent, CvProfileCardComponent, EntryListEditorComponent],
+  imports: [FormsModule, NgTemplateOutlet, CvPreviewComponent, CvThumbnailComponent, CvProfileCardComponent, EntryListEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cv-workspace.component.html',
   styleUrls: ['./cv-workspace.component.css', './cv-builder.tokens.css'],
@@ -1179,3 +1180,4 @@ export function applyExtracted(current: CvData, extracted: Record<string, unknow
 
   return Object.keys(patch).length ? patch : { ...current };
 }
+

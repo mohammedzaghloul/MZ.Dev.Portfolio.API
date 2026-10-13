@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
 }
 
@@ -15,7 +15,7 @@
   color: var(--cv-text);
 }
 
-/* ── Hero header ─────────────────────────────────────────────────── */
+/* â”€â”€ Hero header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .gallery__head {
   margin-bottom: 32px;
   padding-bottom: 20px;
@@ -60,7 +60,7 @@
   line-height: 1.5;
 }
 
-/* ── Grid ────────────────────────────────────────────────────────── */
+/* â”€â”€ Grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .gallery__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -70,7 +70,7 @@
   padding: 0;
 }
 
-/* ── Tile (template card) ────────────────────────────────────────── */
+/* â”€â”€ Tile (template card) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .tile {
   position: relative;
   display: flex;
@@ -93,7 +93,8 @@
 .tile__thumb {
   position: relative;
   width: 100%;
-  height: 240px;
+  height: auto;
+  aspect-ratio: 794 / 1123;
   display: grid;
   place-items: center;
   background: var(--cv-surface-hover);
@@ -101,17 +102,16 @@
   overflow: hidden;
 }
 
-.tile__thumb app-cv-preview {
+/* The thumbnail fills the tile and clips itself, so every template card is the
+   same size whatever its page content is. */
+.tile__thumb app-cv-thumbnail {
   display: block;
-  width: 143px;
-  height: 202px;
-  border-radius: 3px;
-  box-shadow: 0 6px 18px rgb(255 255 255 / 0.12), 0 1px 3px rgb(255 255 255 / 0.06);
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
   transition: transform 0.2s ease;
 }
 
-.tile:hover:not(.tile--reserved) .tile__thumb app-cv-preview {
+.tile:hover:not(.tile--reserved) .tile__thumb app-cv-thumbnail {
   transform: scale(1.03);
 }
 
@@ -157,7 +157,7 @@
   height: 14px;
 }
 
-/* ── Import tile ─────────────────────────────────────────────────── */
+/* â”€â”€ Import tile â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .tile--import {
   border: 1.5px dashed var(--cv-border);
   background: var(--cv-surface);
@@ -197,7 +197,7 @@
   border-radius: 999px;
 }
 
-/* ── Empty / coming-soon tile ────────────────────────────────────── */
+/* â”€â”€ Empty / coming-soon tile â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .tile__thumb--empty {
   border-bottom: 1px solid var(--cv-border);
   background: var(--cv-surface-sunken);
@@ -228,7 +228,7 @@
   transform: none;
 }
 
-/* ── Tile body ───────────────────────────────────────────────────── */
+/* â”€â”€ Tile body â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .tile__body {
   display: flex;
   flex-direction: column;
@@ -281,7 +281,7 @@
   color: var(--cv-primary);
 }
 
-/* ── Buttons ─────────────────────────────────────────────────────── */
+/* â”€â”€ Buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .btn {
   display: inline-flex;
   align-items: center;
