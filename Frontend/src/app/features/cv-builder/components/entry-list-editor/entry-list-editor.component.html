@@ -1,4 +1,4 @@
-@if (items.length === 0) {
+﻿@if (items.length === 0) {
   <p class="entries__empty">Nothing here yet.</p>
 }
 
@@ -11,8 +11,8 @@
         [attr.aria-expanded]="isOpen($index)"
         (click)="toggle($index)">
         <span class="entry__caret" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m9 18 6-6-6-6"/>
+          <svg viewBox="0 0 512 512" width="13" height="13" [class.is-open]="isOpen($index)">
+            <path [attr.d]="ctl.chevronRight" />
           </svg>
         </span>
         <span class="entry__title">{{ heading(item) }}</span>
@@ -21,36 +21,34 @@
       <span class="entry__actions">
         <button
           type="button"
-          class="btn btn--ghost btn--icon"
+          class="entry__act"
           [disabled]="$first"
           title="Move up"
           aria-label="Move up"
           (click)="move($index, -1)">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m18 15-6-6-6 6"/>
+          <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true">
+            <path [attr.d]="ctl.arrowUp" />
           </svg>
         </button>
         <button
           type="button"
-          class="btn btn--ghost btn--icon"
+          class="entry__act"
           [disabled]="$last"
           title="Move down"
           aria-label="Move down"
           (click)="move($index, 1)">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m6 9 6 6 6-6"/>
+          <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true">
+            <path [attr.d]="ctl.arrowDown" />
           </svg>
         </button>
         <button
           type="button"
-          class="btn btn--ghost btn--icon btn--danger"
+          class="entry__act entry__act--danger"
           title="Remove"
           aria-label="Remove"
           (click)="remove($index)">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-            <line x1="10" y1="11" x2="10" y2="17"/>
-            <line x1="14" y1="11" x2="14" y2="17"/>
+          <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true">
+            <path [attr.d]="ctl.trash" />
           </svg>
         </button>
       </span>
@@ -58,26 +56,28 @@
 
     @if (isOpen($index)) {
       <div class="entry__body">
-        @for (field of spec.fields; track field.key) {
-          <label class="field">
-            <span class="field__label">{{ field.label }}</span>
-            @if (field.multiline) {
-              <textarea
-                class="field__input"
-                rows="4"
-                [placeholder]="field.placeholder ?? ''"
-                [ngModel]="value(item, field.key)"
-                (ngModelChange)="updateField($index, field.key, $event)"></textarea>
-            } @else {
-              <input
-                class="field__input"
-                type="text"
-                [placeholder]="field.placeholder ?? ''"
-                [ngModel]="value(item, field.key)"
-                (ngModelChange)="updateField($index, field.key, $event)" />
-            }
-          </label>
-        }
+        <div class="field-grid">
+          @for (field of spec.fields; track field.key) {
+            <label class="field" [attr.data-width]="field.width ?? 'full'">
+              <span class="field__label">{{ field.label }}</span>
+              @if (field.multiline) {
+                <textarea
+                  class="field__input"
+                  rows="4"
+                  [placeholder]="field.placeholder ?? ''"
+                  [ngModel]="value(item, field.key)"
+                  (ngModelChange)="updateField($index, field.key, $event)"></textarea>
+              } @else {
+                <input
+                  class="field__input"
+                  type="text"
+                  [placeholder]="field.placeholder ?? ''"
+                  [ngModel]="value(item, field.key)"
+                  (ngModelChange)="updateField($index, field.key, $event)" />
+              }
+            </label>
+          }
+        </div>
 
         @if (spec.bullets) {
           <div class="bullets">
@@ -96,9 +96,8 @@
                   aria-label="Remove bullet"
                   title="Remove bullet"
                   (click)="removeBullet($index, $index)">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  <svg viewBox="0 0 512 512" width="12" height="12" aria-hidden="true">
+                    <path [attr.d]="ctl.close" />
                   </svg>
                 </button>
               </div>
@@ -108,6 +107,16 @@
             </button>
           </div>
         }
+
+        <!-- Nothing here autosaves halfway: closing the record is the signal
+             that it is finished, and it puts the caret back on the entry you
+             were working in rather than leaving you to hunt for it. -->
+        <button type="button" class="entry__done" (click)="toggle($index)">
+          <svg viewBox="0 0 512 512" width="13" height="13" aria-hidden="true">
+            <path [attr.d]="ctl.check" />
+          </svg>
+          <span>Done</span>
+        </button>
       </div>
     }
   </div>

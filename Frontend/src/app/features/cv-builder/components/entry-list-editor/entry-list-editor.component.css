@@ -222,3 +222,123 @@ textarea.field__input {
   opacity: 0.35;
   cursor: not-allowed;
 }
+/* ==================================================================
+   The record form, packed.
+
+   Every field was full width, so a record with a period and a location
+   spent two whole rows holding about twenty characters each, and the
+   entry read as taller than the thing it describes. Short fields now
+   share a line. `full` is the default so anything nobody sized keeps
+   the old behaviour, and the grid collapses to one column on a narrow
+   pane rather than squeezing a date into nothing.
+   ================================================================== */
+
+.entry__body .field-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--cv-space-3);
+}
+
+.entry__body .field[data-width='full'] { grid-column: span 6; }
+.entry__body .field[data-width='half'] { grid-column: span 3; }
+.entry__body .field[data-width='third'] { grid-column: span 2; }
+
+@media (max-width: 520px) {
+  .entry__body .field[data-width] { grid-column: span 6; }
+}
+
+/* A field inside the grid owns its own vertical rhythm; the old margin
+   between stacked fields now belongs to the grid gap. */
+.entry__body .field-grid .field { margin: 0; }
+
+/* ==================================================================
+   Entry controls, made visible.
+
+   The move and remove buttons were ghost buttons with no surface, so a
+   record's only controls looked like three specks of grey next to its
+   title and a first-time user had nothing to aim at. They are bordered
+   buttons now, the way the reference editor does it: present, aligned to
+   the right, and unmistakably pressable. The danger action is the only
+   one that turns red, and only on hover.
+   ================================================================== */
+
+.entry__act {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-sm);
+  background: var(--cv-surface);
+  color: var(--cv-text-muted);
+  cursor: pointer;
+  transition:
+    border-color var(--cv-transition-fast),
+    color var(--cv-transition-fast),
+    background-color var(--cv-transition-fast);
+}
+
+.entry__act svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.entry__act:hover:not(:disabled) {
+  border-color: var(--cv-primary);
+  color: var(--cv-primary);
+}
+
+.entry__act:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.entry__act--danger:hover:not(:disabled) {
+  border-color: var(--cv-danger);
+  color: var(--cv-danger);
+}
+
+/* Solid glyphs, so the caret has to turn the other way rather than
+   stretching: an outline chevron simply changed direction, a filled one
+   is a different shape. */
+.entry__caret svg {
+  fill: currentColor;
+  stroke: none;
+  transition: transform var(--cv-transition-fast);
+}
+
+.entry__caret svg.is-open {
+  transform: rotate(90deg);
+}
+
+/* Closes the record. Reads as the end of a task rather than another
+   control in the middle of the form. */
+.entry__done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cv-space-2);
+  align-self: flex-end;
+  margin-top: var(--cv-space-2);
+  padding: var(--cv-space-2) var(--cv-space-5);
+  border: 1px solid var(--cv-primary);
+  border-radius: var(--cv-radius);
+  background: var(--cv-primary);
+  color: var(--cv-primary-contrast);
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--cv-fs-sm);
+  cursor: pointer;
+  transition: filter var(--cv-transition-fast);
+}
+
+.entry__done svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.entry__done:hover {
+  filter: brightness(1.1);
+}

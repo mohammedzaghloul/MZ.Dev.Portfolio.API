@@ -1,15 +1,16 @@
-import {
+﻿import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   NgZone,
   OnDestroy,
-  AfterViewInit,
   ViewEncapsulation,
   computed,
   inject,
   input,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 
@@ -56,6 +57,15 @@ import { CV_TEMPLATES } from '../templates';
   `,
   styles: [
     `
+      /* The host must be a block. An inline box has no content width, and this
+         component measures its own width to scale the page - so left inline,
+         it measures zero and draws the page at the 0.01 floor. Grid items are
+         blockified by their parent, which is why this only ever showed up where
+         the host sits inside a button rather than a grid. */
+      :host {
+        display: block;
+      }
+
       /* The clip is the whole point: it is what stops an oversized page from
          painting outside its card and stretching the grid column. */
       .cv-thumb {
@@ -117,8 +127,17 @@ export class CvThumbnailComponent implements AfterViewInit, OnDestroy {
    */
   readonly visible = signal(true);
 
-  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly zone = inject(NgZone);
+
+  /**
+   * The clipped box, not the host.
+   *
+   * The host's own width is unreliable - it is block only because :host says
+   * so, and anything in the layout that changes the host's box would change
+   * the scale. The box is the thing that actually clips the page, so it is the
+   * thing that has to define the scale.
+   */
+  private readonly boxRef = viewChild.required<ElementRef<HTMLElement>>('box');
 
   private resizeObserver: ResizeObserver | null = null;
 
@@ -136,14 +155,14 @@ export class CvThumbnailComponent implements AfterViewInit, OnDestroy {
             this.zone.run(() => this.applyWidth(width));
           }
         });
-        this.resizeObserver.observe(this.hostRef.nativeElement);
+        this.resizeObserver.observe(this.boxRef().nativeElement);
       }
     });
 
     // First measure straight from the element: a ResizeObserver is not
     // guaranteed to deliver an initial event promptly, and in a headless
     // browser it may not fire at all.
-    this.applyWidth(this.hostRef.nativeElement.clientWidth);
+    this.applyWidth(this.boxRef().nativeElement.clientWidth);
   }
 
   ngOnDestroy(): void {

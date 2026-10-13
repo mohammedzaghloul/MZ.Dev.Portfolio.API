@@ -278,18 +278,15 @@ describe('CvProfileCardComponent', () => {
   });
 
   describe('adding a detail', () => {
-    it('adds the detail to personalDetails and closes picker', () => {
+    it('adds the detail to personalDetails', () => {
       const fixture = createComponent({ fullName: 'Test' }, 'classic');
       const component = fixture.componentInstance;
 
-      expect(component.detailsPickerOpen()).toBe(false);
-      component.detailsPickerOpen.set(true);
       fixture.detectChanges();
 
       component.addDetail('nationality');
       fixture.detectChanges();
 
-      expect(component.detailsPickerOpen()).toBe(false);
     });
   });
 

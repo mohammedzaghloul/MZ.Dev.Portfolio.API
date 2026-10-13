@@ -98,6 +98,25 @@ export function readyTemplateIds(): string[] {
 }
 
 /**
+ * Slots a person may choose from.
+ *
+ * Deliberately not `readyTemplateIds()`. Registration used to be the only thing
+ * separating a production template from a fixture, which meant the answer
+ * depended on which build was running: under the e2e configuration the fixtures
+ * are registered, so `Fixture Photo` and `Fixture Plain` appeared in the picker
+ * as two extra choices, under names that say what they are.
+ *
+ * The distinction that matters is between *renderable* and *offered*. A fixture
+ * has to be renderable so a spec can point a document at it and check the
+ * manifest-driven behaviour; it must never be offered, because nobody is
+ * choosing a test template for their CV. This is the production slots only, so
+ * the picker looks the same in every build.
+ */
+export function pickableTemplateIds(): string[] {
+  return TEMPLATE_IDS.filter((id) => isTemplateReady(id));
+}
+
+/**
  * Reads the template id back out of a stored `TemplateKey`.
  *
  * A key is either a bare id (`classic`) or the saved design payload, whose
