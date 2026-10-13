@@ -107,14 +107,20 @@ export class CvThumbnailComponent implements AfterViewInit, OnDestroy {
 
   readonly scale = signal(CvThumbnailComponent.DEFAULT_SCALE);
 
-  /** Off-screen cards are not rendered at all until they scroll close. */
-  readonly visible = signal(false);
+  /**
+   * Always drawn.
+   *
+   * An earlier version deferred the render until the card neared the viewport,
+   * which made every card below the fold paint as a blank white rectangle -
+   * indistinguishable from a broken image, and wrong in any full-page capture.
+   * A CV page is a few hundred nodes; drawing them all costs less than the bug.
+   */
+  readonly visible = signal(true);
 
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly zone = inject(NgZone);
 
   private resizeObserver: ResizeObserver | null = null;
-  private intersectionObserver: IntersectionObserver | null = null;
 
   /** The component that renders this template, if it is registered. */
   readonly renderer = computed(() => CV_TEMPLATES[this.templateId()] ?? CV_TEMPLATES['classic']);
@@ -132,33 +138,16 @@ export class CvThumbnailComponent implements AfterViewInit, OnDestroy {
         });
         this.resizeObserver.observe(this.hostRef.nativeElement);
       }
-
-      if (typeof IntersectionObserver !== 'undefined') {
-        this.intersectionObserver = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) {
-              this.zone.run(() => this.visible.set(true));
-              this.intersectionObserver?.disconnect();
-              this.intersectionObserver = null;
-            }
-          },
-          // A little lead-in, so a card is drawn before it is scrolled to.
-          { rootMargin: '200px' }
-        );
-        this.intersectionObserver.observe(this.hostRef.nativeElement);
-      }
     });
 
     // First measure straight from the element: a ResizeObserver is not
     // guaranteed to deliver an initial event promptly, and in a headless
     // browser it may not fire at all.
     this.applyWidth(this.hostRef.nativeElement.clientWidth);
-    if (typeof IntersectionObserver === 'undefined') this.visible.set(true);
   }
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
-    this.intersectionObserver?.disconnect();
   }
 
   /** Scales the A4 page to exactly the width of its box. */
