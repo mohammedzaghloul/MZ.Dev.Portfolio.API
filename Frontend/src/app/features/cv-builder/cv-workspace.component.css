@@ -2348,6 +2348,7 @@ textarea.field__input {
    these rules only switch the paint mode and leave the size alone.
    ================================================================== */
 
+.srow__act svg,
 .srow__icon svg,
 .iconpick__item svg,
 .card__icon svg {
@@ -2363,3 +2364,4 @@ textarea.field__input {
   background: var(--cv-primary-tint);
   color: var(--cv-primary);
 }
+

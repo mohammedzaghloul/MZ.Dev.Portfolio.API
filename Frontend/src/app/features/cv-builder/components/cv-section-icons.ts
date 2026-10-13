@@ -1,12 +1,17 @@
 import {
+  faArrowDown,
+  faArrowUp,
   faBookOpen,
   faBriefcase,
   faBullhorn,
   faBullseye,
   faBuilding,
   faCertificate,
+  faChevronRight,
   faChartColumn,
   faCode,
+  faEye,
+  faEyeSlash,
   faFileLines,
   faGlobe,
   faGraduationCap,
@@ -75,6 +80,23 @@ export const CV_SECTION_ICONS: readonly SectionIcon[] = [
   fa('megaphone', 'Speaking', faBullhorn),
   fa('code', 'Technical', faCode)
 ];
+
+/**
+ * The controls that sit around a section row.
+ *
+ * They live here rather than inline in the template for one reason: a row whose
+ * icon is a solid glyph but whose eye, arrows and chevron are hairline strokes
+ * reads as two different sets of buttons sitting next to each other. Same set,
+ * same paint, same grid.
+ */
+export const CV_CONTROL_ICONS = {
+  eye: faEye.icon[4] as string,
+  eyeSlash: faEyeSlash.icon[4] as string,
+  arrowUp: faArrowUp.icon[4] as string,
+  arrowDown: faArrowDown.icon[4] as string,
+  chevronRight: faChevronRight.icon[4] as string,
+  pen: faPencil.icon[4] as string
+} as const;
 
 /** The glyph for an id, or null when the section is switched off. */
 export function findSectionIcon(id: string): SectionIcon | null {

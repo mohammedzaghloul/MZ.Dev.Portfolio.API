@@ -35,7 +35,7 @@ import {
   SectionOverride,
   normalizeDesign
 } from './models/design-settings.model';
-import { CV_SECTION_ICONS, findSectionIcon } from './components/cv-section-icons';
+import { CV_CONTROL_ICONS, CV_SECTION_ICONS, findSectionIcon } from './components/cv-section-icons';
 import {
   CvDocument,
   demoCvData,
@@ -227,6 +227,9 @@ export class CvWorkspaceComponent implements OnInit {
   /** The section whose icon picker is showing. Only one at a time. */
   readonly iconPickerFor = signal<CvSectionKey | null>(null);
   readonly sectionIcons = CV_SECTION_ICONS;
+
+  /** The controls on a section row; see CV_CONTROL_ICONS. */
+  readonly ctl = CV_CONTROL_ICONS;
 
   /** The icon id for a section, or '' when the user switched it off. */
   sectionIcon(key: CvSectionKey): string {
@@ -1211,5 +1214,6 @@ export function applyExtracted(current: CvData, extracted: Record<string, unknow
 
   return Object.keys(patch).length ? patch : { ...current };
 }
+
 
 
