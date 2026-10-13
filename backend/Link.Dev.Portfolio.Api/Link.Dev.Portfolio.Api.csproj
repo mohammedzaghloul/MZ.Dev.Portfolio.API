@@ -4,6 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Without this id, `dotnet user-secrets set "Jwt:Secret" ...` - the exact
+         command the startup error tells you to run - has nothing to attach the
+         secret to and fails. The id itself is not a secret; the values stored
+         against it live in the user profile, outside the repository. -->
+    <UserSecretsId>c6d884bd-39f9-402c-a255-1898cb1f74a7</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
