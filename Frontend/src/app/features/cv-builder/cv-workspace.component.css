@@ -2228,3 +2228,111 @@ textarea.field__input {
   outline: 2px solid var(--cv-primary);
   outline-offset: 2px;
 }
+
+/* ==================================================================
+   Section rows, compacted.
+
+   The rows were ~88px tall for a single line of text and carried seven
+   controls (grip, icon, title, chevron, eye, up, down), so the pane was
+   mostly scrolling through headers. Three changes:
+
+   1. One compact row: smaller min-height and padding, and the margins
+      between rows tightened. The header is a label, not a control.
+   2. The title is an input because it can be renamed inline, but at rest
+      it must read as text: no border, no box, no hover outline. Only
+      focus shows that it is editable. The old hover border left every row
+      looking like a half-pressed button.
+   3. The icon gets the same tinted tile the Profile card uses, so it reads
+      as the row's identity rather than a stray glyph floating at the left.
+   ================================================================== */
+
+.srow {
+  min-height: 0;
+  margin: 0 var(--cv-space-4) 6px;
+  border-radius: var(--cv-radius-sm);
+}
+
+.srow__main {
+  min-height: 38px;
+  padding: 4px var(--cv-space-2) 4px var(--cv-space-1);
+  gap: var(--cv-space-2);
+}
+
+.srow__grip {
+  padding-inline-start: 6px;
+  opacity: 0.55;
+}
+
+/* Tinted tile, matching .card__icon on the Profile card. */
+.srow__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--cv-primary-tint);
+  color: var(--cv-primary);
+}
+
+.srow__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.srow--open .srow__icon {
+  background: var(--cv-primary);
+  color: var(--cv-primary-contrast);
+}
+
+/* Reads as text until you actually edit it. */
+.srow__title {
+  border: 1px solid transparent;
+  background: none;
+  padding: 2px 4px;
+  border-radius: 6px;
+  font-weight: 600;
+  appearance: none;
+}
+
+.srow__title:hover {
+  border-color: transparent;
+  background: none;
+}
+
+.srow__title:focus,
+.srow__title:focus-visible {
+  border-color: var(--cv-primary);
+  background: var(--cv-surface);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--cv-primary-ring);
+}
+
+/* The action buttons only earn their space on hover or keyboard focus. */
+.srow__act {
+  opacity: 0;
+  transition: opacity var(--cv-transition-fast);
+}
+
+.srow:hover .srow__act,
+.srow:focus-within .srow__act {
+  opacity: 1;
+}
+
+/* Always visible: hiding it with the rest would make it unreachable by touch. */
+@media (hover: none) {
+  .srow__act { opacity: 1; }
+}
+
+/* The tint was too faint to register at 26px. Match the Profile card's tile:
+   a solid accent square with the glyph in the contrast colour, so the icon
+   reads as the row's identity instead of a stray glyph. */
+.srow__icon {
+  background: var(--cv-primary);
+  color: var(--cv-primary-contrast);
+}
+
+.srow--hidden .srow__icon {
+  background: var(--cv-surface-hover);
+  color: var(--cv-text-muted);
+}

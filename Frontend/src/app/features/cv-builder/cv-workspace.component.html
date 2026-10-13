@@ -873,7 +873,7 @@
       <div class="ws__preview-canvas">
         <app-cv-preview
           #previewRef
-          [data]="data()"
+          [data]="previewData()"
           [design]="design()"
           [templateId]="doc().template"
           [scaleOverride]="zoomOverride()"
@@ -887,3 +887,4 @@
     <p class="toast" role="status">{{ message }}</p>
   }
 </div>
+

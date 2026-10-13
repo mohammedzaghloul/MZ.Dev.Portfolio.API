@@ -43,6 +43,7 @@ import {
   emptyCvDocument
 } from './models/cv-document.model';
 import { CvSavePolicy } from './models/cv-save-policy';
+import { GHOST_CV } from './models/cv-ghost.model';
 import { CvPreviewComponent } from './components/cv-preview/cv-preview.component';
 import { CvThumbnailComponent } from './components/cv-thumbnail/cv-thumbnail.component';
 import { CvProfileCardComponent } from './components/profile-card/cv-profile-card.component';
@@ -505,6 +506,14 @@ export class CvWorkspaceComponent implements OnInit {
    * broken preview rather than a blank CV. The editor uses this to offer the
    * three ways to fill it in over the top of the sheet.
    */
+  /**
+   * What the preview pane draws.
+   *
+   * Ghost placeholders while the document is empty, the real data the moment
+   * anything is typed. The ghost never reaches the document or the save path.
+   */
+  readonly previewData = computed<CvData>(() => (this.isBlank() ? (GHOST_CV as CvData) : this.data()));
+
   readonly isBlank = computed(() => {
     const data = this.data();
     return (
@@ -1202,4 +1211,5 @@ export function applyExtracted(current: CvData, extracted: Record<string, unknow
 
   return Object.keys(patch).length ? patch : { ...current };
 }
+
 
