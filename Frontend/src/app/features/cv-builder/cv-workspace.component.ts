@@ -577,6 +577,20 @@ export class CvWorkspaceComponent implements OnInit {
   /** Guards the autosave effect so loading a CV never triggers a write-back. */
   private loaded = false;
 
+  /**
+   * Whether the user has actually changed anything.
+   *
+   * Opening a draft used to be enough to create a resume: loading the document
+   * writes the signal, the autosave effect sees it, and after the debounce it
+   * posts a row that contains nothing but a title. Opening the editor and
+   * walking away left a blank record behind, which is how the list filled up
+   * with "Untitled CV" entries nobody ever wrote.
+   *
+   * Set by the mutation entry points only - never by loading - so a draft
+   * becomes a row on the server the moment it is worth keeping.
+   */
+  private readonly userEdited = signal(false);
+
   constructor() {
     // Undo / redo shortcuts. Registered once here, on the document so they work
     // wherever focus is, and torn down with the component.
@@ -606,6 +620,11 @@ export class CvWorkspaceComponent implements OnInit {
     effect(() => {
       const current = this.doc();
       if (!this.loaded || !this.savePolicy.canAutosave()) return;
+
+      // A draft nobody has typed into is not a resume yet. Creating the row
+      // here - rather than on the first real edit - is what filled the list
+      // with empty "Untitled CV" entries.
+      if (!this.userEdited()) return;
 
       // Reading both keeps the effect subscribed to the whole document.
       this.design().accent;
@@ -663,6 +682,7 @@ export class CvWorkspaceComponent implements OnInit {
 
   /** Writes a partial patch into the document. */
   patch(partial: Partial<CvDocument>): void {
+    this.userEdited.set(true);
     // Snapshot before the change, so undo returns to the state the user was in.
     this.pushHistory(this.doc());
     this.doc.update((current) => ({ ...current, ...partial }));
@@ -685,11 +705,13 @@ export class CvWorkspaceComponent implements OnInit {
 
   /** Writes a partial patch into `data`. */
   patchData(partial: Partial<CvData>): void {
+    this.userEdited.set(true);
     this.pushHistory(this.doc());
     this.doc.update((current) => ({ ...current, data: { ...current.data, ...partial } }));
   }
 
   setDesign(partial: Partial<DesignSettings>): void {
+    this.userEdited.set(true);
     this.pushHistory(this.doc());
     this.doc.update((current) => ({ ...current, design: { ...current.design, ...partial } }));
   }
