@@ -2365,3 +2365,113 @@ textarea.field__input {
   color: var(--cv-primary);
 }
 
+
+/* ==================================================================
+   The section row, rebuilt around being controllable.
+
+   Three things were wrong and all three were about control:
+
+   1. A grip of six dots sat at the left of every row. It looked like a
+      drag handle, so every row promised a drag that does not exist -
+      reordering is the two arrow buttons. An affordance that lies is worse
+      than no affordance, so it is gone.
+   2. The hide and move buttons faded in on hover. A row that advertises
+      three controls and then shows none until you point at it cannot be
+      scanned: finding out a section can be hidden or moved took knowing
+      it was possible. They are always there now, and the icon is its own
+      button rather than a picture with a hidden pen beside it.
+   3. The title truncated to "Professional E" because the chevron and the
+      hover-only buttons were competing for a row that was already narrow.
+      With one control group, right-aligned and fixed-width, the title gets
+      the rest of the line.
+   ================================================================== */
+
+.srow {
+  gap: var(--cv-space-2);
+  padding: 0 var(--cv-space-2);
+}
+
+/* The tile is the icon picker's trigger now, so it has to look pressable. */
+.srow__icon {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: box-shadow var(--cv-transition-fast), transform var(--cv-transition-fast);
+}
+
+.srow__icon:hover {
+  box-shadow: 0 0 0 2px var(--cv-primary-ring);
+}
+
+.srow__icon:focus-visible {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: 2px;
+}
+
+.srow__icon--on {
+  box-shadow: 0 0 0 2px var(--cv-primary);
+}
+
+.srow__main {
+  padding: 4px 0;
+  gap: var(--cv-space-2);
+}
+
+/* The title takes whatever is left; nothing inside the row competes. */
+.srow__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.srow__chev {
+  flex: none;
+  margin-inline-start: var(--cv-space-1);
+  transition: transform var(--cv-transition-fast);
+}
+
+.srow--open .srow__chev {
+  transform: rotate(90deg);
+}
+
+/* One group, right-aligned, so the row reads as: identity, name, controls. */
+.srow__acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.srow__act {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cv-radius-sm);
+  background: none;
+  color: var(--cv-text-muted);
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    background-color var(--cv-transition-fast),
+    color var(--cv-transition-fast);
+}
+
+.srow__act:hover:not(:disabled) {
+  background: var(--cv-surface-hover);
+  color: var(--cv-primary);
+}
+
+.srow__act:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.srow__act[aria-pressed='true'] {
+  color: var(--cv-text);
+}
+
+.srow--hidden .srow__act[aria-pressed='false'] {
+  color: var(--cv-warning);
+}

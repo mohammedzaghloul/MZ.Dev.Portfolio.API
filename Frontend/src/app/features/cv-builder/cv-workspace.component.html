@@ -19,27 +19,26 @@
            every affordance a mouse would use is also a button, so nothing here
            needs a drag to use. -->
       <div class="srow" [class.srow--open]="isCardOpen(key)" [class.srow--hidden]="isHidden(key)">
-        <!-- Grip. Decorative: reordering is done with the Move buttons, which
-             are real and keyboard reachable. A drag-only grip would be a
-             mouse-only feature. -->
-        <span class="srow__grip" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-            <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" />
-            <circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" />
-            <circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
-          </svg>
-        </span>
+        <!-- The tile is the icon picker. It used to be a picture inside the
+             row button, with a separate pen button beside it to open the same
+             panel - two controls for one thing, one of them hidden until you
+             hovered. Making the tile the button gives every row a visible,
+             obvious way into its icon, and keeps it a real button on its own
+             rather than a button nested inside a button. -->
+        <button type="button" class="srow__icon" (click)="toggleIconPicker(key)"
+          [class.srow__icon--on]="isIconPickerOpen(key)"
+          [attr.aria-expanded]="isIconPickerOpen(key)"
+          [attr.aria-label]="'Choose an icon for ' + sectionLabel(key)"
+          title="Choose icon">
+          @if (sectionIconFor(key); as icon) {
+            <svg [attr.viewBox]="icon.viewBox" aria-hidden="true"><path [attr.d]="icon.d" /></svg>
+          } @else {
+            <svg viewBox="0 0 512 512" width="15" height="15" aria-hidden="true"><path [attr.d]="ctl.eyeSlash" /></svg>
+          }
+        </button>
 
         <button type="button" class="srow__main" (click)="toggleCard(key)"
           [attr.aria-expanded]="isCardOpen(key)">
-          <span class="srow__icon" aria-hidden="true">
-            @if (sectionIconFor(key); as icon) {
-              <svg [attr.viewBox]="icon.viewBox" aria-hidden="true"><path [attr.d]="icon.d" /></svg>
-            } @else {
-              <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true"><path [attr.d]="ctl.eyeSlash" /></svg>
-            }
-          </span>
-
           <label class="cv-sr-only" [for]="'heading-' + key">Section heading</label>
           <input [id]="'heading-' + key" class="srow__title" type="text" maxlength="48"
             [ngModel]="headingFor(key)"
@@ -48,49 +47,44 @@
             (click)="$event.stopPropagation()" />
 
           @if (sectionCount(key); as n) {
-            <span class="srow__count">{{ n }}</span>
+            <span class="srow__count" [attr.title]="n + ' item' + (n === 1 ? '' : 's')">{{ n }}</span>
           } @else if (isSectionFilled(key)) {
             <span class="srow__dot" [attr.title]="sectionLabel(key) + ' has content'"></span>
           }
 
           <span class="srow__chev" aria-hidden="true">
-            <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true"><path [attr.d]="ctl.chevronRight" /></svg>
+            <svg viewBox="0 0 512 512" width="13" height="13" aria-hidden="true"><path [attr.d]="ctl.chevronRight" /></svg>
           </span>
         </button>
 
-        <button type="button" class="srow__act" (click)="toggleIconPicker(key)"
-          [class.srow__act--on]="isIconPickerOpen(key)"
-          [attr.aria-expanded]="isIconPickerOpen(key)"
-          [attr.aria-label]="'Choose an icon for ' + sectionLabel(key)"
-          title="Choose icon">
-          <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true">
-            <path [attr.d]="ctl.pen" />
-          </svg>
-        </button>
+        <!-- Always visible. These used to fade in on hover, which meant the
+             row advertised a capability and then hid it: you could only
+             reorder or hide a section by already knowing it was possible. -->
+        <span class="srow__acts">
+          <button type="button" class="srow__act" (click)="toggleSectionVisible(key)"
+            [attr.aria-label]="(isHidden(key) ? 'Show ' : 'Hide ') + sectionLabel(key)"
+            [attr.aria-pressed]="!isHidden(key)"
+            [attr.title]="(isHidden(key) ? 'Show' : 'Hide') + ' on the resume'">
+            @if (isHidden(key)) {
+              <svg viewBox="0 0 512 512" width="13" height="13" aria-hidden="true"><path [attr.d]="ctl.eyeSlash" /></svg>
+            } @else {
+              <svg viewBox="0 0 512 512" width="13" height="13" aria-hidden="true"><path [attr.d]="ctl.eye" /></svg>
+            }
+          </button>
 
-        <button type="button" class="srow__act" (click)="toggleSectionVisible(key)"
-          [attr.aria-label]="(isHidden(key) ? 'Show ' : 'Hide ') + sectionLabel(key)"
-          [attr.title]="(isHidden(key) ? 'Show' : 'Hide') + ' on the resume'">
-          @if (isHidden(key)) {
-            <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true"><path [attr.d]="ctl.eyeSlash" /></svg>
-          } @else {
-            <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true"><path [attr.d]="ctl.eye" /></svg>
-          }
-        </button>
-
-        <!-- Keyboard equivalent of dragging the grip. -->
-        <button type="button" class="srow__act" (click)="moveSection(key, -1)"
-          [disabled]="sectionIndex(key) === 0"
-          [attr.aria-label]="'Move ' + sectionLabel(key) + ' up'"
-          title="Move up">
-          <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true"><path [attr.d]="ctl.arrowUp" /></svg>
-        </button>
-        <button type="button" class="srow__act" (click)="moveSection(key, 1)"
-          [disabled]="sectionIndex(key) === sectionCountTotal() - 1"
-          [attr.aria-label]="'Move ' + sectionLabel(key) + ' down'"
-          title="Move down">
-          <svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true"><path [attr.d]="ctl.arrowDown" /></svg>
-        </button>
+          <button type="button" class="srow__act" (click)="moveSection(key, -1)"
+            [disabled]="sectionIndex(key) === 0"
+            [attr.aria-label]="'Move ' + sectionLabel(key) + ' up'"
+            title="Move up">
+            <svg viewBox="0 0 512 512" width="13" height="13" aria-hidden="true"><path [attr.d]="ctl.arrowUp" /></svg>
+          </button>
+          <button type="button" class="srow__act" (click)="moveSection(key, 1)"
+            [disabled]="sectionIndex(key) === sectionCountTotal() - 1"
+            [attr.aria-label]="'Move ' + sectionLabel(key) + ' down'"
+            title="Move down">
+            <svg viewBox="0 0 512 512" width="13" height="13" aria-hidden="true"><path [attr.d]="ctl.arrowDown" /></svg>
+          </button>
+        </span>
       </div>
 
       @if (isIconPickerOpen(key)) {
