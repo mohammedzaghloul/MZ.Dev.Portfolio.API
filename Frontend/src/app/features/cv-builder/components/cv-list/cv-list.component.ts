@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy, Component, DestroyRef,
   EventEmitter, Input, Output, computed, inject, signal,
 } from '@angular/core';
@@ -14,7 +14,7 @@ import { parseTemplateId } from '../templates';
 import { CvThumbnailComponent } from '../cv-thumbnail/cv-thumbnail.component';
 
 /**
- * "My CVs" — the list of CVs the signed-in user owns (FlowCV experience).
+ * "My CVs" â€” the list of CVs the signed-in user owns (FlowCV experience).
  *
  * The thumbnail is `CvThumbnailComponent`, which owns its own scale, aspect
  * ratio and clipping. This list used to measure its frame and hand the scale to
@@ -34,6 +34,9 @@ export class CvListComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** True while the empty-draft cleanup is running. */
+  readonly cleaning = signal(false);
+
   /**
    * True when a record has no content worth showing.
    *
@@ -42,6 +45,55 @@ export class CvListComponent {
    * resume" placeholder instead. This inspects the decoded document only - it
    * never writes anything.
    */
+  /**
+   * Drafts with nothing in them: no text anywhere and no list filled.
+   *
+   * Used only to offer the cleanup action. A published resume is never counted
+   * even if it is empty, because deleting something with a public link behind
+   * it is not what "empty drafts" means.
+   */
+  blankRecords(): CvApiRecord[] {
+    return this.records.filter(
+      (r) => !r.isPublic && this.isBlankRecord(r) && !this.hasProfileBlob(r)
+    );
+  }
+
+  /** True when the record carries one of the JSON-blob extras. */
+  private hasProfileBlob(record: CvApiRecord): boolean {
+    const blob = (record as unknown as { profile?: string }).profile;
+    return typeof blob === 'string' && blob.trim().length > 0;
+  }
+
+  /**
+   * Deletes every empty draft, after a confirmation that names them.
+   *
+   * The list is built from the same predicate the button uses, so the dialog
+   * can never promise to delete something it will not. Each delete is a
+   * separate call; one failure does not abandon the rest.
+   */
+  confirmDeleteBlanks(): void {
+    const blanks = this.blankRecords();
+    if (!blanks.length) return;
+
+    const lines = blanks.map(
+      (r) => `  â€¢ ${r.title || 'Untitled CV'} â€” ${new Date(r.createdAt).toLocaleDateString()} (id ${r.id})`
+    );
+    const ok = window.confirm(
+      `Delete ${blanks.length} empty draft${blanks.length === 1 ? '' : 's'}?\n\n` +
+      `${lines.join('\n')}\n\nOnly resumes with nothing in them are deleted. This cannot be undone.`
+    );
+    if (!ok) return;
+
+    this.cleaning.set(true);
+    let remaining = blanks.length;
+    for (const r of blanks) {
+      this.api.remove(r.id).subscribe({
+        next: () => { if (--remaining === 0) { this.cleaning.set(false); this.deleted.emit(); } },
+        error: () => { if (--remaining === 0) { this.cleaning.set(false); this.deleted.emit(); } }
+      });
+    }
+  }
+
   isBlankRecord(record: CvApiRecord): boolean {
     const data = this.dataFor(record);
     const text = (v: unknown) => typeof v === 'string' ? v.trim().length > 0 : false;

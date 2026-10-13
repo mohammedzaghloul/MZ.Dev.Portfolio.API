@@ -1,4 +1,4 @@
-<div class="list cv-builder-root">
+﻿<div class="list cv-builder-root">
   <!-- ===== FlowCV Page Header ===== -->
   <header class="list__header">
     <div class="list__header-left">
@@ -21,12 +21,22 @@
         </div>
       }
     </div>
+
+    <!-- Only offered when there is something to clean. -->
+    @if (blankRecords().length) {
+      <button type="button" class="list__clean" (click)="confirmDeleteBlanks()">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+        </svg>
+        Delete {{ blankRecords().length }} empty {{ blankRecords().length === 1 ? 'draft' : 'drafts' }}
+      </button>
+    }
   </header>
 
   <!-- ===== FlowCV Card Grid ===== -->
   <div class="grid">
     <!-- 1. FlowCV "+ New Resume" Action Card -->
-    <button type="button" class="card card--create" aria-label="New resume — Start from scratch" (click)="create()">
+    <button type="button" class="card card--create" aria-label="New resume â€” Start from scratch" (click)="create()">
       <span class="card-create__inner">
         <span class="card-create__icon">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -39,7 +49,7 @@
     </button>
 
     <!-- 2. FlowCV "Import Resume" Action Card -->
-    <button type="button" class="card card--import" aria-label="Import resume — PDF, DOCX or TXT" (click)="importResume()">
+    <button type="button" class="card card--import" aria-label="Import resume â€” PDF, DOCX or TXT" (click)="importResume()">
       <span class="card-create__inner">
         <span class="card-create__icon card-create__icon--import">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -93,19 +103,19 @@
           </div>
         </div>
 
-        <!-- Card Footer: title + [meta · status  |  icon buttons] -->
+        <!-- Card Footer: title + [meta Â· status  |  icon buttons] -->
         <div class="card__details">
           <h2 class="card__title" (click)="open(record)" [title]="record.title || 'Untitled Resume'">
             {{ record.title || 'Untitled Resume' }}
           </h2>
 
           <div class="card__footer-row">
-            <!-- Left: date · status -->
+            <!-- Left: date Â· status -->
             <div class="card__meta">
               <span class="card__time">
                 {{ record.updatedAt ? (record.updatedAt | date: 'MMM d, y') : 'Recent' }}
               </span>
-              <span class="card__dot" aria-hidden="true">·</span>
+              <span class="card__dot" aria-hidden="true">Â·</span>
               <span class="card__status" [class.card__status--public]="record.isPublic">
                 {{ record.isPublic ? 'Public' : 'Private' }}
               </span>
@@ -136,7 +146,7 @@
               <button
                 type="button"
                 class="action-icon-btn action-icon-btn--delete"
-                [title]="deleting === record.id ? 'Deleting…' : 'Delete'"
+                [title]="deleting === record.id ? 'Deletingâ€¦' : 'Delete'"
                 [disabled]="deleting === record.id"
                 (click)="remove(record)">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
