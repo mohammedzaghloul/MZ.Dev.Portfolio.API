@@ -18,10 +18,14 @@ namespace Link.Dev.Profolie.DAL.Data.Configuration.SkillConfg
                 .IsRequired()
                 .HasMaxLength(450);
 
+            // Restrict (NO ACTION) instead of Cascade: Skills and Projects both
+            // cascade towards ProjectSkills, and SQL Server refuses a table that
+            // is reachable by two cascade paths from the same delete. User
+            // deletion flows remove skills explicitly instead.
             builder.HasOne(s => s.User)
                 .WithMany(u => u.Skills)
                 .HasForeignKey(s => s.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

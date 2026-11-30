@@ -4,6 +4,7 @@ using Link.Dev.Profolie.BLL.ErrorException;
 using Link.Dev.Profolie.BLL.interfaces;
 using Link.Dev.Profolie.BLL.interfaces.Upload;
 using Link.Dev.Profolie.BLL.Services.Upload;
+using Link.Dev.Profolie.DAL.Data;
 using Link.Dev.Profolie.DAL.Model;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,15 +16,18 @@ namespace Link.Dev.Profolie.BLL.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IAttachmentService _attachmentService;
         private readonly IMapper _mapper;
+        private readonly ApplicationDbContext _db;
 
         public UserProfileService(
             UserManager<ApplicationUser> userManager,
             IAttachmentService attachmentService,
-            IMapper mapper)
+            IMapper mapper,
+            ApplicationDbContext db)
         {
             _userManager = userManager;
             _attachmentService = attachmentService;
             _mapper = mapper;
+            _db = db;
         }
 
         public async Task<UserProfileResponse> GetByIdAsync(string userId, bool incrementViews = false)
@@ -179,6 +183,13 @@ namespace Link.Dev.Profolie.BLL.Services
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
                 throw new NotFoundException($"User with ID '{userId}' not found.");
+
+            // Skills no longer cascade from the user in the database (multiple
+            // cascade paths), so remove them explicitly first. Removing the
+            // skills lets their ProjectSkills cascade from the skill side.
+            var skills = await _db.Skills.Where(s => s.UserId == userId).ToListAsync();
+            _db.Skills.RemoveRange(skills);
+            await _db.SaveChangesAsync();
 
             // Delete profile image if exists
             if (!string.IsNullOrEmpty(user.Image))
