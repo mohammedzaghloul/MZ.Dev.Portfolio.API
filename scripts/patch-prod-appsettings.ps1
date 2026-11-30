@@ -40,6 +40,10 @@ if (Test-Path -LiteralPath $secretsPath) {
     } else {
         Write-Warning "appsettings.Secrets.json has no Jwt:Secret; published appsettings keeps its placeholder."
     }
+    if ($secrets.EmailSettings -and $secrets.EmailSettings.Password) {
+        $config.EmailSettings.Password = $secrets.EmailSettings.Password
+        Write-Host "  EmailSettings:Password copied from appsettings.Secrets.json"
+    }
 } else {
     Write-Warning "appsettings.Secrets.json not found; published appsettings keeps its placeholder JWT secret."
 }
