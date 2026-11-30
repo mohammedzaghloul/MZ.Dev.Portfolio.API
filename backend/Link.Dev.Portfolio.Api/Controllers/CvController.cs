@@ -58,6 +58,7 @@ namespace Link.Dev.Profolie.Api.Controllers
             }
         }
 
+        [HttpGet]
         [HttpGet("my-cvs")]
         public async Task<ActionResult<IReadOnlyList<CvResponseDto>>> GetMyCvs()
         {
@@ -179,5 +180,19 @@ namespace Link.Dev.Profolie.Api.Controllers
 
             return Ok(cv);
         }
+
+        [HttpPost("suggest-experience")]
+        [Authorize]
+        public async Task<IActionResult> SuggestExperience([FromBody] SuggestExperienceRequest request)
+        {
+            var text = await _cvParserService.SuggestExperienceDescriptionAsync(request?.Title ?? string.Empty, request?.Company);
+            return Ok(new { description = text });
+        }
+    }
+
+    public class SuggestExperienceRequest
+    {
+        public string Title { get; set; } = string.Empty;
+        public string? Company { get; set; }
     }
 }

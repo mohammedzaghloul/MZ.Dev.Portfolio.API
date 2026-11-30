@@ -85,6 +85,10 @@ namespace Link.Dev.Profolie.BLL.Services
 
             setting.VerificationMethod = dto.VerificationMethod;
             setting.DefaultEmail = string.IsNullOrWhiteSpace(dto.DefaultEmail) ? null : dto.DefaultEmail.Trim();
+
+            if (dto.AllowRegistration.HasValue)
+                setting.AllowRegistration = dto.AllowRegistration.Value;
+
             setting.UpdatedOn = DateTime.UtcNow;
 
             await _db.SaveChangesAsync();
@@ -105,6 +109,12 @@ namespace Link.Dev.Profolie.BLL.Services
             return setting.VerificationMethod;
         }
 
+        public async Task<bool> GetAllowRegistrationAsync()
+        {
+            var setting = await LoadAsync();
+            return setting.AllowRegistration;
+        }
+
         public async Task<string?> GetDefaultEmailAsync()
         {
             var setting = await LoadAsync();
@@ -123,6 +133,7 @@ namespace Link.Dev.Profolie.BLL.Services
             int Id,
             VerificationMethod VerificationMethod,
             string? DefaultEmail,
+            bool AllowRegistration,
             DateTime? UpdatedOn);
 
         private async Task<SiteSettingSnapshot> LoadAsync(bool createIfMissing = false)
@@ -151,8 +162,8 @@ namespace Link.Dev.Profolie.BLL.Services
             }
 
             var snapshot = setting is null
-                ? new SiteSettingSnapshot(0, VerificationMethod.PhoneOtp, _configuration["EmailSettings:From"], null)
-                : new SiteSettingSnapshot(setting.Id, setting.VerificationMethod, setting.DefaultEmail, setting.UpdatedOn);
+                ? new SiteSettingSnapshot(0, VerificationMethod.PhoneOtp, _configuration["EmailSettings:From"], true, null)
+                : new SiteSettingSnapshot(setting.Id, setting.VerificationMethod, setting.DefaultEmail, setting.AllowRegistration, setting.UpdatedOn);
 
             _cache.Set(CacheKey, snapshot, CacheDuration);
             return snapshot;
@@ -167,6 +178,7 @@ namespace Link.Dev.Profolie.BLL.Services
                 Id                        = setting.Id,
                 VerificationMethod        = setting.VerificationMethod,
                 DefaultEmail              = setting.DefaultEmail,
+                AllowRegistration         = setting.AllowRegistration,
                 SenderEmail               = string.IsNullOrWhiteSpace(setting.DefaultEmail)
                                                 ? configuredFrom
                                                 : setting.DefaultEmail,

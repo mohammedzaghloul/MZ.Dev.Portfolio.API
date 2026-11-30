@@ -1,6 +1,6 @@
 import { CvData } from './cv-data.model';
 import { StoredCv, decodeCv } from './cv-data-codec';
-import { DEFAULT_DESIGN, DesignSettings, normalizeDesign } from './design-settings.model';
+import { DEFAULT_DESIGN, DesignSettings, defaultAccentForTemplate, normalizeDesign } from './design-settings.model';
 import { TemplateId, parseTemplateId } from '../components/templates';
 
 /**
@@ -36,7 +36,8 @@ export function emptyCvData(): CvData {
     skills: [],
     experience: [],
     projects: [],
-    certificates: []
+    certificates: [],
+    courses: []
   };
 }
 
@@ -48,7 +49,10 @@ export function emptyCvDocument(template: TemplateId = 'classic'): CvDocument {
     isPublic: false,
     template,
     data: emptyCvData(),
-    design: { ...DEFAULT_DESIGN }
+    design: {
+      ...DEFAULT_DESIGN,
+      accent: defaultAccentForTemplate(template)
+    }
   };
 }
 
@@ -120,34 +124,9 @@ export function demoCvData(): CvData {
       { name: 'Spanish', level: 3 }
     ],
     skills: ['TypeScript', 'Angular', 'ASP.NET Core', 'SQL Server', 'CI/CD'],
-    experience: [
-      {
-        role: 'Full-Stack Developer',
-        company: 'Example Systems',
-        period: '2021 – Present',
-        place: 'Remote',
-        bullets: [
-          'Built and maintained the customer-facing application used by daily operations.',
-          'Introduced automated tests, which reduced regressions on release.'
-        ]
-      },
-      {
-        role: 'Junior Developer',
-        company: 'Example Studio',
-        period: '2019 – 2021',
-        place: 'Porto, Portugal',
-        bullets: ['Worked across the stack on client projects.']
-      }
-    ],
-    projects: [
-      {
-        name: 'Open Source Dashboard Kit',
-        company: '',
-        period: '2023',
-        place: '',
-        bullets: ['A reusable component library published for other teams.']
-      }
-    ],
-    certificates: ['Azure Fundamentals (AZ-900)']
+    experience: [],
+    projects: [],
+    certificates: ['Azure Fundamentals (AZ-900)'],
+    courses: []
   };
 }

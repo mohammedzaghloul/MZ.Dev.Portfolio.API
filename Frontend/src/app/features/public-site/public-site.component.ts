@@ -1,7 +1,10 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, catchError, of, switchMap } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
+import { PortfolioService } from '../../core/services/portfolio.service';
+import { environment } from '../../../environments/environment';
 
 type PageKey =
   | 'home'
@@ -23,10 +26,15 @@ interface ServiceItem {
   icon: string;
 }
 
-interface ProjectItem {
+/** A project as rendered on the marketing pages, mapped from the public API. */
+interface ProjectCard {
+  id: number;
   name: string;
-  text: string;
+  description: string;
   stack: string;
+  image: string | null;
+  link: string | null;
+  github: string | null;
 }
 
 interface ArticleCard {
@@ -45,14 +53,55 @@ interface ArticleCard {
 export class PublicSiteComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
+  private readonly portfolioService = inject(PortfolioService);
+  readonly authService = inject(AuthService);
   private readonly subscriptions = new Subscription();
 
   page: PageKey = 'home';
 
+  /**
+   * The projects shown on the home and projects pages come from the owner's
+   * real portfolio in the API (`UserProfile/default` → `Project/user/{id}`),
+   * not from a hardcoded list, so anything published from the dashboard
+   * appears here on the next load.
+   */
+  readonly liveProjects = signal<ProjectCard[]>([]);
+  readonly projectsLoading = signal<boolean>(true);
+
+  /** The home page shows a selection; /projects lists everything. */
+  readonly homeProjects = computed(() => this.liveProjects().slice(0, 3));
+
+  /** Published work count used for the hero strip; never claims more than exists. */
+  readonly technologies = [
+    'ASP.NET Core',
+    'C#',
+    'Entity Framework Core',
+    'SQL Server',
+    'Angular',
+    'TypeScript',
+    'JWT',
+    'Clean Architecture'
+  ];
+
+  readonly steps = [
+    {
+      title: 'نفهم المطلوب',
+      text: 'جلسة قصيرة نحدد فيها الهدف، المستخدمين، ونطاق النسخة الأولى بدل بناء كل شيء مرة واحدة.'
+    },
+    {
+      title: 'أبني وأشارك التقدم',
+      text: 'API وواجهة ولوحة تحكم على مراحل، مع معاينة مستمرة تقدر تجربها وتعدّل عليها مبكرًا.'
+    },
+    {
+      title: 'نسلّم وننشر',
+      text: 'اختبار، توثيق، ونشر على الاستضافة المتفق عليها — مع دعم بعد التسليم.'
+    }
+  ];
+
   readonly services: ServiceItem[] = [
     {
       title: 'تطوير Backend API',
-      text: 'بناء RESTful APIs باستخدام ASP.NET Core مع JWT Authentication وEntity Framework Core وSQL Server.',
+      text: 'بناء RESTful APIs باستخدام ASP.NET Core مع JWT Authentication و Entity Framework Core و SQL Server.',
       link: '/services/backend-api',
       icon: 'fas fa-server'
     },
@@ -73,24 +122,6 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
       text: 'بورتفوليو احترافي للمطورين والمصممين لعرض المهارات والمشاريع بطريقة منظمة.',
       link: '/services/portfolio-website',
       icon: 'fas fa-id-badge'
-    }
-  ];
-
-  readonly projects: ProjectItem[] = [
-    {
-      name: 'Clean Architecture Web API',
-      text: 'API منظم لإدارة بيانات مشروع عملي مع طبقات واضحة وصلاحيات وSwagger Documentation.',
-      stack: 'ASP.NET Core, EF Core, SQL Server, JWT'
-    },
-    {
-      name: 'Dynamic Portfolio Platform',
-      text: 'منصة Portfolio تسمح للمستخدم بإدارة بياناته ومشاريعه وسيرته الذاتية من لوحة تحكم.',
-      stack: 'Angular, ASP.NET Core, REST APIs'
-    },
-    {
-      name: 'Admin Dashboard',
-      text: 'لوحة تحكم لإدارة المحتوى والرسائل والمشاريع مع تجربة استخدام عملية ومتجاوبة.',
-      stack: 'Angular, TypeScript, Protected Routes'
     }
   ];
 
@@ -136,14 +167,20 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
     'نزّل سيرتك بصيغة PDF'
   ];
 
+  /** Shown in the contact section instead of the removed placeholder numbers. */
+  readonly contactEmail = environment.contactEmail;
+
   ngOnInit(): void {
     this.document.documentElement.dir = 'rtl';
     this.document.documentElement.lang = 'ar';
+
     this.subscriptions.add(
       this.route.data.subscribe((data) => {
         this.page = (data['page'] || 'home') as PageKey;
       })
     );
+
+    this.loadShowcaseProjects();
   }
 
   ngOnDestroy(): void {
@@ -156,5 +193,52 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
 
   is(page: PageKey): boolean {
     return this.page === page;
+  }
+
+  /**
+   * Loads the showcase profile, then that owner's projects. A failure (API down,
+   * or a relative base URL during SSR) is treated as "no projects yet" rather
+   * than breaking the page, and the section renders its empty state.
+   */
+  private loadShowcaseProjects(): void {
+    this.projectsLoading.set(true);
+
+    this.subscriptions.add(
+      this.portfolioService
+        .getDefaultProfile()
+        .pipe(
+          switchMap((profile) => {
+            const userId: string | undefined = profile?.id ?? profile?.userId;
+            return userId ? this.portfolioService.getProjects(userId) : of([]);
+          }),
+          catchError(() => of(null))
+        )
+        .subscribe((list: any[] | null) => {
+          this.projectsLoading.set(false);
+          // A failed request keeps whatever is already rendered instead of
+          // blanking the section.
+          if (!list) return;
+
+          this.liveProjects.set(list.map((p) => this.toCard(p)));
+        })
+    );
+  }
+
+  private toCard(p: any): ProjectCard {
+    return {
+      id: p?.id ?? 0,
+      name: p?.name ?? 'مشروع',
+      description: p?.description ?? '',
+      stack: p?.techStack ?? '',
+      image: this.resolveMediaUrl(p?.image),
+      link: p?.link || null,
+      github: p?.githubLink || null
+    };
+  }
+
+  /** Stored media paths are server-relative, so they need the API host. */
+  private resolveMediaUrl(path: string | null | undefined): string | null {
+    if (!path) return null;
+    return path.startsWith('/') ? `${this.portfolioService.apiHost}${path}` : path;
   }
 }

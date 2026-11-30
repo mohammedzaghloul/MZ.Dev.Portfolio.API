@@ -31,10 +31,8 @@ namespace Link.Dev.Profolie.Api.Middleware
         private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             context.Response.ContentType = "application/json";
-
             HttpStatusCode statusCode;
             string message;
-
             switch (exception)
             {
                 case NotFoundException e:

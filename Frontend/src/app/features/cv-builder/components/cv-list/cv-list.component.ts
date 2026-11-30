@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy, Component, DestroyRef,
   EventEmitter, Input, Output, computed, inject, signal,
 } from '@angular/core';
@@ -12,9 +12,10 @@ import { decodeCv } from '../../models/cv-data-codec';
 import { DEFAULT_DESIGN, normalizeDesign } from '../../models/design-settings.model';
 import { parseTemplateId } from '../templates';
 import { CvThumbnailComponent } from '../cv-thumbnail/cv-thumbnail.component';
+import { ToastService } from '../../../../core/services/toast.service';
 
 /**
- * "My CVs" â€” the list of CVs the signed-in user owns (FlowCV experience).
+ * "My CVs" — the list of CVs the signed-in user owns (FlowCV experience).
  *
  * The thumbnail is `CvThumbnailComponent`, which owns its own scale, aspect
  * ratio and clipping. This list used to measure its frame and hand the scale to
@@ -33,18 +34,36 @@ export class CvListComponent {
   private readonly api = inject(CvApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly toastService = inject(ToastService);
 
   /** True while the empty-draft cleanup is running. */
   readonly cleaning = signal(false);
 
-  /**
-   * True when a record has no content worth showing.
-   *
-   * An untouched draft renders as a plain white rectangle, which reads as a
-   * broken image rather than an empty document. The template shows a "Blank
-   * resume" placeholder instead. This inspects the decoded document only - it
-   * never writes anything.
-   */
+  /** Search query for filtering resumes by title. */
+  readonly searchQuery = signal('');
+
+  /** Currently copied resume id for temporary visual feedback. */
+  readonly copiedId = signal<string | null>(null);
+
+  /** Rows to render. */
+  @Input({ required: true }) records: CvApiRecord[] = [];
+  @Input() deleting: string | null = null;
+
+  @Output() deleted = new EventEmitter<string>();
+  @Output() createRequested = new EventEmitter<void>();
+  @Output() exploreTemplates = new EventEmitter<void>();
+
+  /** Filtered list of records based on the search query. */
+  readonly filteredRecords = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    if (!query) return this.records;
+    return this.records.filter((r) => {
+      const title = (r.title || 'Untitled Resume').toLowerCase();
+      const slug = (r.slug || '').toLowerCase();
+      return title.includes(query) || slug.includes(query);
+    });
+  });
+
   /**
    * Drafts with nothing in them: no text anywhere and no list filled.
    *
@@ -75,25 +94,36 @@ export class CvListComponent {
     const blanks = this.blankRecords();
     if (!blanks.length) return;
 
-    const lines = blanks.map(
-      (r) => `  â€¢ ${r.title || 'Untitled CV'} â€” ${new Date(r.createdAt).toLocaleDateString()} (id ${r.id})`
-    );
-    const ok = window.confirm(
-      `Delete ${blanks.length} empty draft${blanks.length === 1 ? '' : 's'}?\n\n` +
-      `${lines.join('\n')}\n\nOnly resumes with nothing in them are deleted. This cannot be undone.`
-    );
-    if (!ok) return;
-
     this.cleaning.set(true);
     let remaining = blanks.length;
     for (const r of blanks) {
       this.api.remove(r.id).subscribe({
-        next: () => { if (--remaining === 0) { this.cleaning.set(false); this.deleted.emit(); } },
-        error: () => { if (--remaining === 0) { this.cleaning.set(false); this.deleted.emit(); } }
+        next: () => {
+          if (--remaining === 0) {
+            this.cleaning.set(false);
+            this.toastService.success(`Deleted ${blanks.length} empty draft${blanks.length === 1 ? '' : 's'}`);
+            this.deleted.emit();
+          }
+        },
+        error: () => {
+          if (--remaining === 0) {
+            this.cleaning.set(false);
+            this.toastService.error('Failed to delete some drafts');
+            this.deleted.emit();
+          }
+        }
       });
     }
   }
 
+  /**
+   * True when a record has no content worth showing.
+   *
+   * An untouched draft renders as a plain white rectangle, which reads as a
+   * broken image rather than an empty document. The template shows a "Blank
+   * resume" placeholder instead. This inspects the decoded document only - it
+   * never writes anything.
+   */
   isBlankRecord(record: CvApiRecord): boolean {
     const data = this.dataFor(record);
     const text = (v: unknown) => typeof v === 'string' ? v.trim().length > 0 : false;
@@ -103,17 +133,9 @@ export class CvListComponent {
       !text(data.linkedin) &&
       !data.experience?.length && !data.education?.length &&
       !data.skills?.length && !data.projects?.length && !data.languages?.length &&
-      !data.certificates?.length
+      !data.certificates?.length && !data.courses?.length
     );
   }
-
-  /** Rows to render. */
-  @Input({ required: true }) records: CvApiRecord[] = [];
-  @Input() deleting: string | null = null;
-
-  @Output() deleted = new EventEmitter<string>();
-  @Output() createRequested = new EventEmitter<void>();
-  @Output() exploreTemplates = new EventEmitter<void>();
 
   readonly defaultDesign = DEFAULT_DESIGN;
 
@@ -168,18 +190,25 @@ export class CvListComponent {
     if (!record.slug) return;
     const url = `${window.location.origin}/resume/${record.slug}`;
     navigator.clipboard?.writeText(url);
+    this.copiedId.set(record.id);
+    setTimeout(() => {
+      if (this.copiedId() === record.id) {
+        this.copiedId.set(null);
+      }
+    }, 2000);
   }
 
   remove(record: CvApiRecord): void {
-    if (!confirm(`Are you sure you want to delete "${record.title || 'Untitled CV'}"?`)) return;
     this.deleting = record.id;
     this.api.remove(record.id).subscribe({
       next: () => {
         this.deleting = null;
+        this.toastService.success(`Deleted "${record.title || 'Untitled CV'}"`);
         this.deleted.emit(record.id);
       },
       error: () => {
         this.deleting = null;
+        this.toastService.error('Failed to delete CV');
       }
     });
   }
@@ -194,6 +223,15 @@ export class CvListComponent {
 
   openTemplates(): void {
     this.exploreTemplates.emit();
+  }
+
+  onSearch(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchQuery.set(input?.value ?? '');
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
   }
 }
 

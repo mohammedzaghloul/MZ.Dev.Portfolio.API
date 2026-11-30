@@ -1,8 +1,9 @@
-<div class="page-wrap" [style.--s]="scale">
+﻿<div class="page-wrap" [style.--s]="scale">
   <div
     class="page"
     id="cv-page"
     [style.--accent]="design.accent"
+    [style.--paper]="design.paperColor"
     [style.--font]="fontStack(design.font)"
     [style.--fs]="fontSizePx(design.fontSize)"
     [style.--gap]="spacingScale(design.spacing)">
@@ -56,7 +57,7 @@
             @if (has(x.company)) {
               <div>{{ x.company }}</div>
             }
-            @if (meta([x.period, x.place]); as experienceMeta) {
+            @if (meta([dateRange(x.startDate, x.endDate, x.period), x.place]); as experienceMeta) {
               <div>{{ experienceMeta }}</div>
             }
             @if (x.bullets.length) {
@@ -70,3 +71,5 @@
     }
   </div>
 </div>
+
+

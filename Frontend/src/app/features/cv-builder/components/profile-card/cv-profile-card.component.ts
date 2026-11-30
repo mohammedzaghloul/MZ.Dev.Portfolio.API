@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
 import { CvApiService } from '../../services/cv-api.service';
-import { CvData, CvLink } from '../../models/cv-data.model';
+import { CvData, CvLink, CvPhotoShape } from '../../models/cv-data.model';
 import {
   CV_LINK_TYPES,
   CvLinkType,
@@ -32,6 +32,7 @@ import { PROFILE_STRINGS } from '../../models/cv-strings';
 import {
   PHOTO_MAX_BYTES,
   processPhotoFile,
+  resolvePhotoUrl,
   squareCropSource,
   validatePhotoFile
 } from '../../models/cv-photo';
@@ -44,7 +45,7 @@ const DETAILS_COLLAPSED_COUNT = 4;
 
 interface CropImage {
   url: string;
-  file: File;
+  file?: File;
   width: number;
   height: number;
 }
@@ -88,6 +89,8 @@ export class CvProfileCardComponent {
   readonly patchData = output<Partial<CvData>>();
 
   readonly strings = PROFILE_STRINGS;
+  readonly resolvePhotoUrl = resolvePhotoUrl;
+  readonly photoShape = signal<CvPhotoShape>('circle');
   readonly linkTypes = CV_LINK_TYPES;
   readonly detailKeys = PERSONAL_DETAIL_KEYS;
   readonly detailLabels = PERSONAL_DETAIL_LABELS;
@@ -122,7 +125,8 @@ export class CvProfileCardComponent {
   /** Detail keys the user added that this template does not render. */
   readonly hiddenDetailKeys = computed(() => {
     const allowed = new Set(this.manifest().capabilities.personalDetails);
-    return PERSONAL_DETAIL_KEYS.filter((key) => !allowed.has(key) && key in this._detailValues());
+    const details = this._detailValues();
+    return PERSONAL_DETAIL_KEYS.filter((key) => !allowed.has(key) && key in details && !!details[key]?.trim());
   });
 
   /** Detail keys the user has not added yet - what the picker offers. */
@@ -139,6 +143,36 @@ export class CvProfileCardComponent {
   readonly linkSearch = signal('');
   /** Whether the full link list is showing; see visibleLinkTypes. */
   readonly linksExpanded = signal(false);
+
+  /* ---- Pickers behind an "Add" button ------------------------------- */
+
+  /**
+   * Whether the personal-details chip row is showing.
+   *
+   * The chips are the *add* affordance, and there are a dozen link types, so
+   * leaving them permanently on screen pushed every one of the eight sections
+   * below the fold - on a blank CV, which is the first thing anyone sees. They
+   * open on demand now.
+   *
+   * `detailsExpanded` above is a different thing and stays what it was: whether
+   * the chip row shows every option or only the first four.
+   */
+  readonly detailPickerOpen = computed(() => this.detailPicker());
+
+  readonly detailPicker = signal(false);
+
+  /**
+   * As above, for the link chips - except a link the template rejects keeps the
+   * picker open, so the error cannot be closed away while it still applies.
+   */
+  readonly linkPickerOpen = computed(() => this.linkPicker() || this.hasLinkError());
+
+  readonly linkPicker = signal(false);
+
+  /** A rejected link keeps its picker open, so the error cannot be hidden away. */
+  private readonly hasLinkError = computed(() =>
+    this.links().some((_, index) => this.linkError(index) !== null)
+  );
 
   /** How many link chips show before Show More. */
   static readonly LINK_CHIP_COUNT = 10;
@@ -281,6 +315,24 @@ export class CvProfileCardComponent {
     return url.split('/').pop() || 'photo';
   }
 
+  setPhotoShape(shape: CvPhotoShape): void {
+    this.photoShape.set(shape);
+  }
+
+  openManagePhoto(): void {
+    const existingUrl = this.data().photo?.url;
+    if (!existingUrl) return;
+    this.photoShape.set(this.data().photo?.shape || 'circle');
+    const resolved = this.resolvePhotoUrl(existingUrl);
+    const image = new Image();
+    image.onload = () => {
+      this.cropImage.set({ url: resolved, width: image.naturalWidth, height: image.naturalHeight });
+      this.cropZoom.set(1);
+      this.cropOffsets.set({ x: 0, y: 0 });
+    };
+    image.src = resolved;
+  }
+
   onPhotoFile(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -297,6 +349,7 @@ export class CvProfileCardComponent {
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
+      this.photoShape.set(this.data().photo?.shape || 'circle');
       this.cropImage.set({ url, file, width: image.naturalWidth, height: image.naturalHeight });
       this.cropZoom.set(1);
       this.cropOffsets.set({ x: 0, y: 0 });
@@ -309,13 +362,13 @@ export class CvProfileCardComponent {
   }
 
   cancelCrop(): void {
-    if (this.cropImage()) URL.revokeObjectURL(this.cropImage()!.url);
+    if (this.cropImage()?.file) URL.revokeObjectURL(this.cropImage()!.url);
     this.cropImage.set(null);
   }
 
   removePhoto(): void {
-    // The photo is a reference; dropping it leaves every other field alone.
     this.patchData.emit({ photo: undefined });
+    this.cancelCrop();
   }
 
   /** Displayed size of the image inside the cropper frame, before the zoom. */
@@ -364,18 +417,33 @@ export class CvProfileCardComponent {
     this.photoBusy.set(true);
     this.photoError.set(null);
     try {
-      const crop = squareCropSource(
-        image.width,
-        image.height,
-        this.cropZoom(),
-        this.cropOffsets().x,
-        this.cropOffsets().y,
-        CROP_FRAME_SIDE
-      );
-      const processed = await processPhotoFile(image.file, crop);
-      const photoFile = new File([processed.blob], 'photo.webp', { type: processed.mime, lastModified: Date.now() });
-      const { url } = await firstValueFrom(this.api.uploadPhoto(photoFile));
-      this.patchData.emit({ photo: { url } });
+      let finalUrl = this.data().photo?.url || image.url;
+      if (image.file) {
+        const crop = squareCropSource(
+          image.width,
+          image.height,
+          this.cropZoom(),
+          this.cropOffsets().x,
+          this.cropOffsets().y,
+          CROP_FRAME_SIDE
+        );
+        const processed = await processPhotoFile(image.file, crop);
+        const photoFile = new File([processed.blob], 'photo.webp', { type: processed.mime, lastModified: Date.now() });
+        
+        try {
+          const uploadRes = await firstValueFrom(this.api.uploadPhoto(photoFile));
+          finalUrl = uploadRes.url;
+        } catch {
+          // Fallback to data URL so the photo displays immediately even if backend is offline
+          finalUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.readAsDataURL(processed.blob);
+          });
+        }
+      }
+
+      this.patchData.emit({ photo: { url: finalUrl, shape: this.photoShape() } });
       this.cancelCrop();
     } catch {
       this.photoError.set(PROFILE_STRINGS.photoErrorGeneric);

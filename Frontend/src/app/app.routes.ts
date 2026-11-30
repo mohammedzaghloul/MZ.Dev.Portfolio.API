@@ -46,6 +46,17 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'admin',
+    loadComponent: () =>
+      import('./features/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+    canActivate: [authGuard, adminGuard]
+  },
+  {
+    path: 'admin/dashboard',
+    redirectTo: 'admin',
+    pathMatch: 'full'
+  },
+  {
     path: 'admin/auth-settings',
     loadComponent: () =>
       import('./features/admin/auth-settings/auth-settings.component').then(m => m.AuthSettingsComponent),
@@ -61,15 +72,20 @@ export const routes: Routes = [
   },
   {
     path: 'profile/:userId',
-    loadComponent: () => import('./features/public-portfolio/public-portfolio.component').then(m => m.PublicPortfolioComponent)
+    redirectTo: 'portfolio/:userId'
   },
   {
     path: 'profile',
-    loadComponent: () => import('./features/public-portfolio/public-portfolio.component').then(m => m.PublicPortfolioComponent)
+    redirectTo: 'portfolio'
   },
   {
     path: 'project/:userId/:id',
     loadComponent: () => import('./features/project-details/project-details.component').then(m => m.ProjectDetailsComponent)
+  },
+  {
+    path: 'cv',
+    redirectTo: 'cv/my-cvs',
+    pathMatch: 'full'
   },
   {
     path: 'cv/my-cvs',

@@ -9,6 +9,6 @@ namespace Link.Dev.Profolie.BLL.Dto.ContactDto
         public string? Facebook { get; set; }
         public string? Instagram { get; set; }
         public string? TikTok { get; set; }
-        public string UserId { get; set; } = null!;
+        public string? UserId { get; set; }
     }
 }

@@ -75,3 +75,10 @@ files/
 # E2E_PASSWORD). Never commit these.
 .env.local
 .env.*.local
+
+# Agent/IDE scratch folders
+.manus/
+.work/
+
+# One-off capture scripts at the frontend root
+Frontend/capture_*.mjs

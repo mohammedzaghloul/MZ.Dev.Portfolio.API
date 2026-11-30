@@ -1,0 +1,346 @@
+<div class="page-wrap" [style.--s]="scale">
+  <div
+    class="page"
+    id="cv-page"
+    [style.--accent]="effectiveAccent"
+    [style.--paper]="design.paperColor"
+    [style.--font]="fontStack(design.font)"
+    [style.--fs]="fontSizePx(design.fontSize)"
+    [style.--gap]="spacingScale(design.spacing)"
+    [style.--name-size]="identitySizePx(design.nameSize, 'name')"
+    [style.--name-weight]="identityWeightValue(design.nameWeight)"
+    [style.--title-size]="identitySizePx(design.titleSize, 'title')"
+    [style.--title-weight]="identityWeightValue(design.titleWeight)">
+    
+    <!-- Top Header with Photo Left and Info Right -->
+    <header class="hdr">
+      <div class="hdr__avatar"
+        [class.hdr__avatar--square]="data.photo?.shape === 'square'"
+        [class.hdr__avatar--rounded-square]="data.photo?.shape === 'rounded-square'"
+        [class.hdr__avatar--portrait]="data.photo?.shape === 'portrait'"
+        [class.hdr__avatar--rounded-portrait]="data.photo?.shape === 'rounded-portrait'">
+        <img class="hdr__photo" [src]="photoUrl || defaultPhoto" (error)="onPhotoError($event)" [alt]="data.fullName ? ('Portrait of ' + data.fullName) : 'Photo'" />
+      </div>
+      <div class="hdr__content">
+        @if (has(data.fullName)) {
+          <h1 class="hdr__name">{{ data.fullName }}</h1>
+        }
+        @if (has(data.title)) {
+          <div class="hdr__title">{{ data.title }}</div>
+        }
+
+        @if (has(data.email) || has(data.phone) || has(data.location) || shownDetailKeys.length || shownLinks.length) {
+          <div class="hdr__contact">
+            <div class="hdr__contact-line">
+              @if (has(data.email)) {
+                <span class="hdr__contact-item">
+                  <svg viewBox="0 0 512 512" class="hdr__icon"><path [attr.d]="emailIcon"/></svg>
+                  <span>{{ data.email }}</span>
+                </span>
+              }
+              @if (has(data.phone)) {
+                <span class="hdr__contact-item">
+                  <svg viewBox="0 0 512 512" class="hdr__icon"><path [attr.d]="phoneIcon"/></svg>
+                  <span>{{ data.phone }}</span>
+                </span>
+              }
+              @if (has(data.location)) {
+                <span class="hdr__contact-item">
+                  <svg viewBox="0 0 512 512" class="hdr__icon"><path [attr.d]="locationIcon"/></svg>
+                  <span>{{ data.location }}</span>
+                </span>
+              }
+            </div>
+            @if (shownDetailKeys.length || shownLinks.length) {
+              <div class="hdr__contact-line">
+                @for (key of shownDetailKeys; track key) {
+                  <span class="hdr__contact-item">
+                    @if (key === 'nationality') {
+                      <svg viewBox="0 0 512 512" class="hdr__icon">
+                        <path [attr.d]="flagIcon"/>
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" class="hdr__icon"><path [attr.d]="detailIcon(key)"/></svg>
+                    }
+                    <span>{{ shownDetails[key] }}</span>
+                  </span>
+                }
+                @for (link of shownLinks; track $index) {
+                  <span class="hdr__contact-item">
+                    <svg viewBox="0 0 24 24" class="hdr__icon"><path [attr.d]="linkIcon(link.type).d"/></svg>
+                    <span>{{ linkText(link) }}</span>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <!-- Main Stacked Sections -->
+    <main class="body">
+      @for (key of allSections; track key) {
+        @switch (key) {
+          @case ('summary') {
+            @if (hasSummary) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('summary') }}</h2>
+                </div>
+                <div class="summary-body" [innerHTML]="safeHtml(data.summary)"></div>
+              </section>
+            }
+          }
+          @case ('experience') {
+            @if (hasExperience(data.experience)) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('experience') }}</h2>
+                </div>
+                <div class="entries">
+                  @for (x of data.experience; track $index) {
+                    @if (has(x.role) || has(x.company) || has(x.description) || (x.bullets && x.bullets.length)) {
+                      <article class="entry-row">
+                        <div class="entry-meta">
+                          @if (meta([dateRange(x.startDate, x.endDate, x.period)]); as d) {
+                            <div class="entry-date">{{ d }}</div>
+                          }
+                          @if (has(x.place)) {
+                            <div class="entry-location">{{ x.place }}</div>
+                          }
+                        </div>
+                        <div class="entry-main">
+                          @if (has(x.role)) {
+                            <div class="entry-role">{{ x.role }}</div>
+                          }
+                          @if (has(x.company)) {
+                            <div class="entry-company">{{ x.company }}</div>
+                          }
+                          @if (has(x.description)) {
+                            <div class="entry-desc" [innerHTML]="safeHtml(x.description)"></div>
+                          }
+                          @if (x.bullets && x.bullets.length) {
+                            <ul class="entry-bullets">
+                              @for (b of x.bullets; track $index) {
+                                @if (has(b)) {
+                                  <li>{{ b }}</li>
+                                }
+                              }
+                            </ul>
+                          }
+                        </div>
+                      </article>
+                    }
+                  }
+                </div>
+              </section>
+            }
+          }
+          @case ('education') {
+            @if (hasEducation(data.education)) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('education') }}</h2>
+                </div>
+                <div class="entries">
+                  @for (e of data.education; track $index) {
+                    @if (has(e.degree) || has(e.school) || has(e.description)) {
+                      <article class="entry-row">
+                        <div class="entry-meta">
+                          @if (meta([dateRange(e.startDate, e.endDate, e.period)]); as d) {
+                            <div class="entry-date">{{ d }}</div>
+                          }
+                          @if (has(e.place)) {
+                            <div class="entry-location">{{ e.place }}</div>
+                          }
+                        </div>
+                        <div class="entry-main">
+                          @if (has(e.degree)) {
+                            <div class="entry-role">{{ e.degree }}</div>
+                          }
+                          @if (has(e.school)) {
+                            <div class="entry-company">{{ e.school }}</div>
+                          }
+                          @if (has(e.description)) {
+                            <div class="entry-desc" [innerHTML]="safeHtml(e.description)"></div>
+                          }
+                        </div>
+                      </article>
+                    }
+                  }
+                </div>
+              </section>
+            }
+          }
+          @case ('skills') {
+            @if (hasSkills(data.skills)) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('skills') }}</h2>
+                </div>
+                <div class="skills-grid">
+                  @for (s of data.skills; track $index) {
+                    @if (has(s)) {
+                      <div class="skill-item">
+                        <div class="skill-name">{{ skillName(s) }}</div>
+                        @if (skillSubtitle(s); as sub) {
+                          <div class="skill-sub">{{ sub }}</div>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+              </section>
+            }
+          }
+          @case ('languages') {
+            @if (hasLanguages(data.languages)) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('languages') }}</h2>
+                </div>
+                <div class="languages-grid">
+                  @for (l of data.languages; track $index) {
+                    @if (has(l.name)) {
+                      <div class="lang-item">
+                        <div class="lang-info">
+                          <span class="lang-name">{{ l.name }}</span>
+                          <span class="lang-level">{{ languageLevelText(l.level) }}</span>
+                        </div>
+                        <div class="lang-dots">
+                          @for (d of dots; track d) {
+                            <i class="dot" [class.dot--on]="d <= l.level"></i>
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              </section>
+            }
+          }
+          @case ('courses') {
+            @if (hasCourses(data.courses)) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('courses') }}</h2>
+                </div>
+                <div class="entries">
+                  @for (c of data.courses; track $index) {
+                    @if (has(c.title) || has(c.institution) || has(c.description)) {
+                      <article class="entry-row">
+                        <div class="entry-meta">
+                          @if (meta([dateRange(c.startDate, c.endDate, c.period)]); as d) {
+                            <div class="entry-date">{{ d }}</div>
+                          }
+                          @if (has(c.place)) {
+                            <div class="entry-location">{{ c.place }}</div>
+                          }
+                        </div>
+                        <div class="entry-main">
+                          @if (has(c.title)) {
+                            <div class="entry-role">{{ c.title }}</div>
+                          }
+                          @if (has(c.institution)) {
+                            <div class="entry-company">{{ c.institution }}</div>
+                          }
+                          @if (has(c.description)) {
+                            <div class="entry-desc" [innerHTML]="safeHtml(c.description)"></div>
+                          }
+                        </div>
+                      </article>
+                    }
+                  }
+                </div>
+              </section>
+            }
+          }
+          @case ('projects') {
+            @if (hasProjects(data.projects)) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('projects') }}</h2>
+                </div>
+                <div class="entries">
+                  @for (p of data.projects; track $index) {
+                    @if (has(p.name) || has(p.description)) {
+                      <article class="entry-row">
+                        <div class="entry-meta">
+                          @if (has(p.period)) {
+                            <div class="entry-date">{{ p.period }}</div>
+                          }
+                          @if (has(p.place)) {
+                            <div class="entry-location">{{ p.place }}</div>
+                          }
+                        </div>
+                        <div class="entry-main">
+                          @if (has(p.name)) {
+                            <div class="entry-role">{{ p.name }}</div>
+                          }
+                          @if (has(p.company)) {
+                            <div class="entry-company">{{ p.company }}</div>
+                          }
+                          @if (has(p.technologies)) {
+                            <div class="entry-tech">{{ p.technologies }}</div>
+                          }
+                          @if (has(p.description)) {
+                            <div class="entry-desc" [innerHTML]="safeHtml(p.description)"></div>
+                          }
+                          @if (p.bullets && p.bullets.length) {
+                            <ul class="entry-bullets">
+                              @for (b of p.bullets; track $index) {
+                                @if (has(b)) {
+                                  <li>{{ b }}</li>
+                                }
+                              }
+                            </ul>
+                          }
+                        </div>
+                      </article>
+                    }
+                  }
+                </div>
+              </section>
+            }
+          }
+          @case ('certificates') {
+            @if (hasCertificates(data.certificates)) {
+              <section class="sec-block" [style.--sec-accent]="sectionAccent(key)" [style.--sec-own-accent]="sectionOwnAccent(key)" [style.--sec-fs]="sectionFontSize(key)" [style.--sec-gap]="sectionSpacing(key)" [attr.data-heading]="sectionHeading(key)">
+                <div class="sec-bar">
+                  <h2 class="sec-title">{{ sectionLabel('certificates') }}</h2>
+                </div>
+                <div class="entries">
+                  @for (raw of data.certificates; track $index) {
+                    @if (certObj(raw); as cert) {
+                      @if (has(cert.name) || has(cert.issuer)) {
+                        <article class="entry-row">
+                          <div class="entry-meta">
+                            @if (has(cert.issueDate)) {
+                              <div class="entry-date">{{ cert.issueDate }}</div>
+                            }
+                          </div>
+                          <div class="entry-main">
+                            @if (has(cert.name)) {
+                              <div class="entry-role">{{ cert.name }}</div>
+                            }
+                            @if (has(cert.issuer)) {
+                              <div class="entry-company">{{ cert.issuer }}</div>
+                            }
+                            @if (has(cert.description)) {
+                              <div class="entry-desc" [innerHTML]="safeHtml(cert.description)"></div>
+                            }
+                          </div>
+                        </article>
+                      }
+                    }
+                  }
+                </div>
+              </section>
+            }
+          }
+        }
+      }
+    </main>
+  </div>
+</div>

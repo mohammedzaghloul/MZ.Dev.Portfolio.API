@@ -25,33 +25,131 @@
   cursor: pointer;
 }
 
-.pcard__tips-btn {
+.card__chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   flex: none;
-  padding: 4px 10px;
-  border: 1px solid var(--cv-border);
-  border-radius: var(--cv-radius-pill);
-  background: var(--cv-surface);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cv-radius-sm);
+  background: transparent;
+  color: var(--cv-text-muted);
+  cursor: pointer;
+  transition: transform var(--cv-transition-fast), color var(--cv-transition-fast);
+}
+
+.card__chev:hover {
+  color: var(--cv-primary);
+}
+
+.card__chev--open {
+  transform: rotate(90deg);
+  color: var(--cv-primary);
+}
+
+/* Tips sits beside the card title, so it has to read as a quiet aside. It was
+   a bordered pill in the same weight as the title, which made "Profile &
+   contact | Tips" look like two competing headings. */
+.pcard__tips-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
   color: var(--cv-text-muted);
   font: inherit;
-  font-size: var(--cv-fs-xs);
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
-  transition: border-color var(--cv-transition-fast), color var(--cv-transition-fast), background var(--cv-transition-fast);
+  transition: color var(--cv-transition-fast), background var(--cv-transition-fast);
+}
+
+.pcard__tips-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .pcard__tips-btn:hover,
 .pcard__tips-btn[aria-expanded='true'] {
+  color: var(--cv-primary);
+  background: var(--cv-primary-tint);
+}
+
+/* The small "Add details" / "Add a link" toggle beside a section heading.
+   It replaced a permanent wall of chips, so it has to read as a way in
+   rather than as another thing competing for the row. */
+.pcard__add {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--cv-border);
+  border-radius: 6px;
+  background: var(--cv-surface);
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: border-color var(--cv-transition-fast), color var(--cv-transition-fast), background var(--cv-transition-fast);
+}
+
+.pcard__add:hover {
   border-color: var(--cv-primary);
   color: var(--cv-primary);
   background: var(--cv-primary-tint);
+}
+
+.pcard__add:focus-visible {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: 2px;
+}
+
+/* Keep the profile form calm and compact. The field labels carry the hierarchy;
+   the controls should read as one quiet surface rather than a stack of pills. */
+.pcard .field {
+  margin-bottom: 9px;
+}
+
+.pcard .field__input {
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--cv-border);
+  border-radius: 8px;
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  transition: border-color var(--cv-transition-fast, 0.15s ease), box-shadow var(--cv-transition-fast, 0.15s ease);
+}
+
+.pcard .field__input:hover {
+  border-color: var(--cv-border-strong);
+}
+
+.pcard .field__input:focus,
+.pcard .field__input:focus-visible {
+  border-color: var(--cv-primary);
+  background: var(--cv-surface);
+  outline: none !important;
+  box-shadow: 0 0 0 3px var(--cv-primary-ring, rgba(7, 139, 255, 0.22));
 }
 
 .pcard__tips {
   margin: 0 0 var(--cv-space-3);
   padding: var(--cv-space-3);
   border: 1px solid var(--cv-primary-ring);
-  border-radius: var(--cv-radius);
+  border-radius: 10px;
   background: var(--cv-primary-tint);
+  box-shadow: var(--cv-shadow-sm);
 }
 
 .pcard__tips p {
@@ -254,6 +352,11 @@
   gap: var(--cv-space-1);
 }
 
+.pcard__link-fields .field__input {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
 .pcard__link-label {
   font-size: var(--cv-fs-sm);
 }
@@ -322,33 +425,114 @@
   outline-offset: 2px;
 }
 
-/* The cropper: a square frame with the image dragged under it. */
-.pcard__crop {
-  margin-bottom: var(--cv-space-2);
-  padding: var(--cv-space-3);
-  border: 1px solid var(--cv-border);
-  border-radius: var(--cv-radius);
-  background: var(--cv-surface-sunken);
+/* ---- FlowCV-style Manage Photo Modal ------------------------------- */
+
+.pcard__photo-thumb--clickable {
+  cursor: pointer;
+  transition: transform var(--cv-transition-fast), box-shadow var(--cv-transition-fast);
 }
 
-.pcard__crop-frame {
-  position: relative;
-  width: 260px;
-  height: 260px;
+.pcard__photo-thumb--clickable:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.photo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: photoModalFadeIn 0.15s ease;
+}
+
+@keyframes photoModalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.photo-modal {
+  background: #ffffff;
+  width: 600px;
   max-width: 100%;
-  margin: 0 auto var(--cv-space-3);
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  border-radius: var(--cv-radius-sm);
-  background: repeating-conic-gradient(var(--cv-surface-hover) 0% 25%, var(--cv-surface) 0% 50%) 50% / 20px 20px;
+  display: flex;
+  flex-direction: column;
+  animation: photoModalSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes photoModalSlideUp {
+  from { transform: translateY(16px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.photo-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.photo-modal__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e1b4b;
+}
+
+.photo-modal__close-btn {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  border-radius: 8px;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.photo-modal__close-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.photo-modal__viewport {
+  background: #000000;
+  height: 310px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: grab;
+  user-select: none;
   touch-action: none;
 }
 
-.pcard__crop-frame:active {
+.photo-modal__viewport:active {
   cursor: grabbing;
 }
 
-.pcard__crop-img {
+.photo-modal__stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-modal__img {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -356,28 +540,233 @@
   user-select: none;
   -webkit-user-drag: none;
   transform: translate(-50%, -50%) translate(var(--ox, 0px), var(--oy, 0px)) scale(var(--zoom, 1));
+  pointer-events: none;
 }
 
-.pcard__crop-zoom {
+.photo-modal__cutout {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  transition: border-radius 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+
+.photo-modal__cutout--circle {
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+}
+
+.photo-modal__cutout--square {
+  width: 210px;
+  height: 210px;
+  border-radius: 4px;
+}
+
+.photo-modal__cutout--rounded-square {
+  width: 210px;
+  height: 210px;
+  border-radius: 20px;
+}
+
+.photo-modal__cutout--portrait {
+  width: 165px;
+  height: 220px;
+  border-radius: 4px;
+}
+
+.photo-modal__cutout--rounded-portrait {
+  width: 165px;
+  height: 220px;
+  border-radius: 20px;
+}
+
+.photo-modal__reposition-hint {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 10px 0 4px;
+  background: #ffffff;
+}
+
+.photo-modal__body {
+  display: flex;
+  gap: 20px;
+  padding: 12px 22px 22px;
+  background: #ffffff;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.photo-modal__controls-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.photo-modal__ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.photo-modal__ctrl-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e1b4b;
+}
+
+.photo-modal__zoom-row {
   display: flex;
   align-items: center;
-  gap: var(--cv-space-2);
-  max-width: 260px;
-  margin: 0 auto var(--cv-space-3);
-  color: var(--cv-text-muted);
-  font-size: var(--cv-fs-xs);
-  font-weight: 600;
+  gap: 10px;
+  color: #64748b;
 }
 
-.pcard__crop-zoom input[type='range'] {
+.photo-modal__zoom-slider {
   flex: 1;
-  accent-color: var(--cv-primary);
+  accent-color: #6366f1;
+  height: 6px;
+  cursor: pointer;
 }
 
-.pcard__crop-actions {
+.photo-modal__shapes-row {
   display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.photo-modal__shape-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-width: 58px;
+}
+
+.photo-modal__shape-btn:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.photo-modal__shape-btn.is-active {
+  border-color: #6366f1;
+  background: #eef2ff;
+  color: #4338ca;
+  box-shadow: 0 0 0 1px #6366f1;
+}
+
+.shape-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  display: block;
+}
+
+.shape-thumb--circle {
+  border-radius: 50%;
+}
+
+.shape-thumb--square {
+  border-radius: 2px;
+}
+
+.shape-thumb--rounded-square {
+  border-radius: 6px;
+}
+
+.shape-thumb--portrait {
+  width: 15px;
+  height: 20px;
+  border-radius: 2px;
+}
+
+.shape-thumb--rounded-portrait {
+  width: 15px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.shape-text {
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.photo-modal__actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 160px;
+  flex-shrink: 0;
+  padding-top: 20px;
+}
+
+.photo-modal__action-btn {
+  width: 100%;
+  border-radius: 24px;
+  padding: 9px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: var(--cv-space-2);
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: none;
+  box-sizing: border-box;
+}
+
+.photo-modal__action-btn--save {
+  background: linear-gradient(135deg, #e11d48, #f43f5e);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
+}
+
+.photo-modal__action-btn--save:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(244, 63, 94, 0.45);
+}
+
+.photo-modal__action-btn--save:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.photo-modal__action-btn--replace {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  color: #1e1b4b;
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-modal__action-btn--replace:hover {
+  border-color: #6366f1;
+  color: #4338ca;
+  background: #f8fafc;
+}
+
+.photo-modal__action-btn--remove {
+  background: #ffffff;
+  border: 1.5px solid #fecaca;
+  color: #dc2626;
+}
+
+.photo-modal__action-btn--remove:hover {
+  background: #fef2f2;
+  border-color: #f87171;
 }
 
 /* ---- Details / links panels, corrected ------------------------------- */
@@ -457,7 +846,7 @@
 .pcard__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--cv-space-2);
+  gap: 6px;
   margin-bottom: var(--cv-space-2);
 }
 
@@ -465,13 +854,13 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border: 1px solid var(--cv-border);
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--cv-surface);
   color: var(--cv-text-muted);
   font: inherit;
-  font-size: var(--cv-fs-sm);
+  font-size: 12px;
   line-height: 1.4;
   cursor: pointer;
   transition:
@@ -484,6 +873,7 @@
   border-color: var(--cv-primary);
   color: var(--cv-primary);
   background: var(--cv-primary-tint);
+  transform: none;
 }
 
 .pcard__chip-plus {
@@ -500,3 +890,25 @@
 .pcard__chip--more:hover {
   border-style: solid;
 }
+
+.pcard__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pcard__row .field {
+  margin-bottom: 0;
+}
+
+@media (max-width: 360px) {
+  .pcard__row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .pcard__row .field {
+    margin-bottom: 12px;
+  }
+}
+

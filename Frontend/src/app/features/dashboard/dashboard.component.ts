@@ -13,6 +13,7 @@ import { environment } from '../../../environments/environment';
 import { SkillAutocompleteComponent } from '../../shared/components/skill-autocomplete/skill-autocomplete.component';
 import { getSkillIconBySuggestion } from '../../core/constants/skills-data';
 import { getSiteUrl } from '../../core/constants/api-url';
+import { AiTokenService, GeneratedAiTokenResponse, AiTokenItem } from '../../core/services/ai-token.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -24,6 +25,7 @@ import { getSiteUrl } from '../../core/constants/api-url';
 export class DashboardComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly portfolioService = inject(PortfolioService);
+  private readonly aiTokenService = inject(AiTokenService);
   readonly authService = inject(AuthService);
   readonly themeService = inject(ThemeService);
 
@@ -281,6 +283,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly copiedMail = signal<boolean>(false);
   readonly copiedWeb = signal<boolean>(false);
 
+  // AI Access Token Signals
+  readonly aiTokens = signal<AiTokenItem[]>([]);
+  readonly loadingAiTokens = signal<boolean>(false);
+  readonly generatingAiToken = signal<boolean>(false);
+  readonly generatedAiToken = signal<GeneratedAiTokenResponse | null>(null);
+  readonly copiedAiToken = signal<boolean>(false);
+  readonly copiedAiPrompt = signal<boolean>(false);
+
   showToast(message: string, type: 'success' | 'error' = 'success'): void {
     if (this.toastTimeout) {
       clearTimeout(this.toastTimeout);
@@ -411,9 +421,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
             localStorage.setItem('ld_userId', realId);
           }
         }
-        // Update iframe URL with the verified userId
+        // Update iframe URL with the verified username / userId
+        const identifier = res.userName?.trim().toLowerCase() || realId;
         this.safePortfolioUrl.set(
-          this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.portfolioPath}/${realId}`)
+          this.sanitizer.bypassSecurityTrustResourceUrl(`${environment.portfolioPath}/${identifier}`)
         );
 
         // Unpack templates & apply
@@ -550,6 +561,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     tiktok: ['', [Validators.pattern(this.socialLinkPattern)]]
   });
 
+  aiTokenForm = this.fb.group({
+    name: ['AI Assistant (ChatGPT / Claude)', [Validators.required, Validators.maxLength(50)]],
+    expirationDays: [90, [Validators.required]]
+  });
+
   // Modals Visibility
   readonly showProfileModal = signal<boolean>(false);
   readonly showProjectModal = signal<boolean>(false);
@@ -559,6 +575,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly showDeleteModal = signal<boolean>(false);
   readonly showCssGuideModal = signal<boolean>(false);
   readonly showCertViewerModal = signal<boolean>(false);
+  readonly showAiTokenModal = signal<boolean>(false);
+  readonly showGeneratedTokenModal = signal<boolean>(false);
   readonly activeCertViewerUrl = signal<string>('');
   readonly safeCertPdfUrl = signal<any | null>(null);
 
@@ -654,6 +672,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   showSection(sectionName: string): void {
     this.activeSection.set(sectionName);
     this.mobileSidebarOpen.set(false);
+    if (sectionName === 'ai-tokens') {
+      this.loadAiTokens();
+    }
   }
 
   toggleSidebar(): void {
@@ -1174,6 +1195,36 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+  getSectionLabel(sec: string): string {
+    switch (sec) {
+      case 'hero': return 'Hero & Intro';
+      case 'about': return 'About Me';
+      case 'skills': return 'Skills & Tech';
+      case 'experience': return 'Experience & Education';
+      case 'projects': return 'Featured Projects';
+      case 'contact': return 'Contact & Links';
+      default: return sec;
+    }
+  }
+
+  getSectionDescription(sec: string): string {
+    switch (sec) {
+      case 'hero': return 'Headline, profile image, bio overview & direct actions';
+      case 'about': return 'Detailed personal summary, stats & professional background';
+      case 'skills': return 'Core technical competencies, tools & proficiency tags';
+      case 'experience': return 'Career timeline, achievements & academic degrees';
+      case 'projects': return 'Showcase cards of your best works & repositories';
+      case 'contact': return 'Get-in-touch form, direct email & social network links';
+      default: return '';
+    }
+  }
+
+  isSectionVisible(sec: string): boolean {
+    if (sec === 'about') return true;
+    const vis = this.themeService.visibility();
+    return sec === 'hero' ? !!vis.hero : !!vis[sec];
+  }
+
   handleSaveSkill(): void {
     if (this.skillForm.invalid) return;
     this.isSubmitting.set(true);
@@ -1277,11 +1328,43 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+  isGeneratingAiExp = signal(false);
+
   removeCertificate(): void {
     this.selectedCertImgFile = null;
     this.currentCertUrl = '';
     this.revokeIfBlob(this.certImgPreviewUrl);
     this.certImgPreviewUrl = null;
+  }
+
+  suggestExperienceWithAi(): void {
+    const title = this.experienceForm.get('title')?.value?.trim();
+    const company = this.experienceForm.get('company')?.value?.trim();
+
+    if (!title) {
+      this.showToast('يرجى كتابة المسمى الوظيفي أولاً ليتمكن الذكاء الاصطناعي من اقتراح المهام والمسؤوليات.', 'error');
+      return;
+    }
+
+    this.isGeneratingAiExp.set(true);
+    this.portfolioService.suggestExperience(title, company).subscribe({
+      next: (res) => {
+        this.isGeneratingAiExp.set(false);
+        if (res && res.description) {
+          const currentDesc = this.experienceForm.get('description')?.value?.trim();
+          if (currentDesc) {
+            this.experienceForm.patchValue({ description: currentDesc + '\n' + res.description });
+          } else {
+            this.experienceForm.patchValue({ description: res.description });
+          }
+          this.showToast('تم توليد واقتراح المهام والإنجازات بنجاح بالذكاء الاصطناعي!', 'success');
+        }
+      },
+      error: () => {
+        this.isGeneratingAiExp.set(false);
+        this.showToast('تعذر توليد المهام بالذكاء الاصطناعي حالياً.', 'error');
+      }
+    });
   }
 
   handleSaveExperience(): void {
@@ -1859,5 +1942,135 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const end = exp.endDate ? this.formatDateString(exp.endDate) : 'Present';
     if (start === end) return start;
     return `${start} - ${end}`;
+  }
+
+  // ══════════════════════════════════════════
+  // AI Access Tokens Methods
+  // ══════════════════════════════════════════
+
+  loadAiTokens(): void {
+    this.loadingAiTokens.set(true);
+    this.aiTokenService.listTokens().subscribe({
+      next: (tokens) => {
+        this.aiTokens.set(tokens || []);
+        this.loadingAiTokens.set(false);
+      },
+      error: (err) => {
+        this.loadingAiTokens.set(false);
+        console.error('Failed to load AI tokens:', err);
+        this.showToast('تعذر تحميل مفاتيح الذكاء الاصطناعي', 'error');
+      }
+    });
+  }
+
+  openCreateAiTokenModal(): void {
+    this.aiTokenForm.reset({
+      name: 'AI Assistant (ChatGPT / Claude)',
+      expirationDays: 90
+    });
+    this.showAiTokenModal.set(true);
+  }
+
+  closeCreateAiTokenModal(): void {
+    this.showAiTokenModal.set(false);
+  }
+
+  closeGeneratedTokenModal(): void {
+    this.showGeneratedTokenModal.set(false);
+    this.generatedAiToken.set(null);
+  }
+
+  setPresetTokenName(presetName: string): void {
+    this.aiTokenForm.patchValue({ name: presetName });
+  }
+
+  quickGenerateAiToken(): void {
+    if (this.generatingAiToken()) return;
+    this.generatingAiToken.set(true);
+
+    this.aiTokenService.generateToken({
+      name: 'AI Assistant (ChatGPT / Claude)',
+      expiresInDays: 90
+    }).subscribe({
+      next: (res) => {
+        this.generatedAiToken.set(res);
+        this.generatingAiToken.set(false);
+        this.loadAiTokens();
+        this.showToast('تم إنشاء مفتاح الربط والبرومبت بنجاح!', 'success');
+      },
+      error: (err) => {
+        this.generatingAiToken.set(false);
+        console.error('Failed to generate AI token:', err);
+        this.showToast(err?.error?.message || 'فشل توليد المفتاح. يرجى المحاولة لاحقاً', 'error');
+      }
+    });
+  }
+
+  generateAiToken(): void {
+    if (this.aiTokenForm.invalid || this.generatingAiToken()) {
+      return;
+    }
+    this.generatingAiToken.set(true);
+    const formVal = this.aiTokenForm.value;
+    const name = formVal.name?.trim() || 'AI Assistant';
+    const expirationDays = Number(formVal.expirationDays) || 90;
+
+    this.aiTokenService.generateToken({ name, expiresInDays: expirationDays }).subscribe({
+      next: (res) => {
+        this.generatedAiToken.set(res);
+        this.generatingAiToken.set(false);
+        this.showAiTokenModal.set(false);
+        this.showGeneratedTokenModal.set(true);
+        this.loadAiTokens();
+        this.showToast('تم توليد مفتاح وصول الذكاء الاصطناعي بنجاح!', 'success');
+      },
+      error: (err) => {
+        this.generatingAiToken.set(false);
+        console.error('Failed to generate AI token:', err);
+        this.showToast(err?.error?.message || 'فشل توليد المفتاح. يرجى المحاولة لاحقاً', 'error');
+      }
+    });
+  }
+
+  deleteAiToken(id: string): void {
+    this.aiTokenService.deleteToken(id).subscribe({
+      next: () => {
+        this.aiTokens.update(list => list.filter(t => t.id !== id));
+        if (this.generatedAiToken()?.id === id) {
+          this.generatedAiToken.set(null);
+        }
+        this.showToast('تم إلغاء وحذف مفتاح الذكاء الاصطناعي بنجاح', 'success');
+      },
+      error: (err) => {
+        console.error('Failed to delete AI token:', err);
+        this.showToast('فشل حذف المفتاح', 'error');
+      }
+    });
+  }
+
+  copyAiToken(token: string): void {
+    if (!token) return;
+    this.copyText(token).then((copied) => {
+      if (copied) {
+        this.copiedAiToken.set(true);
+        this.showToast('تم نسخ مفتاح API للحافظة بنجاح', 'success');
+        setTimeout(() => this.copiedAiToken.set(false), 2500);
+      } else {
+        this.showToast('فشل نسخ المفتاح', 'error');
+      }
+    });
+  }
+
+  copyAiPrompt(promptText: string): void {
+    if (!promptText) return;
+    this.copyText(promptText).then((copied) => {
+      if (copied) {
+        this.copiedAiPrompt.set(true);
+        this.showToast('تم نسخ برومبت الذكاء الاصطناعي (AI Prompt) كاملاً!', 'success');
+        setTimeout(() => this.copiedAiPrompt.set(false), 2500);
+      } else {
+        this.showToast('فشل نسخ البرومبت', 'error');
+      }
+    });
   }
 }

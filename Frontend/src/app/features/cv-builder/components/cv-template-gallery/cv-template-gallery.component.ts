@@ -1,23 +1,20 @@
-﻿import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Output, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Output, computed, inject, signal } from '@angular/core';
 
-import { SAMPLE_CV } from '../../models/cv-data.model';
-import { DEFAULT_DESIGN } from '../../models/design-settings.model';
-import { PERSONAL_DETAIL_LABELS, manifestFor, photoBadgeLabel } from '../../models/template-manifest';
+import { CvData, SAMPLE_CV } from '../../models/cv-data.model';
+import { DEFAULT_EXECUTIVE_PHOTO } from '../../models/default-person-photo';
+import { DEFAULT_DESIGN, DesignSettings, defaultAccentForTemplate } from '../../models/design-settings.model';
 import { CvThumbnailComponent } from '../cv-thumbnail/cv-thumbnail.component';
 import { TEMPLATE_IDS, TEMPLATE_INFO, isTemplateReady, pickableTemplateIds } from '../templates';
 
+export type TemplateCategory = 'all' | 'simple' | 'modern' | 'creative';
+
 /**
- * The template picker shown before a CV is created.
+ * Authentic FlowCV Template Gallery & Modal Component.
  *
- * Each card renders the real template with `SAMPLE_CV`, so what the user picks
- * is exactly what the editor opens with. Choosing a template stores nothing but
- * its id on a new blank CV — no markup is ever copied from here.
- *
- * Clicking a card opens what that template actually offers — photo slot, link
- * limit, which personal details it renders, which sections — read from the
- * same manifest the editor and the renderers use. Choosing a template is a
- * separate, deliberate act behind "Use this template": looking at a layout
- * should never create a resume.
+ * Recreates the exact layout from FlowCV:
+ * - Category filter pills (All templates, Simple, Modern, Creative) + Import button
+ * - Clean document cards with uppercase captions (CLASSIC CLEAR, ATLANTIC BLUE, MERCURY FLOW)
+ * - Two-column details modal dialog with live preview, feature checklist, and CTA.
  */
 @Component({
   selector: 'app-cv-template-gallery',
@@ -33,44 +30,71 @@ export class CvTemplateGalleryComponent {
   readonly sample = SAMPLE_CV;
   readonly design = DEFAULT_DESIGN;
 
-  /**
-   * Only slots that have a component behind them are offered, so a template
-   * that is registered but not yet written never shows as a dead card.
-   */
+  sampleFor(id: string): CvData {
+    if (id === 'template4') {
+      return {
+        ...this.sample,
+        photo: {
+          url: DEFAULT_EXECUTIVE_PHOTO,
+          shape: 'circle'
+        }
+      };
+    }
+    return this.sample;
+  }
+
+  readonly activeCategory = signal<TemplateCategory>('all');
   readonly available = pickableTemplateIds();
-
-  /** The reserved slots, so the layout does not look broken while they wait. */
   readonly reserved = TEMPLATE_IDS.filter((id) => !isTemplateReady(id));
-
   readonly info = TEMPLATE_INFO;
 
-  /** The template whose details are open, or null when the panel is closed. */
   readonly selectedId = signal<string | null>(null);
 
-  /** Everything the panel shows about the selected template, from its manifest. */
+  /** Maps templates to their FlowCV style uppercase titles */
+  templateName(id: string): string {
+    switch (id) {
+      case 'classic': return 'CLASSIC ATS';
+      case 'template2': return 'ATLANTIC BLUE';
+      case 'template3': return 'MERCURY FLOW';
+      case 'template4': return 'EXECUTIVE BAR';
+      default: return (this.info[id]?.name || id).toUpperCase();
+    }
+  }
+
+  /** Provides the signature design for each template preview so colors are authentic and non-black. */
+  templateDesign(id: string): DesignSettings {
+    return {
+      ...this.design,
+      accent: defaultAccentForTemplate(id)
+    };
+  }
+
+  templateCategory(id: string): TemplateCategory {
+    switch (id) {
+      case 'classic': return 'simple';
+      case 'template2': return 'modern';
+      case 'template3': return 'creative';
+      case 'template4': return 'modern';
+      default: return 'all';
+    }
+  }
+
+  readonly filteredTemplates = computed(() => {
+    const cat = this.activeCategory();
+    if (cat === 'all') return this.available;
+    return this.available.filter((id) => this.templateCategory(id) === cat);
+  });
+
   readonly selected = computed(() => {
     const id = this.selectedId();
     if (!id) return null;
-    const manifest = manifestFor(id);
     return {
       id,
-      name: this.info[id]?.name ?? manifest.name,
-      description: this.info[id]?.description ?? manifest.description,
-      photo: manifest.capabilities.photo,
-      photoBadge: photoBadgeLabel(id),
-      linksMax: manifest.capabilities.links.max,
-      details: manifest.capabilities.personalDetails.map((key) =>
-        (PERSONAL_DETAIL_LABELS as Record<string, string>)[key] ?? key),
-      sections: manifest.capabilities.sections,
+      name: this.templateName(id),
+      description: 'Each template has been crafted with care to make designing your resume an absolute breeze for you.',
     };
   });
 
-  /** The photo capability badge for a template, read from its manifest. */
-  photoBadge(id: string): string {
-    return photoBadgeLabel(id);
-  }
-
-  /** Opens the detail panel for a template. */
   openDetails(id: string): void {
     this.selectedId.set(id);
   }
@@ -79,13 +103,9 @@ export class CvTemplateGalleryComponent {
     this.selectedId.set(null);
   }
 
-  /** Fires when the user picks a template; the parent creates the blank CV. */
   @Output() readonly templateChosen = new EventEmitter<string>();
-
-  /** Fires when the user chooses to bring an existing resume instead. */
   @Output() readonly importChosen = new EventEmitter<void>();
 
-  /** Creates a blank CV on the chosen template and opens the editor. */
   use(id: string): void {
     this.closeDetails();
     this.templateChosen.emit(id);

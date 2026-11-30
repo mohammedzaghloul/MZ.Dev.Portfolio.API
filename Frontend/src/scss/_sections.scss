@@ -562,7 +562,8 @@ a.about-info-row:hover {
 .project-img-wrap {
   position: relative;
   overflow: hidden;
-  padding: 14px 14px 0;
+  padding: 0;
+  border-radius: 18px 18px 0 0;
 }
 
 .project-img {

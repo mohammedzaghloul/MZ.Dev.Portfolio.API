@@ -18,9 +18,6 @@
          internal /cv/print/:id route and prints it, so the PDF and the editor
          preview come from the exact same template. -->
     <PackageReference Include="PuppeteerSharp" Version="12.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
-    <PackageReference Include="Twilio" Version="7.14.9" />
   </ItemGroup>
 
   <ItemGroup>

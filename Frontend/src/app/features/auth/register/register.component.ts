@@ -1,8 +1,9 @@
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { SiteSettingsService } from '../../../core/services/site-settings.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { GoogleSigninComponent } from '../google-signin/google-signin.component';
 import { FacebookSigninComponent } from '../facebook-signin/facebook-signin.component';
@@ -22,9 +23,10 @@ const PASSWORD_RULES = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
   imports: [CommonModule, ReactiveFormsModule, RouterLink, GoogleSigninComponent, FacebookSigninComponent, SpinnerComponent, OtpInputComponent],
   templateUrl: './register.component.html'
 })
-export class RegisterComponent implements OnDestroy {
+export class RegisterComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly siteSettings = inject(SiteSettingsService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
@@ -35,7 +37,8 @@ export class RegisterComponent implements OnDestroy {
     // uppercase letter, a digit and a symbol. Previously the client demanded only
     // 6 chars + a digit, so a user could satisfy the form and be rejected by the API.
     password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(PASSWORD_RULES)]],
-    phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?[1-9]\d(?:[\s-]?\d){5,13}$/)]]
+    // Optional: the verification code is emailed, so a number is only contact detail.
+    phoneNumber: ['', [Validators.pattern(/^\+?[1-9]\d(?:[\s-]?\d){5,13}$/)]]
   });
 
   readonly otpForm = this.fb.nonNullable.group({
@@ -44,6 +47,12 @@ export class RegisterComponent implements OnDestroy {
 
   readonly isLoading = signal<boolean>(false);
   readonly isResending = signal<boolean>(false);
+
+  /**
+   * Admin switch from the dashboard. When it is closed the form is replaced by
+   * a closed notice; the API enforces the same rule server-side.
+   */
+  readonly registrationOpen = signal<boolean>(true);
   readonly showPassword = signal<boolean>(false);
 
   /**
@@ -98,11 +107,11 @@ export class RegisterComponent implements OnDestroy {
   }
 
   /**
-   * What the backend says is still pending after registration: "phone"
-   * (show the OTP boxes), "email" (show the check-your-inbox panel) or
-   * "both" (OTP boxes plus the email reminder).
+   * What the backend says is still pending after registration: "otp"
+   * (show the emailed-code boxes), "email" (show the check-your-inbox panel)
+   * or "both" (code boxes plus the email-link reminder).
    */
-  readonly pendingVerification = signal<'phone' | 'email' | 'both' | null>(null);
+  readonly pendingVerification = signal<'otp' | 'email' | 'both' | null>(null);
 
   /** Seconds left before "Resend code" becomes clickable again. */
   readonly resendCooldown = signal<number>(0);
@@ -110,12 +119,21 @@ export class RegisterComponent implements OnDestroy {
 
   get showOtpVerification(): boolean {
     const pending = this.pendingVerification();
-    return pending === 'phone' || pending === 'both';
+    return pending === 'otp' || pending === 'both';
   }
 
   get showEmailNotice(): boolean {
     const pending = this.pendingVerification();
     return pending === 'email' || pending === 'both';
+  }
+
+  ngOnInit(): void {
+    this.siteSettings.registrationStatus().subscribe({
+      next: (open) => this.registrationOpen.set(open),
+      // A failed check must not lock people out: the API still rejects a
+      // closed registration, so default to showing the form.
+      error: () => this.registrationOpen.set(true)
+    });
   }
 
   togglePasswordVisibility(): void {
@@ -144,7 +162,7 @@ export class RegisterComponent implements OnDestroy {
   }
 
   onSubmit(): void {
-    if (this.registerForm.invalid) {
+    if (!this.registrationOpen() || this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       return;
     }
@@ -177,12 +195,12 @@ export class RegisterComponent implements OnDestroy {
         }
 
         // Otherwise the API tells us exactly what is still pending — show the
-        // matching next step instead of always assuming a WhatsApp OTP.
-        const pending: 'phone' | 'email' | 'both' = res?.pendingVerification ?? 'phone';
+        // matching next step instead of always assuming an emailed code.
+        const pending: 'otp' | 'email' | 'both' = res?.pendingVerification ?? 'otp';
         this.pendingVerification.set(pending);
         this.otpForm.controls.code.reset();
         this.toast.info(res.message || 'Account created! Complete the verification to continue.');
-        if (pending === 'phone' || pending === 'both') {
+        if (pending === 'otp' || pending === 'both') {
           this.startResendCooldown();
         }
       },
@@ -207,9 +225,9 @@ export class RegisterComponent implements OnDestroy {
 
     this.isResending.set(true);
 
-    const phoneNumber = this.registerForm.controls.phoneNumber.value.trim().replace(/[\s-]/g, '');
+    const email = this.registerForm.controls.email.value.trim().toLowerCase();
 
-    this.authService.resendRegisterOtp(phoneNumber).subscribe({
+    this.authService.resendRegisterOtp(email).subscribe({
       next: (res) => {
         this.isResending.set(false);
         this.toast.success(res?.message || 'A new code has been sent.');
@@ -234,16 +252,16 @@ export class RegisterComponent implements OnDestroy {
 
     this.isLoading.set(true);
 
-    const phoneNumber = this.registerForm.controls.phoneNumber.value.trim().replace(/[\s-]/g, '');
+    const email = this.registerForm.controls.email.value.trim().toLowerCase();
     const code = this.otpForm.controls.code.value;
 
-    this.authService.verifyPhone({ phoneNumber, code }).subscribe({
+    this.authService.verifyRegisterOtp({ email, code }).subscribe({
       next: (res) => {
         this.isLoading.set(false);
         if (res?.token) {
           this.authService.saveToken(res.token, true);
         }
-        this.toast.success(res?.message || 'Phone verified. Welcome aboard!');
+        this.toast.success(res?.message || 'Email verified. Welcome aboard!');
         setTimeout(() => {
           this.router.navigate(['/dashboard']);
         }, 1500);

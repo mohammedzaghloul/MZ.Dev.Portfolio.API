@@ -4,8 +4,8 @@ import { CvFontSizeLevel, CvSpacingLevel, DesignSettings } from './design-settin
 export const PAGE_WIDTH = 794;
 export const PAGE_HEIGHT = 1123;
 
-/** Breathing room reserved around the page inside the preview pane. */
-export const PREVIEW_INSET = 48;
+/** Breathing room reserved on each side of the page inside the preview pane. */
+export const PREVIEW_INSET = 24;
 
 /**
  * Fits the whole sheet inside the available box.
@@ -20,12 +20,11 @@ export function fitScale(
 ): number {
   if (!Number.isFinite(panelWidth) || !Number.isFinite(panelHeight)) return 1;
 
-  const byWidth = (panelWidth - inset) / PAGE_WIDTH;
-  const byHeight = (panelHeight - inset) / PAGE_HEIGHT;
+  const byWidth = (panelWidth - inset * 2) / PAGE_WIDTH;
+  const byHeight = (panelHeight - inset * 2) / PAGE_HEIGHT;
 
-  // A pane smaller than the inset still has to show something rather than
-  // collapse to a zero-sized page, so the floor keeps it legible.
   const scale = Math.min(byWidth, byHeight, 1);
+
   return Number.isFinite(scale) && scale > 0 ? scale : 0.05;
 }
 

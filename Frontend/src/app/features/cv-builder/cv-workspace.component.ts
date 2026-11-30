@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -18,40 +18,48 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { finalize } from 'rxjs';
+import { catchError, finalize, forkJoin, of, switchMap } from 'rxjs';
 
-import { CvApiService, validateUpload } from './services/cv-api.service';
+import { CvApiService, CvApiRecord, validateUpload } from './services/cv-api.service';
+import { PortfolioService } from '../../core/services/portfolio.service';
+import { AuthService } from '../../core/services/auth.service';
 import { CvData } from './models/cv-data.model';
 import {
   CV_FONT_OPTIONS,
   CV_FONT_SIZE_OPTIONS,
   CV_SECTION_KEYS,
   CV_SPACING_OPTIONS,
+  CV_PAPER_COLORS,
   CvSectionKey,
   CV_ACCENT_PALETTE,
   DEFAULT_SECTION_ICONS,
+  DEFAULT_DESIGN,
+  defaultAccentForTemplate,
   DesignSettings,
   HEADING_STYLE_OPTIONS,
   SectionOverride,
   normalizeDesign
 } from './models/design-settings.model';
 import { CV_CONTROL_ICONS, CV_DESIGN_ICONS, CV_SECTION_ICONS, findSectionIcon } from './components/cv-section-icons';
+import { RichTextEditorComponent } from './components/rich-text-editor/rich-text-editor.component';
 import {
   CvDocument,
   demoCvData,
   documentFromStored,
   emptyCvDocument
 } from './models/cv-document.model';
+import { WALAA_CV } from './models/cv-data.model';
 import { CvSavePolicy } from './models/cv-save-policy';
 import { GHOST_CV } from './models/cv-ghost.model';
 import { CvPreviewComponent } from './components/cv-preview/cv-preview.component';
-import { CvThumbnailComponent } from './components/cv-thumbnail/cv-thumbnail.component';
 import { CvProfileCardComponent } from './components/profile-card/cv-profile-card.component';
 import { EntryListEditorComponent, EntrySpec } from './components/entry-list-editor/entry-list-editor.component';
+import { CvAddSectionModalComponent } from './components/add-section-modal/cv-add-section-modal.component';
 import { TemplateId, TEMPLATE_INFO, isTemplateReady, readyTemplateIds } from './components/templates';
 import { environment } from '../../../environments/environment';
 
 type Tab = 'content' | 'style' | 'export' | 'import';
+export type StyleCategory = 'templates' | 'layout' | 'typography' | 'spacing' | 'colors' | 'header' | 'sections' | 'all';
 
 const AUTOSAVE_DELAY_MS = 800;
 
@@ -71,6 +79,26 @@ const HISTORY_LIMIT = 60;
  */
 const TIP_KEY = 'cv.tip.dismissed';
 
+/** localStorage key for the width the user dragged the form pane to. */
+const FORM_WIDTH_KEY = 'cv.form.width';
+
+/** The width the editing pane opens at, before the user drags it. */
+const DEFAULT_FORM_WIDTH = 380;
+const MIN_FORM_WIDTH = 340;
+const MAX_FORM_WIDTH = 450;
+
+/** The stored pane width, defensively, falling back to the default. */
+function readFormWidth(): number {
+  try {
+    const raw = localStorage.getItem(FORM_WIDTH_KEY);
+    const parsed = raw == null ? NaN : Number(raw);
+    if (Number.isFinite(parsed)) return Math.max(MIN_FORM_WIDTH, Math.min(MAX_FORM_WIDTH, parsed));
+  } catch {
+    /* storage unavailable: default */
+  }
+  return DEFAULT_FORM_WIDTH;
+}
+
 /**
  * Read the stored dismissal, defensively.
  *
@@ -89,7 +117,15 @@ function readTipDismissed(): boolean {
 @Component({
   selector: 'app-cv-workspace',
   standalone: true,
-  imports: [FormsModule, NgTemplateOutlet, CvPreviewComponent, CvThumbnailComponent, CvProfileCardComponent, EntryListEditorComponent],
+  imports: [
+    FormsModule,
+    NgTemplateOutlet,
+    CvPreviewComponent,
+    CvProfileCardComponent,
+    EntryListEditorComponent,
+    RichTextEditorComponent,
+    CvAddSectionModalComponent
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cv-workspace.component.html',
   styleUrls: ['./cv-workspace.component.css', './cv-builder.tokens.css'],
@@ -97,6 +133,8 @@ function readTipDismissed(): boolean {
 })
 export class CvWorkspaceComponent implements OnInit {
   private readonly api = inject(CvApiService);
+  private readonly portfolioService = inject(PortfolioService);
+  private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -105,6 +143,7 @@ export class CvWorkspaceComponent implements OnInit {
   readonly doc = signal<CvDocument>(emptyCvDocument());
   readonly tab = signal<Tab>('content');
   readonly loading = signal(true);
+  readonly portfolioImporting = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly saving = signal(false);
   readonly savedAt = signal<Date | null>(null);
@@ -112,6 +151,8 @@ export class CvWorkspaceComponent implements OnInit {
   readonly toast = signal<string | null>(null);
   readonly importError = signal<string | null>(null);
   readonly importing = signal(false);
+  readonly showImportModal = signal(false);
+  readonly previousCvs = signal<CvApiRecord[]>([]);
 
   /** Set when a save failed, so the status can offer a retry. */
   readonly saveFailed = signal(false);
@@ -180,33 +221,61 @@ export class CvWorkspaceComponent implements OnInit {
     this.persist(false);
   }
 
+  readonly styleCategory = signal<StyleCategory>('templates');
+
+  setStyleCategory(cat: StyleCategory): void {
+    this.styleCategory.set(cat);
+  }
+
+  readonly pageFormat = signal<'a4' | 'letter'>('a4');
+  readonly dateFormat = signal<'dmy' | 'my' | 'y'>('dmy');
+  readonly headerAlign = signal<'left' | 'center'>('left');
+  readonly headerIconStyle = signal<'none' | 'tinted' | 'circle'>('tinted');
+
+  readonly isAddSectionModalOpen = signal(false);
+
+  openAddSectionModal(): void {
+    this.isAddSectionModalOpen.set(true);
+  }
+
+  closeAddSectionModal(): void {
+    this.isAddSectionModalOpen.set(false);
+  }
+
+  onImportResumeFromModal(): void {
+    this.closeAddSectionModal();
+    this.tab.set('import');
+  }
+
+  onAddSectionSelected(key: CvSectionKey): void {
+    const hidden = this.design().hiddenSections;
+    if (hidden.includes(key)) {
+      this.setDesign({ hiddenSections: hidden.filter((item) => item !== key) });
+    }
+    const order = this.design().sectionOrder;
+    if (!order.includes(key)) {
+      this.setDesign({ sectionOrder: [...order, key] });
+    }
+    this.tab.set('content');
+    this.openCards.set(new Set([key]));
+    this.activeCard.set(key);
+    setTimeout(() => {
+      document.getElementById('card-' + key)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 80);
+  }
+
   /**
    * Reveals the custom section.
-   *
-   * There is no separate "add section" data model - the section list is the
-   * document's own `sectionOrder`, and a custom section is one of its entries.
-   * This makes it visible and scrolls to it, which is what pressing the button
-   * is asking for.
    */
   addCustomSection(): void {
-    const key = 'custom' as CvSectionKey;
-    if (!this.design().sectionOrder.includes(key)) {
-      this.setDesign({ sectionOrder: [...this.design().sectionOrder, key] });
-    }
-    this.openCards.update((open) => new Set(open).add(key));
-    this.tab.set('content');
-    afterNextRender(() => {
-      document.getElementById(`card-${key}`)?.scrollIntoView({ block: 'nearest' });
-    }, { injector: this.injector });
+    this.openAddSectionModal();
   }
 
   /**
    * Which Content cards are expanded.
    *
-   * Only the profile card starts open. Opening all eight at once pushes the
-   * other sections off the bottom of a 600px-tall pane and makes the editor
-   * read as one long wall of inputs, which is the opposite of what an
-   * accordion is for. Each section opens when it is the one being edited.
+   * Only the profile card starts open. Keeping one card open at a time prevents
+   * the editor from becoming one long wall of inputs in a short pane.
    *
    * Keyed by string rather than by `CvSectionKey` because the profile card is
    * an editor concern, not a section of the document â€” it has no counterpart
@@ -215,9 +284,26 @@ export class CvWorkspaceComponent implements OnInit {
   readonly openCards = signal(new Set<string>(['profile']));
 
   readonly accentPalette = CV_ACCENT_PALETTE;
+  readonly paperColors = CV_PAPER_COLORS;
+  readonly paperColorOptions = [
+    { id: '#ffffff' as const, label: 'Pure White', desc: 'Clean & crisp' },
+    { id: '#f6f7fb' as const, label: 'Cool Grey', desc: 'Modern & subtle' },
+    { id: '#f7f4ee' as const, label: 'Warm Cream', desc: 'Classic & elegant' },
+    { id: '#eef5f7' as const, label: 'Ice Blue', desc: 'Fresh & calm' }
+  ];
   readonly fontOptions = CV_FONT_OPTIONS;
   readonly fontSizeOptions = CV_FONT_SIZE_OPTIONS;
   readonly spacingOptions = CV_SPACING_OPTIONS;
+  readonly identitySizeOptions = [
+    { id: 'compact' as const, label: 'Compact' },
+    { id: 'normal' as const, label: 'Normal' },
+    { id: 'large' as const, label: 'Large' }
+  ];
+  readonly identityWeightOptions = [
+    { id: 'regular' as const, label: 'Regular' },
+    { id: 'medium' as const, label: 'Medium' },
+    { id: 'bold' as const, label: 'Bold' }
+  ];
   readonly sectionKeys = CV_SECTION_KEYS;
   readonly headingOptions = HEADING_STYLE_OPTIONS;
 
@@ -305,9 +391,8 @@ export class CvWorkspaceComponent implements OnInit {
   /**
    * The card the user is working in.
    *
-   * Kept apart from `openCards` because more than one card can be open at once,
-   * and lighting up all of them in the rail says nothing about where the cursor
-   * is. Exactly one rail item is active at a time.
+   * Kept apart from `openCards` because the rail's active item represents the
+   * card currently being edited, while `openCards` controls the accordion.
    */
   readonly activeCard = signal<string>('profile');
 
@@ -326,7 +411,8 @@ export class CvWorkspaceComponent implements OnInit {
     { key: 'projects', label: 'Projects' },
     { key: 'languages', label: 'Languages' },
     { key: 'skills', label: 'Skills' },
-    { key: 'certificates', label: 'Certificates' }
+    { key: 'certificates', label: 'Certificates' },
+    { key: 'courses', label: 'Courses' }
   ];
 
   /**
@@ -342,7 +428,18 @@ export class CvWorkspaceComponent implements OnInit {
    */
   setTemplate(id: string): void {
     if (id === this.doc().template) return;
-    this.patch({ template: id as TemplateId });
+    const currentAccent = this.doc().design?.accent;
+    const prevTemplateDefault = defaultAccentForTemplate(this.doc().template);
+    let newDesign = this.doc().design;
+    if (
+      !currentAccent ||
+      currentAccent === '#000000' ||
+      currentAccent === '#000' ||
+      currentAccent === prevTemplateDefault
+    ) {
+      newDesign = { ...newDesign, accent: defaultAccentForTemplate(id) };
+    }
+    this.patch({ template: id as TemplateId, design: newDesign });
     this.notify('Template changed.');
   }
 
@@ -351,9 +448,7 @@ export class CvWorkspaceComponent implements OnInit {
     this.tab.set('content');
     this.activeCard.set(key);
 
-    const next = new Set(this.openCards());
-    next.add(key);
-    this.openCards.set(next);
+    this.openCards.set(new Set([key]));
 
     // The card only exists once the Content tab has rendered, so the scroll has
     // to wait for the view rather than the signal. `focusName` waits the same
@@ -373,10 +468,13 @@ export class CvWorkspaceComponent implements OnInit {
   }
 
   toggleStyleCard(key: CvSectionKey): void {
-    const next = new Set(this.openStyleCards());
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    this.openStyleCards.set(next);
+    if (this.openStyleCards().has(key)) {
+      this.openStyleCards.set(new Set());
+      return;
+    }
+
+    // Keep Customize compact as well: one section's detailed controls at a time.
+    this.openStyleCards.set(new Set([key]));
   }
 
   isStyleCardOpen(key: CvSectionKey): boolean {
@@ -391,11 +489,28 @@ export class CvWorkspaceComponent implements OnInit {
     skills: 'Skills',
     experience: 'Professional Experience',
     projects: 'Projects',
-    certificates: 'Certificates'
+    certificates: 'Certificates',
+    courses: 'Courses'
   };
 
   sectionLabel(key: CvSectionKey): string {
     return this.design().sectionLabels[key] || this.sectionLabels[key];
+  }
+
+  /**
+   * The section's built-in name, and the name every control in its row is
+   * given.
+   *
+   * Deliberately not `sectionLabel()`. That is the user's own heading, so
+   * naming controls with it makes each button rename itself while the heading is
+   * being typed, and lets two sections collide: rename Summary to "Skills" and
+   * the row holds three controls all called "Skills". The built-in name is fixed
+   * for the life of the section, so the heading the user typed is announced as
+   * the input's *value* instead - "Heading for Professional Experience, Career
+   * history" - which says both what the field is and what it now contains.
+   */
+  sectionName(key: CvSectionKey): string {
+    return this.sectionLabels[key] || key;
   }
 
   setSectionLabel(key: CvSectionKey, label: string): void {
@@ -407,11 +522,17 @@ export class CvWorkspaceComponent implements OnInit {
   /* ---- Per-section style overrides ---------------------------------- */
 
   /**
-   * The sections in the order the user arranged them, so the Style tab's list
-   * and the rail above the Content pane are the same sequence and can never
-   * disagree about what comes next.
+   * The sections in the order the user arranged them.
+   *
+   * Both the Content card list and the Customize order list read this one
+   * signal, so they can never disagree about what comes next. The Content list
+   * used to be eight hardcoded blocks in a fixed order, which made the up/down
+   * buttons on every row rewrite `sectionOrder` and change nothing on screen.
    */
-  readonly styledSections = computed(() => this.design().sectionOrder);
+  readonly contentSections = computed(() => this.design().sectionOrder);
+
+  /** The same sequence under the name the Customize tab reads it by. */
+  readonly styledSections = this.contentSections;
 
   /** True when this section differs from the page defaults anywhere. */
   hasOverride(key: CvSectionKey): boolean {
@@ -451,6 +572,19 @@ export class CvWorkspaceComponent implements OnInit {
     const sectionOverrides = { ...this.design().sectionOverrides };
     delete sectionOverrides[key];
     this.setDesign({ sectionOverrides });
+  }
+
+  /** Restores layout and typography defaults without touching resume content. */
+  resetDesign(): void {
+    this.setDesign({
+      ...DEFAULT_DESIGN,
+      sectionOrder: [...DEFAULT_DESIGN.sectionOrder],
+      hiddenSections: [],
+      sectionLabels: { ...DEFAULT_DESIGN.sectionLabels },
+      sectionIcons: { ...DEFAULT_DESIGN.sectionIcons },
+      sectionOverrides: {}
+    });
+    this.notify('Design reset.');
   }
 
   readonly isNew = computed(() => this.doc().id === null);
@@ -518,7 +652,14 @@ export class CvWorkspaceComponent implements OnInit {
    * Ghost placeholders while the document is empty, the real data the moment
    * anything is typed. The ghost never reaches the document or the save path.
    */
-  readonly previewData = computed<CvData>(() => (this.isBlank() ? (GHOST_CV as CvData) : this.data()));
+  readonly previewData = computed<CvData>(() => {
+    const current = this.data();
+    if (!this.isBlank()) {
+      return current;
+    }
+    const ghost = GHOST_CV as CvData;
+    return current.photo?.url ? { ...ghost, photo: current.photo } : ghost;
+  });
 
   readonly isBlank = computed(() => {
     const data = this.data();
@@ -533,6 +674,7 @@ export class CvWorkspaceComponent implements OnInit {
       !data.experience.length &&
       !data.education.length &&
       !data.projects.length &&
+      !data.courses.length &&
       !data.languages.length &&
       !data.skills.length &&
       !data.certificates.length
@@ -548,37 +690,59 @@ export class CvWorkspaceComponent implements OnInit {
   /** Which editor controls the current document exposes. */
   readonly experienceSpec: EntrySpec = {
     fields: [
-      { key: 'role', label: 'Role', placeholder: 'Backend Developer' },
-      { key: 'company', label: 'Company', placeholder: 'Company name' },
-      { key: 'period', label: 'Period', placeholder: '2021 â€“ 2023', width: 'half' },
-      { key: 'place', label: 'Location', placeholder: 'Leave empty if unknown', width: 'half' }
+      { key: 'role', label: 'Role', placeholder: 'e.g. Senior Frontend Engineer' },
+      { key: 'company', label: 'Company', placeholder: 'e.g. Link Dev' },
+      { key: 'startDate', label: 'Start date', placeholder: 'MM/YYYY', width: 'half' },
+      { key: 'endDate', label: 'End date', placeholder: 'MM/YYYY', width: 'half' },
+      { key: 'place', label: 'Location', placeholder: 'e.g. Remote, Cairo, etc.', width: 'full' }
     ],
     headingKeys: ['role', 'company'],
-    bullets: true,
+    bullets: false,
+    description: true,
+    currentCheckbox: true,
+    currentLabel: 'Currently working here',
     addLabel: 'Add experience'
   };
 
   readonly projectSpec: EntrySpec = {
     fields: [
-      { key: 'name', label: 'Project', placeholder: 'Project name' },
-      { key: 'company', label: 'Company', placeholder: 'Optional' },
-      { key: 'period', label: 'Period', placeholder: '2023', width: 'half' },
-      { key: 'place', label: 'Location', placeholder: 'Optional', width: 'half' }
+      { key: 'name', label: 'Project Name', placeholder: 'e.g. Portfolio Website' },
+      { key: 'technologies', label: 'Technologies', placeholder: 'e.g. Angular, TypeScript, SCSS' },
+      { key: 'period', label: 'Date', placeholder: 'YYYY or MM/YYYY', width: 'half' },
+      { key: 'place', label: 'Location', placeholder: 'e.g. Remote (Optional)', width: 'half' },
+      { key: 'projectUrl', label: 'Project URL', placeholder: 'https://...', width: 'half' },
+      { key: 'githubUrl', label: 'GitHub URL', placeholder: 'https://github.com/...', width: 'half' }
     ],
     headingKeys: ['name', 'company'],
-    bullets: true,
+    bullets: false,
+    description: true,
     addLabel: 'Add project'
   };
 
   readonly educationSpec: EntrySpec = {
     fields: [
-      { key: 'degree', label: 'Degree', placeholder: 'BSc Computer Science' },
-      { key: 'school', label: 'School', placeholder: 'University name' },
-      { key: 'period', label: 'Period', placeholder: '2016 â€“ 2020', width: 'half' },
-      { key: 'place', label: 'Location', placeholder: 'Optional', width: 'half' }
+      { key: 'degree', label: 'Degree', placeholder: 'e.g. BSc Computer Science' },
+      { key: 'school', label: 'School', placeholder: 'e.g. University Name' },
+      { key: 'startDate', label: 'Start date', placeholder: 'MM/YYYY', width: 'half' },
+      { key: 'endDate', label: 'End date', placeholder: 'MM/YYYY', width: 'half' },
+      { key: 'place', label: 'Location', placeholder: 'e.g. City, Country', width: 'full' }
     ],
     headingKeys: ['degree', 'school'],
+    description: true,
     addLabel: 'Add education'
+  };
+
+  readonly courseSpec: EntrySpec = {
+    fields: [
+      { key: 'title', label: 'Course', placeholder: 'Course name' },
+      { key: 'institution', label: 'Institution', placeholder: 'e.g. Coursera, Udemy' },
+      { key: 'startDate', label: 'Start date', placeholder: 'MM/YYYY', width: 'half' },
+      { key: 'endDate', label: 'End date', placeholder: 'MM/YYYY', width: 'half' },
+      { key: 'place', label: 'Location', placeholder: 'e.g. Online, City', width: 'full' }
+    ],
+    headingKeys: ['title', 'institution'],
+    description: true,
+    addLabel: 'Add course'
   };
 
   readonly languageSpec: EntrySpec = {
@@ -586,6 +750,53 @@ export class CvWorkspaceComponent implements OnInit {
     headingKeys: ['name'],
     addLabel: 'Add language'
   };
+
+  readonly certificateSpec: EntrySpec = {
+    fields: [
+      { key: 'name', label: 'Certificate Name', placeholder: 'e.g. AWS Solutions Architect' },
+      { key: 'issuer', label: 'Issuing Organization', placeholder: 'e.g. Amazon, Google', width: 'half' },
+      { key: 'issueDate', label: 'Issue Date', placeholder: 'YYYY or MM/YYYY', width: 'half' },
+      { key: 'url', label: 'Credential URL', placeholder: 'https://...', width: 'full' }
+    ],
+    headingKeys: ['name', 'issuer'],
+    description: true,
+    addLabel: 'Add certificate'
+  };
+
+  readonly certificateEntries = computed(() => {
+    return (this.data().certificates ?? []).map((c) =>
+      typeof c === 'string' ? { name: c } : c
+    );
+  });
+
+  updateCertificates(entries: any[]): void {
+    this.patchData({ certificates: entries });
+  }
+
+  readonly newSkillName = signal('');
+  readonly skillsBulkMode = signal(false);
+
+  addSkill(): void {
+    const val = this.newSkillName().trim();
+    if (!val) return;
+    const current = this.data().skills ?? [];
+    this.patchData({ skills: [...current, val] });
+    this.newSkillName.set('');
+  }
+
+  removeSkill(index: number): void {
+    const current = this.data().skills ?? [];
+    this.patchData({ skills: current.filter((_, i) => i !== index) });
+  }
+
+  moveSkill(index: number, delta: number): void {
+    const current = [...(this.data().skills ?? [])];
+    const target = index + delta;
+    if (target < 0 || target >= current.length) return;
+    const [item] = current.splice(index, 1);
+    current.splice(target, 0, item);
+    this.patchData({ skills: current });
+  }
 
   private autosaveTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly savePolicy = new CvSavePolicy();
@@ -659,17 +870,29 @@ export class CvWorkspaceComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
     const id = this.route.snapshot.paramMap.get('id');
 
     if (!id) {
       // A new draft starts blank. The gallery may hand over a template id as a
-      // query parameter; that is the only thing it passes on â€” never any
+      // query parameter; that is the only thing it passes on — never any
       // markup or content.
       const requested = this.route.snapshot.queryParamMap.get('template');
       this.doc.set(emptyCvDocument(isTemplateId(requested) ? requested : 'classic'));
+      const requestedTab = this.route.snapshot.queryParamMap.get('tab');
+      this.tab.set(
+        requestedTab === 'import' || requestedTab === 'export' || requestedTab === 'style'
+          ? requestedTab
+          : 'content'
+      );
 
       this.loaded = true;
       this.loading.set(false);
+      // Auto-populate from user's portfolio profile, skills, projects, and experiences
+      this.importFromPortfolio();
       return;
     }
 
@@ -731,15 +954,38 @@ export class CvWorkspaceComponent implements OnInit {
     this.doc.update((current) => ({ ...current, design: { ...current.design, ...partial } }));
   }
 
+  /** The section key currently being renamed inline, or null. */
+  readonly renamingSection = signal<string | null>(null);
+
+  startRenaming(key: string, event?: Event): void {
+    event?.stopPropagation();
+    this.renamingSection.set(key);
+    setTimeout(() => {
+      const input = document.getElementById('rename-input-' + key) as HTMLInputElement;
+      input?.focus();
+      input?.select();
+    }, 20);
+  }
+
+  finishRenaming(): void {
+    this.renamingSection.set(null);
+  }
+
   toggleCard(key: string): void {
-    const next = new Set(this.openCards());
-    if (next.has(key)) next.delete(key);
-    else {
-      next.add(key);
-      // Opening a card by its own header moves the rail with it.
-      this.activeCard.set(key);
+    if (this.openCards().has(key)) {
+      this.openCards.set(new Set());
+      return;
     }
-    this.openCards.set(next);
+
+    // The content editor is a compact accordion: opening one section closes
+    // the previous one so the next fields stay easy to find.
+    this.openCards.set(new Set([key]));
+    this.activeCard.set(key);
+
+    setTimeout(() => {
+      const el = document.getElementById(key === 'profile' ? 'card-profile' : ('card-' + key));
+      el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
   }
 
   isCardOpen(key: string): boolean {
@@ -778,12 +1024,229 @@ export class CvWorkspaceComponent implements OnInit {
       clearTimeout(this.autosaveTimer);
       this.autosaveTimer = null;
     }
-    this.doc.update((current) => ({ ...current, data: demoCvData() }));
+    const sample = this.doc().template === 'template4' ? { ...WALAA_CV } : demoCvData();
+    this.doc.update((current) => ({ ...current, data: sample }));
 
     // Demo content is meant to show the layout at its fullest, so every section
     // that was switched off comes back on.
     this.setDesign({ hiddenSections: [] });
     this.notify('Demo data loaded.');
+  }
+
+  loadExecutiveDemo(): void {
+    this.savePolicy.requireExplicitSave();
+    if (this.autosaveTimer) {
+      clearTimeout(this.autosaveTimer);
+      this.autosaveTimer = null;
+    }
+    this.doc.update((current) => ({
+      ...current,
+      template: 'template4',
+      data: { ...WALAA_CV }
+    }));
+    this.setDesign({ hiddenSections: [] });
+    this.notify('Executive template and sample loaded.');
+  }
+
+  /* ---- Import from Previous CV -------------------------------------- */
+
+  openImportModal(): void {
+    this.showImportModal.set(true);
+    this.loadPreviousCvs();
+  }
+
+  closeImportModal(): void {
+    this.showImportModal.set(false);
+  }
+
+  loadPreviousCvs(): void {
+    this.api
+      .list()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (records) => {
+          // Filter out the current CV if it exists
+          const currentId = this.doc().id;
+          const filtered = currentId ? records.filter(r => r.id !== currentId) : records;
+          this.previousCvs.set(filtered);
+        },
+        error: () => {
+          this.toast.set('Could not load your previous CVs');
+        }
+      });
+  }
+
+  importFromCv(recordId: string): void {
+    this.api.get(recordId).subscribe({
+      next: (record) => {
+        const sourceDoc = documentFromStored(record);
+        this.mergeData(sourceDoc);
+        this.closeImportModal();
+        this.toast.set('Data imported successfully');
+      },
+      error: () => {
+        this.toast.set('Could not import data from that CV');
+      }
+    });
+  }
+
+  /** Imports the authenticated user's portfolio into this CV as editable data. */
+  importFromPortfolio(): void {
+    if (this.portfolioImporting()) return;
+    const fallbackUserId = this.authService.userId();
+    if (!fallbackUserId) {
+      this.toast.set('Please sign in before importing your portfolio.');
+      return;
+    }
+
+    this.portfolioImporting.set(true);
+    this.portfolioService.getMyProfile().pipe(
+      switchMap((profile) => {
+        const userId = String(profile?.id || fallbackUserId);
+        return forkJoin({
+          profile: of(profile),
+          projects: this.portfolioService.getProjects(userId).pipe(catchError(() => of([]))),
+          skills: this.portfolioService.getSkills(userId).pipe(catchError(() => of([]))),
+          experiences: this.portfolioService.getExperiences(userId).pipe(catchError(() => of([]))),
+          contact: this.portfolioService.getContact(userId).pipe(catchError(() => of(null)))
+        });
+      }),
+      finalize(() => this.portfolioImporting.set(false))
+    ).subscribe({
+      next: ({ profile, projects, skills, experiences, contact }) => {
+        const current = this.data();
+        const period = (start: unknown, end: unknown, currentRole = false): string => {
+          const from = this.portfolioDate(start);
+          const to = currentRole ? 'Present' : this.portfolioDate(end);
+          return [from, to].filter(Boolean).join(' – ');
+        };
+        const toText = (value: unknown): string => typeof value === 'string' ? value.trim() : '';
+        const profileName = toText(profile?.userName || profile?.name || profile?.fullName);
+        const title = toText(profile?.title);
+        const about = toText(profile?.about);
+        const email = toText(profile?.email || contact?.email);
+        const linkedin = toText(contact?.linkedin);
+
+        const importedExperience = (experiences ?? []).map((item: any) => ({
+          role: toText(item.title || item.role),
+          company: toText(item.company || item.employer),
+          period: period(item.startDate, item.endDate, !!item.isCurrentRole || !!item.isCurrent),
+          startDate: this.portfolioDate(item.startDate),
+          endDate: item.isCurrentRole || item.isCurrent ? '' : this.portfolioDate(item.endDate),
+          place: toText(item.location || item.place),
+          bullets: [],
+          description: toText(item.description),
+          current: !!item.isCurrentRole || !!item.isCurrent
+        }));
+        const importedProjects = (projects ?? []).map((item: any) => ({
+          name: toText(item.name || item.title),
+          company: toText(item.company),
+          period: period(item.startDate, item.endDate, !!item.isOngoing),
+          place: toText(item.location || item.place),
+          bullets: [],
+          description: toText(item.description),
+          technologies: toText(item.techStack || item.technologies),
+          projectUrl: toText(item.link || item.projectUrl),
+          githubUrl: toText(item.githubLink || item.githubUrl)
+        }));
+        const importedSkills = (skills ?? [])
+          .map((item: any) => toText(typeof item === 'string' ? item : item.name))
+          .filter(Boolean);
+
+        const cvTitle = profileName ? `${profileName} - Resume` : 'My Resume';
+        if (!this.doc().title || this.doc().title === 'Untitled CV') {
+          this.doc.update((curr) => ({ ...curr, title: cvTitle }));
+        }
+
+        const phone = toText((contact as any)?.phone || (profile as any)?.phoneNumber || (profile as any)?.phone);
+        const location = toText((contact as any)?.location || (contact as any)?.address || (profile as any)?.location || (profile as any)?.city);
+        const github = toText(contact?.github || (contact as any)?.gitHub);
+        const photo = current.photo?.url ? current.photo : (profile?.image ? { url: profile.image, shape: 'circle' as const } : current.photo);
+        const existingLinks = current.links ? [...current.links] : [];
+        if (github && !existingLinks.some(l => l.type === 'github')) {
+          existingLinks.push({ type: 'github', value: github, label: 'GitHub' });
+        }
+
+        this.patchData({
+          fullName: current.fullName || profileName,
+          title: current.title || title,
+          summary: current.summary || about,
+          email: current.email || email,
+          phone: current.phone || phone,
+          location: current.location || location,
+          linkedin: current.linkedin || linkedin,
+          photo: photo,
+          links: existingLinks,
+          skills: this.mergeTextLists(current.skills, importedSkills),
+          experience: this.mergePortfolioEntries(current.experience, importedExperience, (item) => `${item.role}|${item.company}`),
+          projects: this.mergePortfolioEntries(current.projects, importedProjects, (item) => `${item.name}|${item.company}`)
+        });
+        this.tab.set('content');
+        this.openCards.set(new Set(['profile']));
+        this.toast.set('Portfolio data imported successfully.');
+      },
+      error: () => this.toast.set('Could not load your portfolio data.')
+    });
+  }
+
+  private portfolioDate(value: unknown): string {
+    if (!value) return '';
+    const raw = String(value);
+    return raw.length >= 7 ? raw.slice(0, 7) : raw;
+  }
+
+  private mergeTextLists(existing: string[], incoming: string[]): string[] {
+    const seen = new Set(existing.map((item) => item.trim().toLowerCase()));
+    return [...existing, ...incoming.filter((item) => {
+      const key = item.trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })];
+  }
+
+  private mergePortfolioEntries<T>(existing: T[], incoming: T[], keyOf: (item: T) => string): T[] {
+    const seen = new Set(existing.map((item) => keyOf(item).trim().toLowerCase()));
+    return [...existing, ...incoming.filter((item) => {
+      const key = keyOf(item).trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })];
+  }
+
+  mergeData(sourceDoc: CvDocument): void {
+    const currentData = this.data();
+    const sourceData = sourceDoc.data;
+
+    const merged: CvData = {
+      ...currentData,
+      // Import personal details if current is empty
+      fullName: currentData.fullName || sourceData.fullName,
+      title: currentData.title || sourceData.title,
+      location: currentData.location || sourceData.location,
+      phone: currentData.phone || sourceData.phone,
+      email: currentData.email || sourceData.email,
+      linkedin: currentData.linkedin || sourceData.linkedin,
+      // Merge arrays (append source to current)
+      education: [...currentData.education, ...sourceData.education],
+      languages: [...currentData.languages, ...sourceData.languages],
+      skills: [...currentData.skills, ...sourceData.skills],
+      experience: [...currentData.experience, ...sourceData.experience],
+      projects: [...currentData.projects, ...sourceData.projects],
+      certificates: [...currentData.certificates, ...sourceData.certificates],
+      courses: [...currentData.courses, ...sourceData.courses],
+      // Keep summary if current is empty
+      summary: currentData.summary || sourceData.summary,
+    };
+
+    this.patch({ data: merged });
+    this.tab.set('content');
+  }
+
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   /**
@@ -793,7 +1256,7 @@ export class CvWorkspaceComponent implements OnInit {
    */
   focusName(): void {
     this.tab.set('content');
-    this.openCards.update((open) => new Set(open).add('profile'));
+    this.openCards.set(new Set(['profile']));
 
     // The input only exists once the card is rendered, so the focus has to
     // wait for the view rather than the current one.
@@ -874,6 +1337,8 @@ export class CvWorkspaceComponent implements OnInit {
         return len(d['languages']);
       case 'certificates':
         return len(d['certificates']);
+      case 'courses':
+        return len(d['courses']);
       default:
         return 0;
     }
@@ -908,7 +1373,7 @@ export class CvWorkspaceComponent implements OnInit {
     this.persist(false);
   }
 
-  private persist(silent: boolean): void {
+  private persist(silent: boolean, afterSave?: () => void): void {
     const current = this.doc();
     if (this.saving()) return;
 
@@ -957,6 +1422,7 @@ export class CvWorkspaceComponent implements OnInit {
         if (!current.id) {
           this.router.navigate(['/cv/edit', record.id], { replaceUrl: true });
         }
+        afterSave?.();
       },
       error: (error: HttpErrorResponse) => {
         // A validation failure comes back as a problem-details document with a
@@ -970,13 +1436,18 @@ export class CvWorkspaceComponent implements OnInit {
   }
 
   downloadPdf(): void {
+    if (!this.canDownload()) {
+      this.notify('Add your name before downloading.');
+      return;
+    }
+
     const id = this.doc().id;
     const templateId = this.doc().template;
     if (!id) {
-      // A draft has never been written, so downloading saves it first rather
-      // than refusing. Refusing left a permanently disabled primary button.
-      this.notify('Saving before downloadâ€¦');
-      this.persist(false);
+      // A named draft is saved first, then the same user action completes the
+      // PDF download without making the user click twice.
+      this.notify('Saving before download…');
+      this.persist(false, () => this.downloadPdf());
       return;
     }
 
@@ -1080,27 +1551,78 @@ export class CvWorkspaceComponent implements OnInit {
     this.zoomOverride.set(null);
   }
 
+  /* ---- Form pane resizing ------------------------------------------- */
+
+  /**
+   * The width of the editing pane, in px.
+   *
+   * Dragging the handle between the panes writes this into `--cv-form-w` on the
+   * body grid. The stylesheet clamps it (300px .. 760px) as well, so a violent
+   * drag can never push the preview off screen; the numbers here are just the
+   * drag's own bookkeeping.
+   */
+  readonly formWidth = signal<number>(readFormWidth());
+
+  readonly formDragging = signal(false);
+
+  private dragStartX = 0;
+  private dragStartWidth = 0;
+
+  onResizeStart(event: PointerEvent): void {
+    event.preventDefault();
+    this.dragStartX = event.clientX;
+    this.dragStartWidth = this.formWidth();
+    this.formDragging.set(true);
+    (event.target as HTMLElement).setPointerCapture(event.pointerId);
+  }
+
+  onResizeMove(event: PointerEvent): void {
+    if (!this.formDragging()) return;
+    // The handle sits between the panes: dragging right widens the form.
+    const next = this.dragStartWidth + (event.clientX - this.dragStartX);
+    this.formWidth.set(Math.max(MIN_FORM_WIDTH, Math.min(MAX_FORM_WIDTH, next)));
+  }
+
+  onResizeEnd(event: PointerEvent): void {
+    if (!this.formDragging()) return;
+    this.formDragging.set(false);
+    (event.target as HTMLElement).releasePointerCapture(event.pointerId);
+    try {
+      localStorage.setItem(FORM_WIDTH_KEY, String(this.formWidth()));
+    } catch {
+      // Storage unavailable: the width simply resets next visit.
+    }
+  }
+
+  /** Double-click puts the pane back on its default width. */
+  resetFormWidth(): void {
+    this.formWidth.set(DEFAULT_FORM_WIDTH);
+    try {
+      localStorage.removeItem(FORM_WIDTH_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+
   /* ---- Navigation ------------------------------------------------- */
 
   goBack(): void {
     this.router.navigate(['/cv/my-cvs']);
   }
 
-  /** Re-runs the load after a failure, without a full page reload. */
-  reload(): void {
-    this.loadError.set(null);
-    this.loading.set(true);
-    this.ngOnInit();
-  }
-
   /* ---- Languages -------------------------------------------------- */
 
+    readonly languageLevels = [
+    { value: 1, label: 'Beginner (A1)' },
+    { value: 2, label: 'Conversational (B1)' },
+    { value: 3, label: 'Intermediate (B2)' },
+    { value: 4, label: 'Advanced (C1)' },
+    { value: 5, label: 'Native / Fluent' }
+  ];
+
   updateLanguage(index: number, patch: { name?: string; level?: number }): void {
-    const next = this.data().languages.map((language, i) =>
-      i === index
-        ? { ...language, ...(patch.name !== undefined ? { name: patch.name } : {}) }
-        : language
-    );
+    const next = [...this.data().languages];
+    if (patch.name !== undefined) next[index] = { ...next[index], name: patch.name };
 
     // The level is a 1-5 union type, so it is clamped before it is stored.
     if (patch.level !== undefined) {

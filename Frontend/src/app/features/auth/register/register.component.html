@@ -16,7 +16,27 @@
       </nav>
 
       <!-- ─────────────── SIGN UP ─────────────── -->
-      <form *ngIf="!showOtpVerification && !showEmailNotice" [formGroup]="registerForm"
+      <!-- ─────────────── REGISTRATION CLOSED (admin switch) ─────────────── -->
+      <div *ngIf="!registrationOpen()" class="auth-form">
+        <div class="auth-header">
+          <div class="auth-logo">
+            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+          </div>
+          <h1 class="auth-title">Registration is closed</h1>
+          <p class="auth-subtitle">New accounts are not being accepted right now.</p>
+        </div>
+
+        <div class="form-success" role="status" style="margin-top: 0; line-height: 1.65;">
+          <i class="fas fa-lock" aria-hidden="true"></i>
+          <span>The owner has closed public sign-up. If you already have an account, sign in below.</span>
+        </div>
+
+        <p class="auth-footnote">
+          <a class="auth-link" routerLink="/login">Sign in</a>
+        </p>
+      </div>
+
+      <form *ngIf="registrationOpen() && !showOtpVerification && !showEmailNotice" [formGroup]="registerForm"
             (ngSubmit)="onSubmit()" class="auth-form" novalidate>
 
         <div class="auth-header">
@@ -45,17 +65,16 @@
 
         <div class="form-group"
              [class.invalid]="registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid">
-          <label for="reg-phone">WhatsApp number</label>
+          <label for="reg-phone">Phone number (optional)</label>
           <div class="input-wrapper">
             <input type="tel" id="reg-phone" formControlName="phoneNumber" placeholder="+20 10 990 1702"
-                   autocomplete="tel" required />
-            <i class="fab fa-whatsapp field-icon" aria-hidden="true"></i>
+                   autocomplete="tel" />
+            <i class="fas fa-phone field-icon" aria-hidden="true"></i>
           </div>
         </div>
         <p class="field-error" role="alert"
            *ngIf="registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid">
           <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-          <span *ngIf="registerForm.get('phoneNumber')?.errors?.['required']">Phone number is required.</span>
           <span *ngIf="registerForm.get('phoneNumber')?.errors?.['pattern']">Include your country code, e.g. +201009901702.</span>
         </p>
 
@@ -132,15 +151,15 @@
         </p>
       </form>
 
-      <!-- ─────────────── WHATSAPP OTP ─────────────── -->
+      <!-- ─────────────── EMAILED VERIFICATION CODE ─────────────── -->
       <form *ngIf="showOtpVerification" [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="auth-form" novalidate>
 
         <div class="auth-header">
           <div class="auth-logo">
             <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
           </div>
-          <h1 class="auth-title">Verify your number</h1>
-          <p class="auth-subtitle">One code and you're in.</p>
+          <h1 class="auth-title">Verify your email</h1>
+          <p class="auth-subtitle">Enter the 6-digit code we emailed to <strong>{{ registerForm.get('email')?.value }}</strong>.</p>
         </div>
 
         <div class="form-success" role="status" *ngIf="showEmailNotice" style="margin-top: 0.75rem;">

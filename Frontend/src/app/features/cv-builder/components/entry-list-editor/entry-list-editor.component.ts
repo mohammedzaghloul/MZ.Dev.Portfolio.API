@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CV_CONTROL_ICONS } from '../cv-section-icons';
+import { RichTextEditorComponent } from '../rich-text-editor/rich-text-editor.component';
 
 /** One editable field of a record. */
 export interface EntryField {
@@ -8,49 +10,26 @@ export interface EntryField {
   label: string;
   placeholder?: string;
   multiline?: boolean;
-  /**
-   * How much of the row the field takes.
-   *
-   * Every field was full width, so three short ones - start date, end date,
-   * location - stacked into three rows to hold about twenty characters each.
-   * The pane was mostly whitespace and the record read as longer than it is.
-   * Marking the short ones lets them share a line, which is the whole reason
-   * this hint exists; `full` stays the default so a field nobody sized keeps
-   * behaving exactly as it did.
-   */
   width?: 'full' | 'half' | 'third';
 }
 
 /** Describes how a whole repeated section is laid out. */
 export interface EntrySpec {
-  /** The fields of a single record, in the order the user should see them. */
   fields: EntryField[];
-  /** Which field names the record in the collapsed header. */
   headingKeys: string[];
-  /** Whether each record carries a bullet list. */
   bullets?: boolean;
-  /** Label on the "add" button. */
+  description?: boolean;
+  currentCheckbox?: boolean;
+  currentLabel?: string;
   addLabel: string;
 }
 
-type Entry = Record<string, unknown> & { bullets?: string[] };
+type Entry = Record<string, unknown> & { bullets?: string[]; current?: boolean; startDate?: string; endDate?: string; period?: string };
 
-/**
- * Generic editor for a repeated, structured record — an experience, a project,
- * an education or a language.
- *
- * Every field is bound by name rather than through a per-section template, so
- * all four sections share one implementation and a new one costs a spec object
- * instead of another component. The records themselves stay structured all the
- * way down; nothing here flattens a record into a single string.
- *
- * `T` is the concrete record type, so binding it to `experience` hands back a
- * fully typed `CvExperience[]` rather than a loose object.
- */
 @Component({
   selector: 'app-entry-list-editor',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CommonModule, FormsModule, RichTextEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './entry-list-editor.component.html',
   styleUrls: ['./entry-list-editor.component.css', '../../cv-builder.tokens.css']
@@ -66,15 +45,39 @@ export class EntryListEditorComponent<T extends object = Entry> {
   /** Which records are expanded. A fresh record starts open. */
   open = new Set<number>();
 
-  /**
-   * Reads one field for the template.
-   *
-   * `T` is a plain object type, so indexing it by a runtime key is only
-   * type-safe through this helper. Defaults to '' so a field the record does not
-   * carry yet binds to an empty control instead of `undefined`.
-   */
   value(item: T, key: string): unknown {
     return (item as Entry)?.[key] ?? '';
+  }
+
+  isCurrent(item: T): boolean {
+    return !!(item as Entry)?.['current'];
+  }
+
+  toggleCurrent(index: number): void {
+    const item = this.items[index] as Entry;
+    const current = !item.current;
+    
+    // Automatically update period if dates exist
+    const startDate = String(item.startDate || '').trim();
+    const endDate = current ? 'Present' : String(item.endDate || '').trim();
+    let period = item.period || '';
+    if (startDate) {
+      period = `${startDate} – ${endDate || (current ? 'Present' : '')}`;
+    }
+
+    const updated = {
+      ...item,
+      current,
+      endDate: current ? '' : item.endDate,
+      period
+    };
+
+    this.emit(this.items.map((it, i) => (i === index ? (updated as T) : it)));
+  }
+
+  descriptionValue(item: T): string {
+    const value = (item as Entry)?.['description'];
+    return typeof value === 'string' ? value : '';
   }
 
   heading(item: T): string {
@@ -91,7 +94,6 @@ export class EntryListEditorComponent<T extends object = Entry> {
     if (this.open.has(index)) this.open.delete(index);
     else this.open.add(index);
 
-    // The open set is mutated in place, so the view has to be told.
     this.open = new Set(this.open);
   }
 
@@ -103,6 +105,8 @@ export class EntryListEditorComponent<T extends object = Entry> {
     const blank: Entry = {};
     for (const field of this.spec.fields) blank[field.key] = '';
     if (this.spec.bullets) blank['bullets'] = [];
+    if (this.spec.description) blank['description'] = '';
+    if (this.spec.currentCheckbox) blank['current'] = false;
 
     const index = this.items.length;
     this.open.add(index);
@@ -116,7 +120,6 @@ export class EntryListEditorComponent<T extends object = Entry> {
     this.emit(this.items.filter((_, i) => i !== index));
   }
 
-  /** Moves a record by one position; a no-op at either end. */
   move(index: number, delta: number): void {
     const target = index + delta;
     if (target < 0 || target >= this.items.length) return;
@@ -127,7 +130,19 @@ export class EntryListEditorComponent<T extends object = Entry> {
   }
 
   updateField(index: number, key: string, value: unknown): void {
-    this.emit(this.items.map((item, i) => (i === index ? ({ ...item, [key]: value } as T) : item)));
+    const item = this.items[index] as Entry;
+    const updated = { ...item, [key]: value };
+
+    // Update period automatically when startDate or endDate change
+    if (key === 'startDate' || key === 'endDate') {
+      const start = key === 'startDate' ? String(value || '').trim() : String(item.startDate || '').trim();
+      const end = key === 'endDate' ? String(value || '').trim() : (item.current ? 'Present' : String(item.endDate || '').trim());
+      if (start || end) {
+        updated.period = [start, end].filter(Boolean).join(' – ');
+      }
+    }
+
+    this.emit(this.items.map((it, i) => (i === index ? (updated as T) : it)));
   }
 
   /* ---- Bullets --------------------------------------------------- */
@@ -137,25 +152,21 @@ export class EntryListEditorComponent<T extends object = Entry> {
     return Array.isArray(value) ? (value as string[]) : [];
   }
 
-  addBullet(index: number): void {
-    this.updateField(index, 'bullets', [...this.bullets(index), '']);
+  addBullet(entryIndex: number): void {
+    this.updateField(entryIndex, 'bullets', [...this.bullets(entryIndex), '']);
   }
 
-  updateBullet(index: number, bulletIndex: number, value: string): void {
-    const next = [...this.bullets(index)];
+  updateBullet(entryIndex: number, bulletIndex: number, value: string): void {
+    const next = [...this.bullets(entryIndex)];
     next[bulletIndex] = value;
-    this.updateField(index, 'bullets', next);
+    this.updateField(entryIndex, 'bullets', next);
   }
 
-  removeBullet(index: number, bulletIndex: number): void {
-    const next = this.bullets(index).filter((_, i) => i !== bulletIndex);
-    this.updateField(index, 'bullets', next);
+  removeBullet(entryIndex: number, bulletIndex: number): void {
+    const next = this.bullets(entryIndex).filter((_, i) => i !== bulletIndex);
+    this.updateField(entryIndex, 'bullets', next);
   }
 
-  /**
-   * An untouched bullet is dropped rather than stored as an empty string, so a
-   * half-finished row never becomes a blank line on the page.
-   */
   private emit(items: T[]): void {
     this.itemsChange.emit(
       items.map((item) => {

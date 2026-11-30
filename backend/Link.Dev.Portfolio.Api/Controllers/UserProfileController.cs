@@ -18,7 +18,6 @@ namespace Link.Dev.Profolie.Api.Controllers
             _userProfileService = userProfileService;
         }
 
-        // GET api/userprofile/me  — returns the currently authenticated user's profile
         [HttpGet("me")]
         public async Task<ActionResult<UserProfileResponse>> GetMyProfile()
         {

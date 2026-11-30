@@ -1,4 +1,4 @@
-import { CvData, CvLink, CvPhoto } from './cv-data.model';
+import { CvCertificate, CvData, CvLink, CvPhoto } from './cv-data.model';
 import type { PersonalDetails } from './template-manifest';
 
 /**
@@ -8,6 +8,7 @@ import type { PersonalDetails } from './template-manifest';
 export type CvExperience = CvData['experience'][number];
 export type CvProject = CvData['projects'][number];
 export type CvEducation = CvData['education'][number];
+export type CvCourse = CvData['courses'][number];
 export type CvLanguage = CvData['languages'][number];
 export type CvLanguageLevel = CvLanguage['level'];
 
@@ -85,23 +86,92 @@ function decodeRecord(raw: string): {
   place: string;
   bullets: string[];
 } {
-  const lines = String(raw ?? '').split('\n');
-  const segments = (lines[0] ?? '').split(UNIT_SEP);
+  const text = String(raw ?? '').trim();
+  if (!text) {
+    return { primary: '', company: '', period: '', place: '', bullets: [] };
+  }
 
-  return {
-    primary: clean(segments[0]),
-    company: clean(segments[1]),
-    period: clean(segments[2]),
-    place: clean(segments[3]),
-    bullets: lines
-      .slice(1)
-      .map((line) => clean(line.startsWith(RECORD_SEP) ? line.slice(RECORD_SEP.length) : line))
-      .filter(Boolean)
-  };
+  // 1. Support JSON representation if supplied by AI or external client
+  if ((text.startsWith('{') && text.endsWith('}')) || (text.startsWith('{\n') && text.endsWith('}'))) {
+    try {
+      const obj = JSON.parse(text);
+      if (obj && typeof obj === 'object') {
+        const primary = clean(
+          obj.primary ?? obj.role ?? obj.title ?? obj.degree ?? obj.name ?? obj.position ?? ''
+        );
+        const company = clean(
+          obj.company ?? obj.school ?? obj.organization ?? obj.org ?? obj.institution ?? obj.employer ?? ''
+        );
+        const period = clean(
+          obj.period ?? obj.dates ?? obj.date ?? periodFor(obj) ?? ''
+        );
+        const place = clean(
+          obj.place ?? obj.location ?? obj.city ?? obj.address ?? ''
+        );
+
+        let bullets: string[] = [];
+        if (Array.isArray(obj.bullets)) {
+          bullets = obj.bullets.map((b: unknown) => clean(String(b))).filter(Boolean);
+        } else if (Array.isArray(obj.highlights)) {
+          bullets = obj.highlights.map((b: unknown) => clean(String(b))).filter(Boolean);
+        } else if (typeof obj.description === 'string' && obj.description.trim()) {
+          bullets = obj.description.split('\n').map(clean).filter(Boolean);
+        } else if (typeof obj.tasks === 'string' && obj.tasks.trim()) {
+          bullets = obj.tasks.split('\n').map(clean).filter(Boolean);
+        }
+
+        return { primary, company, period, place, bullets };
+      }
+    } catch {
+      // Fall through to plain text parsing
+    }
+  }
+
+  const lines = text.split('\n');
+  const firstLine = lines[0] ?? '';
+
+  let primary = '';
+  let company = '';
+  let period = '';
+  let place = '';
+
+  if (firstLine.includes(UNIT_SEP)) {
+    const segments = firstLine.split(UNIT_SEP);
+    primary = clean(segments[0]);
+    company = clean(segments[1]);
+    period = clean(segments[2]);
+    place = clean(segments[3]);
+  } else if (firstLine.includes(' | ')) {
+    const segments = firstLine.split(' | ');
+    primary = clean(segments[0]);
+    company = clean(segments[1]);
+    period = clean(segments[2]);
+    place = clean(segments[3]);
+  } else {
+    primary = clean(firstLine);
+  }
+
+  const bullets = lines
+    .slice(1)
+    .map((line) => {
+      let l = line.trim();
+      if (l.startsWith(RECORD_SEP)) {
+        l = l.slice(RECORD_SEP.length);
+      }
+      return clean(l);
+    })
+    .filter(Boolean);
+
+  return { primary, company, period, place, bullets };
 }
 
 function encodeRecords(records: (string | null)[]): string[] {
   return records.filter((record): record is string => record !== null);
+}
+
+function periodFor(entry: { period?: string; startDate?: string; endDate?: string }): string {
+  const range = [entry.startDate, entry.endDate].map((value) => clean(value)).filter(Boolean).join(' – ');
+  return range || clean(entry.period);
 }
 
 function decodeRecords(lines: string[] | null | undefined) {
@@ -131,7 +201,7 @@ export function decodeExperiences(lines: string[] | null | undefined): CvExperie
 export function encodeExperiences(entries: CvExperience[]): string[] {
   return encodeRecords(
     (entries ?? []).map((entry) =>
-      encodeRecord(entry.role, entry.company, entry.period, entry.place, entry.bullets)
+      encodeRecord(entry.role, entry.company, periodFor(entry), entry.place, entry.bullets)
     )
   );
 }
@@ -181,7 +251,7 @@ export function decodeEducations(lines: string[] | null | undefined): CvEducatio
 
 export function encodeEducations(entries: CvEducation[]): string[] {
   return encodeRecords(
-    (entries ?? []).map((entry) => encodeRecord(entry.degree, entry.school, entry.period, entry.place))
+    (entries ?? []).map((entry) => encodeRecord(entry.degree, entry.school, periodFor(entry), entry.place))
   );
 }
 
@@ -211,11 +281,55 @@ export function decodeLanguages(lines: string[] | null | undefined): CvLanguage[
       const line = rawLine.trim();
       if (!line) continue;
 
-      const match = line.match(/^(.*?)\s*[:|]\s*([1-5])\s*$/);
-      const name = clean(match ? match[1] : line);
-      if (!name) continue;
+      if (line.startsWith('{') && line.endsWith('}')) {
+        try {
+          const obj = JSON.parse(line);
+          const name = obj.name || obj.language;
+          if (name) {
+            let lvl: number = DEFAULT_LANGUAGE_LEVEL;
+            if (typeof obj.level === 'number') lvl = obj.level;
+            else if (typeof obj.level === 'string') {
+              const lower = obj.level.toLowerCase();
+              if (lower.includes('native') || lower.includes('fluent') || lower.includes('expert')) lvl = 5;
+              else if (lower.includes('advanced') || lower.includes('proficient')) lvl = 4;
+              else if (lower.includes('intermediate')) lvl = 3;
+              else if (lower.includes('basic') || lower.includes('beginner')) lvl = 2;
+              else if (!isNaN(Number(obj.level))) lvl = Number(obj.level);
+            }
+            languages.push({ name: clean(name), level: clampLevel(lvl) });
+            continue;
+          }
+        } catch { }
+      }
 
-      languages.push({ name, level: match ? clampLevel(match[2]) : DEFAULT_LANGUAGE_LEVEL });
+      const match = line.match(/^(.*?)\s*[:|-]\s*([1-5])\s*$/);
+      if (match) {
+        const name = clean(match[1]);
+        if (name) {
+          languages.push({ name, level: clampLevel(match[2]) });
+          continue;
+        }
+      }
+
+      const textMatch = line.match(/^(.*?)\s*[:|-]\s*(native|fluent|expert|advanced|proficient|intermediate|conversational|basic|beginner)\s*$/i);
+      if (textMatch) {
+        const name = clean(textMatch[1]);
+        const lower = textMatch[2].toLowerCase();
+        let lvl = DEFAULT_LANGUAGE_LEVEL;
+        if (lower.includes('native') || lower.includes('fluent') || lower.includes('expert')) lvl = 5;
+        else if (lower.includes('advanced') || lower.includes('proficient')) lvl = 4;
+        else if (lower.includes('intermediate') || lower.includes('conversational')) lvl = 3;
+        else if (lower.includes('basic') || lower.includes('beginner')) lvl = 2;
+        if (name) {
+          languages.push({ name, level: clampLevel(lvl) });
+          continue;
+        }
+      }
+
+      const name = clean(line);
+      if (name) {
+        languages.push({ name, level: DEFAULT_LANGUAGE_LEVEL });
+      }
     }
   }
 
@@ -284,6 +398,13 @@ export interface CvProfileExtras {
   photo?: CvPhoto;
   personalDetails?: PersonalDetails;
   links?: CvLink[];
+  /** Additive structured data for fields not represented by legacy API columns. */
+  structured?: {
+    education?: CvEducation[];
+    experience?: CvExperience[];
+    courses?: CvCourse[];
+    certificates?: CvCertificate[];
+  };
 }
 
 /**
@@ -304,6 +425,9 @@ export function decodeProfileExtras(raw: string | null | undefined): CvProfileEx
         ? { personalDetails: parsed.personalDetails }
         : {}),
       ...(Array.isArray(parsed.links) ? { links: parsed.links } : {}),
+      ...(parsed.structured && typeof parsed.structured === 'object'
+        ? { structured: parsed.structured as CvProfileExtras['structured'] }
+        : {}),
     };
   } catch {
     return {};
@@ -341,6 +465,7 @@ export function legacyLinkedInFrom(links: readonly CvLink[] | undefined): string
 /** Converts a stored CV into the structured object the template renders. */
 export function decodeCv(stored: StoredCv): CvData {
   const extras = decodeProfileExtras(stored.profile);
+  const structured = extras.structured;
   return {
     fullName: stored.fullName ?? '',
     title: stored.jobTitle ?? '',
@@ -349,13 +474,15 @@ export function decodeCv(stored: StoredCv): CvData {
     email: stored.email ?? '',
     linkedin: stored.linkedInUrl ?? '',
     summary: cleanCvText(stored.summary ?? ''),
-    education: decodeEducations(stored.educations),
+    education: structured?.education ?? decodeEducations(stored.educations),
     languages: decodeLanguages(stored.languages),
     skills: decodeTextList(stored.skills),
-    experience: decodeExperiences(stored.experiences),
+    experience: structured?.experience ?? decodeExperiences(stored.experiences),
     projects: decodeProjects(stored.projects),
-    certificates: decodeTextList(stored.certificates),
-    ...extras,
+    certificates: structured?.certificates ?? decodeTextList(stored.certificates),
+    courses: structured?.courses ?? [],
+    ...(extras.photo ? { photo: extras.photo } : {}),
+    ...(extras.personalDetails ? { personalDetails: extras.personalDetails } : {}),
     links: decodeLinks(stored),
   };
 }
@@ -375,6 +502,22 @@ export function encodeCv(data: CvData): StoredCv {
   }
   if (data.links?.length) extras.links = data.links;
 
+  const structuredCertificates: CvCertificate[] = (data.certificates ?? []).map((c) =>
+    typeof c === 'string' ? { name: c } : c
+  );
+  const structured = {
+    education: data.education ?? [],
+    experience: data.experience ?? [],
+    courses: data.courses ?? [],
+    certificates: structuredCertificates
+  };
+  const hasStructured = structured.courses.length > 0 ||
+    structured.certificates.some((c) => !!c.issuer || !!c.issueDate || !!c.url || !!c.description) ||
+    [...structured.education, ...structured.experience].some(
+      (entry) => !!entry.description || !!entry.startDate || !!entry.endDate
+    );
+  if (hasStructured) extras.structured = structured;
+
   const hasExtras = Object.keys(extras).length > 0;
 
   return {
@@ -386,7 +529,11 @@ export function encodeCv(data: CvData): StoredCv {
     linkedInUrl: legacyLinkedInFrom(data.links) || data.linkedin,
     summary: cleanCvText(data.summary),
     skills: encodeTextList(data.skills.join('\n')),
-    certificates: encodeTextList(data.certificates.join('\n')),
+    certificates: (data.certificates ?? []).map((c) => {
+      if (typeof c === 'string') return clean(c);
+      const parts = [c.name, c.issuer, c.issueDate].map(clean).filter(Boolean);
+      return parts.join(' – ');
+    }).filter(Boolean),
     experiences: encodeExperiences(data.experience),
     projects: encodeProjects(data.projects),
     educations: encodeEducations(data.education),

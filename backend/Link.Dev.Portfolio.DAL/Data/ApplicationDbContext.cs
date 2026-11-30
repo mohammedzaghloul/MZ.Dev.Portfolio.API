@@ -134,9 +134,6 @@ namespace Link.Dev.Profolie.DAL.Data
                 .HasForeignKey(cu => cu.CvProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            //  SiteSettings is a single-row table, so the service can read it without
-            //  a lookup. Id stays an identity column: the service seeds the first row and
-            //  reads whichever row is lowest.
             builder.Entity<SiteSetting>()
                 .ToTable("SiteSettings")
                 .HasKey(s => s.Id);

@@ -54,6 +54,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         // POST api/project  — uses [FromForm] because dto contains IFormFile
         [HttpPost]
         [Authorize]
+        [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
         [RequestSizeLimit(530L * 1024 * 1024)]
         [RequestFormLimits(MultipartBodyLengthLimit = 530L * 1024 * 1024)]
         public async Task<ActionResult> Create([FromForm] CreateProjectDto dto)
@@ -62,12 +63,36 @@ namespace Link.Dev.Profolie.Api.Controllers
             return StatusCode(201, new { message = "Project created successfully." });
         }
 
+        // POST api/project  — JSON overload for automated scripts / clients
+        [HttpPost]
+        [Authorize]
+        [Consumes("application/json")]
+        public async Task<ActionResult> CreateFromJson([FromBody] CreateProjectDto dto)
+        {
+            await _projectService.AddAsync(dto, CallerId);
+            return StatusCode(201, new { message = "Project created successfully." });
+        }
+
         // PUT api/project/5  — uses [FromForm] because dto contains IFormFile
         [HttpPut("{id:int}")]
         [Authorize]
+        [Consumes("multipart/form-data", "application/x-www-form-urlencoded")]
         [RequestSizeLimit(530L * 1024 * 1024)]
         [RequestFormLimits(MultipartBodyLengthLimit = 530L * 1024 * 1024)]
         public async Task<ActionResult> Update(int id, [FromForm] ProjectUpdateDto dto)
+        {
+            if (id != dto.Id)
+                return BadRequest("ID mismatch.");
+
+            await _projectService.UpdateAsync(dto, CallerId);
+            return NoContent();
+        }
+
+        // PUT api/project/5  — JSON overload
+        [HttpPut("{id:int}")]
+        [Authorize]
+        [Consumes("application/json")]
+        public async Task<ActionResult> UpdateFromJson(int id, [FromBody] ProjectUpdateDto dto)
         {
             if (id != dto.Id)
                 return BadRequest("ID mismatch.");

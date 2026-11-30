@@ -14,8 +14,8 @@ set "BACKEND_PUBLISH=%PUBLISH_DIR%\Backend"
 set "FRONTEND_PUBLISH=%PUBLISH_DIR%\Frontend"
 set "FRONTEND_BROWSER=%FRONTEND_DIR%\dist\Frontend\browser"
 
-set "FTP_HOST=site72280.siteasp.net"
-set "FTP_USER=site72280"
+set "FTP_HOST=site112657.siteasp.net"
+set "FTP_USER=site112657"
 set "FTP_BACKEND_URI=ftp://%FTP_HOST%/wwwroot"
 
 echo Cleaning previous publish folders...
@@ -68,6 +68,13 @@ if %ERRORLEVEL% GEQ 8 (
   exit /b 1
 )
 
+echo Patching production appsettings.json...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%scripts\patch-prod-appsettings.ps1" -PublishDir "%BACKEND_PUBLISH%"
+if errorlevel 1 (
+  echo [ERROR] appsettings patch failed.
+  exit /b 1
+)
+
 echo.
 echo Deployment files are ready:
 echo   Backend:  "%BACKEND_PUBLISH%"
@@ -76,12 +83,12 @@ echo   Frontend: "%FRONTEND_PUBLISH%"
 if "%FTP_PASSWORD%"=="" (
   echo.
   echo FTP_PASSWORD is not set, so upload was skipped.
-  echo Set it first, then run deploy.bat again to upload with your Site4Now FTP account.
+  echo Set it first, then run deploy.bat again to upload with your MonsterASP FTP account.
   exit /b 0
 )
 
 echo.
-echo Uploading backend to Site4Now FTP...
+echo Uploading backend to MonsterASP FTP...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%PUBLISH_DIR%\ftp-upload.ps1" -LocalPath "%BACKEND_PUBLISH%" -RemoteUri "%FTP_BACKEND_URI%" -Username "%FTP_USER%" -Password "%FTP_PASSWORD%"
 if errorlevel 1 (
   echo [ERROR] FTP upload failed.

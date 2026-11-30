@@ -57,12 +57,6 @@ namespace Link.Dev.Profolie.BLL.Services
 
             if (user == null)
             {
-                //  This used to materialise the entire AspNetUsers table — every password
-                //  hash and security stamp — into memory and looped over it, on an
-                //  anonymously reachable endpoint. It is also an enumeration oracle: it
-                //  matched loosely normalised usernames, so near-misses resolved.
-                //  Restrict the fallback to exact candidates the database can filter, and
-                //  require the normalised form to equal the identifier exactly.
                 var normalizedIdentifier = NormalizeProfileSlug(identifier);
 
                 user = await _userManager.Users.FirstOrDefaultAsync(u =>
@@ -89,19 +83,6 @@ namespace Link.Dev.Profolie.BLL.Services
 
         public async Task<UserProfileResponse> GetDefaultAsync(bool incrementViews = false)
         {
-            // Serves the showcase portfolio for /profile and /portfolio when no id is
-            // supplied.
-            //
-            // This used to be "the first active user by primary key", which is an
-            // accident of registration order rather than a choice — on a real database
-            // that surfaced a stale empty account while a fully populated portfolio sat
-            // right behind it. Prefer the most complete active portfolio instead, and
-            // break ties by key so the result stays deterministic.
-            //
-            // ApplicationUser derives from IdentityUser, not ModelBase, so there is no
-            // CreatedOn to order by; the project/skill counts are the only honest signal
-            // of which profile is worth showcasing. The counts are aggregated in SQL, so
-            // this stays a single query.
             var user = await _userManager.Users
                 .Where(u => u.IsActive)
                 .OrderByDescending(u => u.Projects!.Count())
@@ -216,13 +197,7 @@ namespace Link.Dev.Profolie.BLL.Services
         private async Task IncrementViewsAsync(ApplicationUser user, bool incrementViews)
         {
             if (!incrementViews) return;
-
-            //  Read-modify-write with no concurrency token, so concurrent hits silently
-            //  lost increments. Let the database do the arithmetic in a single statement.
-            await _userManager.Users
-                .Where(u => u.Id == user.Id)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(u => u.Views, u => u.Views + 1));
-
+            await _userManager.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(setters => setters.SetProperty(u => u.Views, u => u.Views + 1));
             user.Views++;
         }
 
@@ -230,10 +205,7 @@ namespace Link.Dev.Profolie.BLL.Services
         {
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;
 
-            return new string(value
-                .Where(char.IsLetterOrDigit)
-                .Select(char.ToLowerInvariant)
-                .ToArray());
+            return new string(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
         }
     }
 }

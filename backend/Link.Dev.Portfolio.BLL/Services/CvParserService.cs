@@ -306,5 +306,63 @@ CV Text:
                 Projects = List(data.Projects)
             };
         }
+
+        public async Task<string> SuggestExperienceDescriptionAsync(string title, string? company)
+        {
+            var cleanTitle = string.IsNullOrWhiteSpace(title) ? "Software Engineer" : title.Trim();
+            var orgText = string.IsNullOrWhiteSpace(company) ? "" : $" at {company.Trim()}";
+
+            var groqApiKey = _configuration["Groq:ApiKey"];
+
+            if (!string.IsNullOrEmpty(groqApiKey))
+            {
+                try
+                {
+                    var client = _httpClientFactory.CreateClient();
+                    var requestBody = new
+                    {
+                        model = "llama-3.3-70b-versatile",
+                        messages = new[]
+                        {
+                            new { role = "system", content = "You are a professional resume writer. Write 3 concise, impactful bullet points describing responsibilities and accomplishments for the specified job role. Use strong action verbs. Format each line starting with '• '. Output only the bullet points with no intro or outro." },
+                            new { role = "user", content = $"Job title: {cleanTitle}{orgText}" }
+                        },
+                        temperature = 0.5,
+                        max_tokens = 300
+                    };
+
+                    using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/chat/completions");
+                    request.Headers.Add("Authorization", $"Bearer {groqApiKey}");
+                    request.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
+
+                    var response = await client.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+                        using var doc = JsonDocument.Parse(json);
+                        var text = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+                        if (!string.IsNullOrWhiteSpace(text)) return text.Trim();
+                    }
+                }
+                catch { /* fall through to fallback */ }
+            }
+
+            // High-quality contextual fallback
+            var lower = cleanTitle.ToLowerInvariant();
+            if (lower.Contains("front") || lower.Contains("angular") || lower.Contains("react") || lower.Contains("ui"))
+            {
+                return "• Designed and developed responsive, accessible web interfaces and reusable UI component libraries.\n• Collaborated with UX designers and backend engineers to translate complex workflows into intuitive user experiences.\n• Optimized front-end bundle size and rendering performance, improving page load speeds and lighthouse scores.";
+            }
+            if (lower.Contains("back") || lower.Contains(".net") || lower.Contains("api") || lower.Contains("c#") || lower.Contains("java") || lower.Contains("python"))
+            {
+                return "• Engineered robust RESTful APIs and microservices using clean architecture and modern design patterns.\n• Optimized SQL queries, indexing, and data models to handle high concurrency with low latency.\n• Integrated secure authentication, authorization, and third-party services with comprehensive automated testing.";
+            }
+            if (lower.Contains("lead") || lower.Contains("manager") || lower.Contains("director") || lower.Contains("head"))
+            {
+                return "• Directed and mentored cross-functional engineering teams, fostering best practices in code quality and agile delivery.\n• Aligned technical roadmaps with business objectives, delivering milestones on time and within scope.\n• Spearheaded system architecture improvements and eliminated technical debt across critical services.";
+            }
+
+            return "• Led key technical deliverables and collaborated closely with cross-functional teams to meet project deadlines.\n• Implemented best engineering practices, unit testing, and code review standards to ensure high reliability.\n• Identified performance bottlenecks and implemented solutions that improved operational efficiency and user satisfaction.";
+        }
     }
 }

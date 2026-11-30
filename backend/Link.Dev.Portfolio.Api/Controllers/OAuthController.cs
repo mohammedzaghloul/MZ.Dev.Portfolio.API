@@ -48,14 +48,27 @@ namespace Link.Dev.Profolie.Api.Controllers
     }
 
     private readonly IAccountServices _accountServices;
+    private readonly ISiteSettingService _settings;
 
-        public OAuthController(IAccountServices accountServices)
+        public OAuthController(IAccountServices accountServices, ISiteSettingService settings)
         {
             _accountServices = accountServices;
+            _settings        = settings;
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // Register  (step 1)  →  creates account + sends OTP on WhatsApp
+        // Registration-Status  →  public flag for the register page. The admin
+        // closes public sign-up from the dashboard; the page hides the form.
+        // ─────────────────────────────────────────────────────────────────
+        [HttpGet("Registration-Status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> RegistrationStatus()
+        {
+            return Ok(new { allowRegistration = await _settings.GetAllowRegistrationAsync() });
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // Register  (step 1)  →  creates account + emails the verification code
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("Register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto dto)
@@ -148,15 +161,15 @@ namespace Link.Dev.Profolie.Api.Controllers
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // Verify-Phone  (step 2)  →  confirms OTP → returns JWT Token
+        // Verify-Register-Otp  (step 2)  →  confirms the emailed code → returns JWT Token
         // ─────────────────────────────────────────────────────────────────
-        [HttpPost("Verify-Phone")]
-        public async Task<IActionResult> VerifyPhone([FromBody] VerifyOtpDto dto)
+        [HttpPost("Verify-Register-Otp")]
+        public async Task<IActionResult> VerifyRegisterOtp([FromBody] VerifyOtpDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var result = await _accountServices.VerifyPhoneAsync(dto);
+            var result = await _accountServices.VerifyRegisterOtpAsync(dto);
 
             if (result.IsSuccess)
                 return Ok(new
@@ -171,7 +184,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // Login  (step 1)  →  validates credentials + sends OTP on WhatsApp
+        // Login  (step 1)  →  validates credentials + emails a verification code
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("Login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
@@ -238,15 +251,15 @@ namespace Link.Dev.Profolie.Api.Controllers
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // Resend-Register-Otp  →  re-sends the phone verification OTP
+        // Resend-Register-Otp  →  re-sends the emailed verification code
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("Resend-Register-Otp")]
-        public async Task<IActionResult> ResendRegisterOtp([FromBody] PhoneRequest request)
+        public async Task<IActionResult> ResendRegisterOtp([FromBody] EmailRequest request)
         {
-            if (string.IsNullOrWhiteSpace(request.PhoneNumber))
-                return BadRequest(new { message = "Phone number is required." });
+            if (string.IsNullOrWhiteSpace(request.Email))
+                return BadRequest(new { message = "Email is required." });
 
-            var result = await _accountServices.ResendRegisterOtpAsync(request.PhoneNumber);
+            var result = await _accountServices.ResendRegisterOtpAsync(request.Email);
 
             if (result.IsSuccess)
                 return Ok(new { message = result.Message });

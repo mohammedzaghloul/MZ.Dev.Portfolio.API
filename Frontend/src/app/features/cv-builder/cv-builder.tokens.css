@@ -35,54 +35,63 @@
 
 .cv-builder-root {
   /* ---- Surfaces: straight from the site ---- */
-  --cv-bg:             var(--bg, #020B16);
-  --cv-surface:        var(--surface, #071827);
-  --cv-surface-sunken: var(--surface2, #0B2033);
-  --cv-surface-hover:  var(--surface3, #102B43);
+  --cv-bg:             #020B16;
+  --cv-surface:        #071827;
+  --cv-surface-sunken: #0B2033;
+  --cv-surface-hover:  #102B43;
 
-  --cv-panel: var(--surface, #071827);
+  --cv-panel: #071827;
 
   /* Dimming layer behind a modal or a tile's hover overlay. */
   --cv-scrim: rgb(2 11 22 / 0.62);
 
   /* Kept as a name because the top bar and the download button both ask for a
      "deep fill". On a dark page that is a raised surface, not a darker one. */
-  --cv-topbar-bg:     var(--surface3, #102B43);
-  --cv-topbar-border: var(--border, #15334D);
-  --cv-topbar-text:   var(--text, #F3F8FF);
-  --cv-topbar-muted:  var(--muted, #748DA4);
+  --cv-topbar-bg:     #071827;
+  --cv-topbar-border: #15334D;
+  --cv-topbar-text:   #F3F8FF;
+  --cv-topbar-muted:  #748DA4;
 
   /* The sheet sits on a neutral desk a shade above the page so the white paper
      reads as paper. Kept deliberately desaturated: any tint here competes with
      the resume's own accent. */
-  --cv-canvas:      #0b131c;
-  --cv-canvas-dot:  rgb(255 255 255 / 0.03);
+  --cv-canvas:      #020B16;
+  --cv-canvas-dot:  rgb(53 185 255 / 0.035);
+
+  /* The blank-draft placeholder stands in for a rendered page, so it has to be
+     a page tone. It was a dark card, which made the one empty resume in a grid
+     of white pages look like a different kind of thing entirely. Dimmed enough
+     that it still cannot be mistaken for real content. */
+  --cv-paper:         #E8EDF4;
+  --cv-paper-line:    #B9C4D2;
+  --cv-paper-line-2:  #D2DAE4;
+  --cv-paper-text:    #5A6B7E;
 
   /* ---- Lines ---- */
-  --cv-border:        var(--border, #15334D);
-  --cv-border-strong: var(--accent, #078BFF);
+  --cv-border:        #15334D;
+  --cv-border-strong: #285577;
 
   /* ---- Text ---- */
-  --cv-text:          var(--text, #F3F8FF);
-  --cv-text-muted:    var(--muted, #748DA4);
-  --cv-text-dim:      var(--text-dim, #A9BED2);
+  --cv-text:          #F3F8FF;
+  --cv-text-muted:    #748DA4;
+  --cv-text-dim:      #A9BED2;
   --cv-text-inverse:  #020B16;
 
   /* ---- Accent ----
      --cv-primary is the site accent, used for text, icons, focus and tints.
      --cv-primary-solid is the darker variant that passes AA under white text,
      used only as a button/control fill. */
-  --cv-primary:          var(--accent, #078BFF);
-  --cv-primary-hover:    var(--accent2, #35B9FF);
-  --cv-primary-soft:     rgb(var(--accent-rgb, 7, 139, 255) / 0.12);
+  --cv-primary:          #078BFF;
+  --cv-primary-hover:    #35B9FF;
+  --cv-primary-soft:     rgb(7 139 255 / 0.12);
   --cv-primary-contrast: #FFFFFF;
-  --cv-primary-tint:     rgb(var(--accent-rgb, 7, 139, 255) / 0.16);
-  --cv-primary-ring:     rgb(var(--accent-rgb, 7, 139, 255) / 0.45);
-  --cv-primary-glow:     rgb(var(--accent-rgb, 7, 139, 255) / 0.35);
-  --cv-primary-hi:       #0a93ff;
+  --cv-primary-tint:     rgb(7 139 255 / 0.12);
+  --cv-primary-ring:     rgb(7 139 255 / 0.36);
+  --cv-primary-glow:     rgb(7 139 255 / 0.22);
+  --cv-primary-hi:       #35B9FF;
 
-  --cv-primary-solid:      #0566c7;
-  --cv-primary-solid-hover: #045aaf;
+  --cv-primary-solid:      #0068C7;
+  --cv-primary-solid-hover: #00549F;
 
   /* ---- Status ---- */
   --cv-danger:       var(--danger, #F87171);
@@ -108,13 +117,13 @@
   --cv-space-7: 48px;
 
   /* ---- Elevation: tuned for a dark page ---- */
-  --cv-shadow-sm:        0 1px 2px rgb(0 0 0 / 0.4);
-  --cv-shadow:           0 4px 12px rgb(0 0 0 / 0.45);
-  --cv-shadow-lg:        0 16px 40px rgb(0 0 0 / 0.6);
-  --cv-shadow-card:      0 1px 3px rgb(0 0 0 / 0.4);
-  --cv-shadow-card-open: 0 6px 18px rgb(0 0 0 / 0.5);
-  --cv-shadow-page:      0 18px 48px -8px rgb(0 0 0 / 0.8), 0 6px 14px rgb(0 0 0 / 0.5);
-  --cv-shadow-bar:       0 2px 10px rgb(0 0 0 / 0.45);
+  --cv-shadow-sm:        0 1px 3px rgb(0 0 0 / 0.22);
+  --cv-shadow:           0 4px 12px rgb(0 0 0 / 0.28);
+  --cv-shadow-lg:        0 16px 40px rgb(0 0 0 / 0.38);
+  --cv-shadow-card:      0 1px 3px rgb(0 0 0 / 0.24);
+  --cv-shadow-card-open: 0 6px 18px rgb(0 0 0 / 0.34);
+  --cv-shadow-page:      0 18px 48px -8px rgb(0 0 0 / 0.5), 0 6px 14px rgb(0 0 0 / 0.3);
+  --cv-shadow-bar:       0 2px 10px rgb(0 0 0 / 0.28);
 
   /* ---- Type ---- */
   --cv-font: var(--theme-font, 'Outfit', 'Inter', sans-serif);
@@ -187,10 +196,15 @@
   border: 0;
 }
 
-.cv-builder-root :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+.cv-builder-root :where(a, button, [tabindex], input[type='checkbox'], input[type='radio']):focus-visible {
   outline: 2px solid var(--cv-primary);
   outline-offset: 2px;
   border-radius: var(--cv-radius-sm);
+}
+
+.cv-builder-root :where(input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']), select, textarea):focus,
+.cv-builder-root :where(input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']), select, textarea):focus-visible {
+  outline: none !important;
 }
 
 .cv-builder-root input[type='checkbox'],

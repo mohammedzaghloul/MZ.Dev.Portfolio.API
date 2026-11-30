@@ -10,6 +10,8 @@
  * path never see it, so nothing here can end up stored, and the first real
  * edit replaces it entirely.
  */
+import { DEFAULT_EXECUTIVE_PHOTO } from './default-person-photo';
+
 export const GHOST_CV = {
   fullName: 'Your Name',
   title: 'Professional Title',
@@ -49,5 +51,10 @@ export const GHOST_CV = {
   projects: [
     { name: 'Project or product name', company: '', period: '2023', place: '', bullets: ['What it was for and who used it.'] }
   ],
-  certificates: ['Certificate or course name']
+  certificates: ['Certificate or course name'],
+  courses: [],
+  photo: {
+    url: DEFAULT_EXECUTIVE_PHOTO,
+    shape: 'circle' as const
+  }
 };

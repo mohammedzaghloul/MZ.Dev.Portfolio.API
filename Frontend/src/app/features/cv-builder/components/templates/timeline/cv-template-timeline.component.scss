@@ -25,7 +25,7 @@
   height: 1123px;
   display: grid;
   grid-template-rows: auto 1fr;
-  background: #fff;
+  background: var(--paper, #f6f7fb);
   color: #111;
   font-family: var(--font, 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif);
   font-size: var(--fs, 11.5px);
@@ -52,7 +52,7 @@
 }
 
 .sec {
-  color: var(--sec-accent, var(--accent, #000));
+  color: var(--sec-accent, var(--accent, #1e293b));
 }
 
 .block[data-heading='normal'] .sec,
@@ -62,7 +62,7 @@
 /* ---------- header band ---------- */
 
 .hdr {
-  background: var(--accent, #000);
+  background: var(--accent, #1e293b);
   color: #fff;
   padding: 30px 38px 26px;
   display: flex;
@@ -100,7 +100,7 @@
     word-break: break-word;
     color: rgb(255 255 255 / 92%);
   }
-  svg { width: 11px; height: 11px; flex: none; fill: #fff; opacity: 0.85; }
+  svg { width: 11px; height: 11px; flex: none; fill: currentColor; opacity: 0.85; }
 }
 
 /* ---------- body ---------- */
@@ -108,8 +108,8 @@
 .body { display: grid; grid-template-columns: 252px 1fr; min-height: 0; }
 
 .side {
-  background: color-mix(in srgb, var(--accent, #000) 5%, #fff);
-  border-right: 1px solid color-mix(in srgb, var(--accent, #000) 12%, #fff);
+  background: color-mix(in srgb, var(--accent, #1e293b) 5%, #fff);
+  border-right: 1px solid color-mix(in srgb, var(--accent, #1e293b) 12%, #fff);
   padding: 28px 28px 30px;
 }
 
@@ -120,10 +120,10 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: var(--sec-accent, var(--accent, #000));
+  color: var(--sec-accent, var(--accent, #1e293b));
   margin: 0 0 calc(10px * var(--sec-gap, var(--gap, 1)));
   padding-bottom: 5px;
-  border-bottom: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 22%, #fff);
+  border-bottom: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent, #1e293b)) 22%, #fff);
   &:not(.first) { margin-top: calc(22px * var(--sec-gap, var(--gap, 1))); }
 }
 
@@ -144,11 +144,11 @@
 }
 .dots {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
   i {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 18%, #fff);
-    &.on { background: var(--sec-accent, var(--accent, #000)); }
+    width: 6px; height: 6px; border-radius: 50%;
+    background: color-mix(in srgb, var(--sec-accent, var(--accent, #1e293b)) 20%, #fff);
+    &.on { background: var(--sec-accent, var(--accent, #1e293b)); }
   }
 }
 
@@ -163,8 +163,8 @@
     padding: 5px 9px;
     border-radius: 12px;
     background: #fff;
-    border: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 26%, #fff);
-    color: var(--sec-accent, var(--accent, #000));
+    border: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent, #1e293b)) 26%, #fff);
+    color: var(--sec-accent, var(--accent, #1e293b));
   }
 }
 
@@ -178,7 +178,7 @@
     position: absolute;
     left: 4.5px; top: 6px; bottom: 6px;
     width: 2px;
-    background: color-mix(in srgb, var(--sec-accent, var(--accent, #000)) 20%, #fff);
+    background: color-mix(in srgb, var(--sec-accent, var(--accent, #1e293b)) 20%, #fff);
   }
 }
 
@@ -195,7 +195,7 @@
     width: 11px; height: 11px;
     border-radius: 50%;
     background: #fff;
-    border: 2.5px solid var(--sec-accent, var(--accent, #000));
+    border: 2.5px solid var(--sec-accent, var(--accent, #1e293b));
   }
 }
 
@@ -216,7 +216,7 @@
 .sub {
   font-size: 0.91em;
   font-weight: 600;
-  color: var(--sec-accent, var(--accent, #000));
+  color: var(--sec-accent, var(--accent, #1e293b));
   margin-top: 1px;
 }
 .place { font-size: 0.87em; color: #6b7482; margin-top: 1px; }
@@ -237,8 +237,36 @@
       left: 0; top: 6px;
       width: 4px; height: 4px;
       border-radius: 50%;
-      background: var(--sec-accent, var(--accent, #000));
+      background: var(--sec-accent, var(--accent, #1e293b));
       opacity: 0.45;
     }
   }
+}
+
+.project-tech {
+  font-size: 11px;
+  color: #475569;
+  margin: 2px 0 4px;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 3px 0 5px;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sec-own-accent, #0284c7);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.project-link:hover {
+  filter: brightness(1.2);
 }

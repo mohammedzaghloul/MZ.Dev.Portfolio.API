@@ -93,6 +93,23 @@ namespace Link.Dev.Profolie.BLL.Services
             return SendEmailAsync(email, "Verify your email", html, _configuration["EmailSettings:FromName"] ?? "MZ Portfolio");
         }
 
+        public Task SendOtpAsync(string email, string otp)
+        {
+            var html = $@"
+                <html>
+                  <body style='font-family:Arial,sans-serif; background:#f5f7fb; padding:32px;'>
+                    <div style='max-width:640px; margin:0 auto; background:#fff; border-radius:12px; padding:32px; border:1px solid #e5e7eb;'>
+                      <h2 style='margin-top:0; color:#0f172a;'>Your verification code</h2>
+                      <p style='color:#475569; font-size:16px; line-height:1.7;'>Use the code below to finish signing in. It expires in 5 minutes and can be used once.</p>
+                      <p style='margin:28px 0; text-align:center; font-size:34px; letter-spacing:10px; font-weight:700; color:#0f766e;'>{otp}</p>
+                      <p style='color:#64748b; font-size:14px;'>If you did not request this code, you can ignore this email; your password is unchanged.</p>
+                    </div>
+                  </body>
+                </html>";
+
+            return SendEmailAsync(email, "Your verification code", html, _configuration["EmailSettings:FromName"] ?? "MZ Portfolio");
+        }
+
         public Task SendPasswordResetAsync(string email, string token)
         {
             var frontendBaseUrl = _configuration["Frontend:BaseUrl"] ?? _configuration["Seo:FrontendBaseUrl"] ?? "http://localhost:4200";

@@ -3,7 +3,7 @@ using System.IO;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Link.Dev.Profolie.BLL.Helpers;
+using Link.Dev.Portfolio.BLL.Helper;
 using Link.Dev.Profolie.BLL.interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -50,19 +50,10 @@ namespace Link.Dev.Profolie.BLL.Services
             _logger = logger;
         }
 
-        public async Task<byte[]> RenderCvPdfAsync(
-            string cvId,
-            string ownerId,
-            string accessToken = "",
-            string template = "classic",
-            CancellationToken cancellationToken = default)
+        public async Task<byte[]> RenderCvPdfAsync(string cvId,string ownerId,string accessToken = "",string template = "classic",CancellationToken cancellationToken = default)
         {
             if (!int.TryParse(cvId, out var numericId))
                 throw new PdfRenderException("CV not found or unauthorized.");
-
-            // Ownership is checked before a browser is ever launched. A PDF is
-            // the owner's document; a missing CV and someone else's CV must be
-            // indistinguishable to the caller.
             using (var scope = _scopeFactory.CreateScope())
             {
                 var cvService = scope.ServiceProvider.GetRequiredService<ICvService>();
@@ -74,14 +65,7 @@ namespace Link.Dev.Profolie.BLL.Services
             return await RenderUrlAsPdfAsync(BuildPrintUrl(cvId, template), cancellationToken, accessToken);
         }
 
-        /// <summary>
-        /// Prints an already-authorised URL as a single A4 page.
-        ///
-        /// Separated from the ownership check so the page geometry can be tested
-        /// without standing up the SPA and a signed-in user. Everything after
-        /// the check — launching, font waiting, print options — is identical, so a
-        /// test of this method is a test of the real export path.
-        /// </summary>
+     
         public async Task<byte[]> RenderUrlAsPdfAsync(
             string url,
             CancellationToken cancellationToken = default,
@@ -162,31 +146,8 @@ namespace Link.Dev.Profolie.BLL.Services
                 _browserLock.Release();
             }
         }
-
-        /// <summary>
-        /// Navigates to the print URL.
-        ///
-        /// Uses the Chrome DevTools Protocol directly rather than
-        /// <c>IPage.GoToAsync</c>. PuppeteerSharp 12 builds its navigate request
-        /// from the frame's referrer policy, which is empty on a brand-new page,
-        /// and Chrome 130 and later reject that outright with
-        /// "Protocol error (Page.navigate): Invalid referrerPolicy". Issuing
-        /// <c>Page.navigate</c> over CDP skips the parameter PuppeteerSharp
-        /// constructs and cannot get wrong. The wait is still the library's own,
-        /// driven by real frame-lifecycle events.
-        /// </summary>
         private async Task NavigateAsync(IPage page, string url)
         {
-            // Navigate over the DevTools Protocol rather than through
-            // IPage.GoToAsync. PuppeteerSharp 12 fills the navigate request's
-            // referrerPolicy from the frame tree, which is empty on a brand-new
-            // page, and Chrome 130 and later reject that outright with
-            // "Protocol error (Page.navigate): Invalid referrerPolicy" — which
-            // makes every export fail on a current browser.
-            //
-            // Issuing Page.navigate through the page's own CDP client skips the
-            // parameter PuppeteerSharp constructs and cannot get right. The wait
-            // is still the library's, driven by real frame-lifecycle events.
             var arrived = page.WaitForNavigationAsync(new NavigationOptions
             {
                 WaitUntil = new[] { WaitUntilNavigation.Networkidle0 },
@@ -208,8 +169,7 @@ namespace Link.Dev.Profolie.BLL.Services
                 Headless = true,
                 Args = new[]
                 {
-                    // Required in containers and on Windows CI, where there is no
-                    // sandbox-capable user namespace.
+
                     "--no-sandbox",
                     "--disable-setuid-sandbox",
                     "--disable-dev-shm-usage",
@@ -224,11 +184,7 @@ namespace Link.Dev.Profolie.BLL.Services
 
             return await Puppeteer.LaunchAsync(launchOptions);
         }
-
-        /// <summary>
-        /// Builds the absolute print URL from the request the exporter came in on,
-        /// so it works the same on localhost and behind a proxy.
-        /// </summary>
+   
         private string BuildPrintUrl(string cvId, string template)
         {
             var baseUrl = _settings.AppBaseUrl.TrimEnd('/');
@@ -244,7 +200,6 @@ namespace Link.Dev.Profolie.BLL.Services
         }
     }
 
-    /// <summary>Raised when a CV cannot be turned into a PDF.</summary>
     public class PdfRenderException : Exception
     {
         public PdfRenderException(string message) : base(message) { }

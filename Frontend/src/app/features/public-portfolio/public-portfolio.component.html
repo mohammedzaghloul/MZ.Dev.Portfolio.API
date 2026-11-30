@@ -74,7 +74,7 @@
         <span class="hero-greeting">{{ activeLang() === 'ar' ? 'مرحباً، أنا' : "Hello, I'm" }}</span>
         <h1 class="hero-name">{{ formatUserName(profile().userName) }}</h1>
         <h2 class="hero-role" dir="auto">{{ getProfileTitle() }}</h2>
-        <p class="hero-subtitle" *ngIf="getHeroBio()">{{ getHeroBio() }}</p>
+        <p class="hero-subtitle" *ngIf="getHeroBio()" dir="auto">{{ getHeroBio() }}</p>
         <div class="hero-actions">
           <a (click)="scrollToSection($event, 'projects')" class="btn btn-primary btn-large">
             {{ t[activeLang()].browseProjects }}
@@ -124,7 +124,7 @@
       <div class="about-showcase">
         <div class="about-main-card glass-card reveal active">
           <div class="about-body">
-            <p class="about-text">{{ getAboutText() }}</p>
+            <p class="about-text" dir="auto">{{ getAboutText() }}</p>
             <div class="about-brand-tag" dir="auto">
               <span class="dot"></span>
               {{ profile().title || t[activeLang()].titleFallback }}
@@ -183,14 +183,14 @@
 
             <div class="timeline-content glass-card">
               <div class="timeline-head">
-                <div class="timeline-head-main">
-                  <h3>{{ getExperienceTitle(exp.title) }}</h3>
-                  <h4>{{ getExperienceCompany(exp.company) }}</h4>
+                <div class="timeline-head-main" dir="auto">
+                  <h3 dir="auto">{{ getExperienceTitle(exp.title) }}</h3>
+                  <h4 dir="auto">{{ getExperienceCompany(exp.company) }}</h4>
                 </div>
                 <span class="timeline-date">{{ getExperienceDateRange(exp) }}</span>
               </div>
 
-              <p *ngIf="getExperienceDescription(exp.description).text">{{ getExperienceDescription(exp.description).text }}</p>
+              <p *ngIf="getExperienceDescription(exp.description).text" dir="auto">{{ getExperienceDescription(exp.description).text }}</p>
 
               <!-- Certificate Preview Card inside timeline item -->
               <div *ngIf="getExperienceDescription(exp.description).certUrl" class="cert-timeline-card">
@@ -296,34 +296,56 @@
               <!-- Glass Shimmer Reflection Layer -->
               <div class="glass-shimmer"></div>
 
-              <!-- Image Wrapper -->
+              <!-- Top: Image Stage with browser frame overlay and status badges -->
               <div class="project-img-wrap">
                 <div class="project-img" [style.background-image]="project.image ? 'url(' + getProfileImageUrl(project.image) + ')' : 'url(assets/default_project_cover.png)'" [class.has-image]="project.image">
+                  <div class="project-img-overlay"></div>
+                  <div class="project-img-badges">
+                    <span class="project-status-badge">
+                      <i class="fas fa-circle-check"></i>
+                      <span>{{ activeLang() === 'ar' ? 'مشروع مكتمل' : 'Live System' }}</span>
+                    </span>
+                    <span class="project-date-chip" *ngIf="project.startDate || project.endDate">
+                      <i class="far fa-calendar-alt"></i>
+                      <span>{{ getProjectDateRange(project) }}</span>
+                    </span>
+                  </div>
                 </div>
               </div>
 
+              <!-- Project Body -->
               <div class="project-info">
-                <!-- Tag Pills -->
+                <!-- Clean, refined primary tech pills (max 3 + remaining badge) -->
                 <div class="tech-pills-wrap" *ngIf="project.techStack">
-                  <span class="tech-pill" *ngFor="let tech of getUniqueTechStack(project.techStack)">{{ tech }}</span>
+                  <span class="tech-pill" *ngFor="let tech of getPrimaryTechStack(project.techStack, 3)">{{ tech }}</span>
+                  <span class="tech-pill tech-pill-more" *ngIf="getRemainingTechCount(project.techStack, 3) > 0">
+                    +{{ getRemainingTechCount(project.techStack, 3) }}
+                  </span>
                 </div>
 
-                <h3>{{ getProjectName(project.name) }}</h3>
+                <h3 dir="auto">
+                  <a [routerLink]="['/project', userId(), project.id]" [queryParams]="{ lang: activeLang() }" class="project-title-link">
+                    {{ getProjectName(project.name) }}
+                  </a>
+                </h3>
 
-                <!-- Project Timeline -->
-                <div class="project-date" *ngIf="project.startDate || project.endDate">
-                  <span class="pill-dot"></span>
-                  <span>{{ getProjectDateRange(project) }}</span>
-                </div>
+                <p dir="auto" class="project-desc">{{ getProjectDescription(project) }}</p>
 
-                <p>{{ getProjectDescription(project) }}</p>
-
-                <!-- CTA -->
-                <div class="cta-wrap">
-                  <a [routerLink]="['/project', userId(), project.id]" [queryParams]="{ lang: activeLang() }" class="project-cta">
+                <!-- Card Footer with CTA & quick links -->
+                <div class="project-card-footer">
+                  <a [routerLink]="['/project', userId(), project.id]" [queryParams]="{ lang: activeLang() }" class="project-cta-btn">
                     <span>{{ t[activeLang()].viewDetails }}</span>
                     <i class="fas" [class.fa-arrow-left]="activeLang() === 'ar'" [class.fa-arrow-right]="activeLang() === 'en'"></i>
                   </a>
+
+                  <div class="project-quick-links" *ngIf="project.link || project.githubLink">
+                    <a *ngIf="project.link" [href]="formatGeneralUrl(project.link)" target="_blank" rel="noopener noreferrer" class="quick-link-icon" [title]="activeLang() === 'ar' ? 'معاينة حية' : 'Live Demo'">
+                      <i class="fas fa-arrow-up-right-from-square"></i>
+                    </a>
+                    <a *ngIf="project.githubLink" [href]="formatGeneralUrl(project.githubLink)" target="_blank" rel="noopener noreferrer" class="quick-link-icon" [title]="activeLang() === 'ar' ? 'كود المشروع على GitHub' : 'GitHub Repository'">
+                      <i class="fab fa-github"></i>
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -408,15 +430,30 @@
   </ng-container>
 
   <!-- Footer -->
-  <footer>
+  <footer class="portfolio-footer">
     <div class="container footer-inner">
-      <div class="footer-brand">{{ formatUserName(profile().userName) }}</div>
-      <div class="footer-social">
-        <a *ngIf="contact()?.github" [href]="formatSocialLink(contact()!.github, 'github')" target="_blank" rel="noopener" class="social-icon"><i class="fab fa-github"></i></a>
-        <a *ngIf="contact()?.linkedin" [href]="formatSocialLink(contact()!.linkedin, 'linkedin')" target="_blank" rel="noopener" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
-        <a *ngIf="contact()?.email" [href]="'mailto:' + contact()!.email" class="social-icon"><i class="fas fa-envelope"></i></a>
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-title-wrap">
+            <span class="brand-dot"></span>
+            <span class="brand-name">{{ formatUserName(profile().userName) }}</span>
+          </div>
+          <span class="brand-tagline" *ngIf="profile()?.title">{{ profile().title }}</span>
+        </div>
+        <div class="footer-social" *ngIf="contact()">
+          <a *ngIf="contact()?.github" [href]="formatSocialLink(contact()!.github, 'github')" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
+          <a *ngIf="contact()?.linkedin" [href]="formatSocialLink(contact()!.linkedin, 'linkedin')" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a *ngIf="contact()?.email" [href]="'mailto:' + contact()!.email" class="social-icon" aria-label="Email"><i class="fas fa-envelope"></i></a>
+          <a *ngIf="contact()?.facebook" [href]="formatSocialLink(contact()!.facebook, 'facebook')" target="_blank" rel="noopener" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a *ngIf="contact()?.instagram" [href]="formatSocialLink(contact()!.instagram, 'instagram')" target="_blank" rel="noopener" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a *ngIf="contact()?.tikTok" [href]="formatSocialLink(contact()!.tikTok, 'tiktok')" target="_blank" rel="noopener" class="social-icon" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
       </div>
-      <p class="footer-copy">&copy; {{ currentYear() }} {{ t[activeLang()].footerRights }}</p>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; {{ currentYear() }} <span class="highlight">{{ formatUserName(profile().userName) }}</span>. {{ activeLang() === 'ar' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.' }}</p>
+        <p class="footer-crafted">{{ activeLang() === 'ar' ? 'تم التصميم والتطوير بكل شغف' : 'Designed & built with passion' }}</p>
+      </div>
     </div>
   </footer>
 </div>

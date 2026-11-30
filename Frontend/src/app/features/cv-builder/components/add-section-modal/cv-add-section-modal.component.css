@@ -1,0 +1,269 @@
+.asm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(2, 11, 22, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: asmFadeIn 160ms ease-out;
+}
+
+@keyframes asmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.asm-modal {
+  width: 100%;
+  max-width: 740px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cv-surface, #071827);
+  border: 1px solid var(--cv-border, #15334D);
+  border-radius: var(--cv-radius-lg, 14px);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  animation: asmSlideUp 180ms ease-out;
+}
+
+@keyframes asmSlideUp {
+  from { transform: translateY(12px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.asm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--cv-border, #15334D);
+  flex-shrink: 0;
+}
+
+.asm-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cv-text, #F3F8FF);
+}
+
+.asm-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cv-surface-sunken, #0B2033);
+  color: var(--cv-text-muted, #748DA4);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.asm-close-btn:hover {
+  background: var(--cv-surface-hover, #102B43);
+  color: var(--cv-text, #F3F8FF);
+}
+
+.asm-body {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------
+   Top Callout: Import Resume
+   ------------------------------------------------------------------ */
+.asm-import-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 18px 24px 6px;
+  padding: 14px 18px;
+  background: var(--cv-surface-sunken, #0B2033);
+  border: 1px solid var(--cv-border, #15334D);
+  border-radius: 10px;
+  transition: border-color var(--cv-transition-fast, 0.15s ease);
+}
+
+.asm-import-card:hover {
+  border-color: var(--cv-primary-ring, rgba(7, 139, 255, 0.36));
+}
+
+.asm-import-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.asm-import-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cv-text, #F3F8FF);
+}
+
+.asm-import-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cv-text-muted, #748DA4);
+}
+
+.asm-import-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--cv-primary-ring, rgba(7, 139, 255, 0.36));
+  background: var(--cv-primary-tint, rgba(7, 139, 255, 0.12));
+  color: var(--cv-primary, #078BFF);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all var(--cv-transition-fast, 0.15s ease);
+}
+
+.asm-import-btn:hover {
+  background: var(--cv-primary, #078BFF);
+  color: #FFFFFF;
+  border-color: var(--cv-primary, #078BFF);
+  transform: translateY(-1px);
+}
+
+/* ------------------------------------------------------------------
+   Sections Grid
+   ------------------------------------------------------------------ */
+.asm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+  padding: 16px 24px 24px;
+}
+
+.asm-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  background: var(--cv-surface-sunken, #0B2033);
+  border: 1px solid var(--cv-border, #15334D);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.asm-card:hover {
+  background: var(--cv-surface-hover, #102B43);
+  border-color: var(--cv-primary, #078BFF);
+  transform: translateY(-1px);
+}
+
+.asm-card--added {
+  border-color: rgba(7, 139, 255, 0.28);
+  background: rgba(7, 139, 255, 0.05);
+}
+
+.asm-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--cv-primary-tint, rgba(7, 139, 255, 0.12));
+  color: var(--cv-primary, #078BFF);
+  border: 1px solid var(--cv-primary-ring, rgba(7, 139, 255, 0.25));
+}
+
+.asm-card__icon svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.asm-card__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.asm-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.asm-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cv-text, #F3F8FF);
+}
+
+.asm-card__badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.asm-card__desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cv-text-muted, #748DA4);
+  line-height: 1.45;
+}
+
+.asm-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border: 1px solid var(--cv-border, #15334D);
+  border-radius: 6px;
+  background: var(--cv-surface, #071827);
+  color: var(--cv-primary, #078BFF);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.asm-card__btn--active {
+  background: transparent;
+  color: var(--cv-text-muted, #748DA4);
+  border-color: transparent;
+}
+
+@media (max-width: 680px) {
+  .asm-grid {
+    grid-template-columns: 1fr;
+    padding: 14px 16px 20px;
+  }
+
+  .asm-import-card {
+    margin: 14px 16px 4px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .asm-import-btn {
+    align-self: flex-start;
+  }
+}

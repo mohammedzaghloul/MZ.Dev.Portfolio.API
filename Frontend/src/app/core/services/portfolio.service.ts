@@ -90,6 +90,10 @@ export class PortfolioService {
     return this.http.delete<any>(`${this.baseUrl}/Experience/${id}`);
   }
 
+  suggestExperience(title: string, company?: string): Observable<{ description: string }> {
+    return this.http.post<{ description: string }>(`${this.baseUrl}/Cv/suggest-experience`, { title, company });
+  }
+
   // ── Contacts ──
   getContact(userId: string): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/Contact/user/${userId}`);
