@@ -7,5 +7,6 @@ namespace Link.Dev.Profolie.BLL.interfaces
     public interface ICvParserService
     {
         Task<CvExtractedDataDto> ParseCvAsync(IFormFile file);
+        Task<string> SuggestExperienceDescriptionAsync(string title, string? company);
     }
 }

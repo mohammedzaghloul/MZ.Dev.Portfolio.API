@@ -8,7 +8,8 @@ import {
   validatePhotoFile,
   photoOutputMime,
   squareCropSource,
-  processPhotoFile
+  processPhotoFile,
+  resolvePhotoUrl
 } from './cv-photo';
 
 describe('cv-photo utilities', () => {
@@ -118,6 +119,34 @@ describe('cv-photo utilities', () => {
       // zoom 2 -> frame effective = 200 * 2 = 400, scale = 400/100 = 4
       // side = frame / scale = 200 / 4 = 50 (but clamped to image size)
       expect(crop.side).toBe(50);
+    });
+  });
+
+  describe('resolvePhotoUrl', () => {
+    it('returns empty string for null or empty input', () => {
+      expect(resolvePhotoUrl(null)).toBe('');
+      expect(resolvePhotoUrl('')).toBe('');
+      expect(resolvePhotoUrl('   ')).toBe('');
+    });
+
+    it('returns data URLs as is', () => {
+      const dataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA';
+      expect(resolvePhotoUrl(dataUrl)).toBe(dataUrl);
+    });
+
+    it('returns http and https URLs as is', () => {
+      expect(resolvePhotoUrl('http://example.com/img.jpg')).toBe('http://example.com/img.jpg');
+      expect(resolvePhotoUrl('https://example.com/img.jpg')).toBe('https://example.com/img.jpg');
+    });
+
+    it('returns relative assets as is', () => {
+      expect(resolvePhotoUrl('/walaa_photo.jpeg')).toBe('/walaa_photo.jpeg');
+    });
+
+    it('resolves /uploads/ relative paths to backend host', () => {
+      const resolved = resolvePhotoUrl('/uploads/photos/my-photo.webp');
+      expect(resolved).toContain('/uploads/photos/my-photo.webp');
+      expect(resolved.startsWith('http')).toBe(true);
     });
   });
 

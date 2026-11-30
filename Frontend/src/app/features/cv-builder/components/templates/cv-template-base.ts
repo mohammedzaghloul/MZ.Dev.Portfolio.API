@@ -1,11 +1,14 @@
-import { Directive, Input } from '@angular/core';
-import { CvData, CvLink, SAMPLE_CV } from '../../models/cv-data.model';
+import { Directive, Input, inject, SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { CvCertificate, CvData, CvLink, SAMPLE_CV } from '../../models/cv-data.model';
 import {
   CV_MAIN_SECTIONS,
   CV_SIDE_SECTIONS,
   CvHeadingStyle,
   CvSectionKey,
   DEFAULT_DESIGN,
+  DEFAULT_SECTION_ICONS,
+  defaultAccentForTemplate,
   DesignSettings,
   fontSizePx,
   fontStack,
@@ -25,6 +28,8 @@ import {
   TemplateCapabilities,
   TemplateManifest
 } from '../../models/template-manifest';
+import { resolvePhotoUrl } from '../../models/cv-photo';
+import { CV_CONTACT_ICONS, findSectionIcon, SectionIcon } from '../cv-section-icons';
 
 /**
  * Everything the templates share: the inputs, the projections from the
@@ -86,7 +91,8 @@ export abstract class CvTemplateBase {
    */
   get photoUrl(): string | null {
     if (!this.photoSupported) return null;
-    return this.data?.photo?.url?.trim() || null;
+    const raw = this.data?.photo?.url?.trim();
+    return raw ? resolvePhotoUrl(raw) : null;
   }
 
   /**
@@ -110,6 +116,11 @@ export abstract class CvTemplateBase {
   /** How many links this template leaves out. */
   get hiddenLinkCount(): number {
     return splitLinksByManifest(this.data?.links ?? [], this.templateId).hidden.length;
+  }
+
+  sectionIconFor(key: CvSectionKey): SectionIcon | null {
+    const iconId = this.design?.sectionIcons?.[key] ?? DEFAULT_SECTION_ICONS[key] ?? '';
+    return findSectionIcon(iconId);
   }
 
   /** The personal details this template renders. */
@@ -143,6 +154,41 @@ export abstract class CvTemplateBase {
     return PERSONAL_DETAIL_ICONS[key];
   }
 
+  /** Font Awesome icon for location */
+  get locationIcon(): string {
+    return CV_CONTACT_ICONS.location;
+  }
+
+  /** Font Awesome icon for phone */
+  get phoneIcon(): string {
+    return CV_CONTACT_ICONS.phone;
+  }
+
+  /** Font Awesome icon for email */
+  get emailIcon(): string {
+    return CV_CONTACT_ICONS.email;
+  }
+
+  /** Font Awesome icon for flag / nationality */
+  get flagIcon(): string {
+    return CV_CONTACT_ICONS.flag;
+  }
+
+  private sanitizer = inject(DomSanitizer);
+
+  /** Sanitize and render HTML content safely */
+  safeHtml(html: string | undefined): string {
+    if (!html) return '';
+    return this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
+  }
+
+  /** Normalize certificate item to an object for uniform template rendering */
+  certObj(c: string | CvCertificate | unknown): CvCertificate {
+    if (typeof c === 'string') return { name: c };
+    if (c && typeof c === 'object') return c as CvCertificate;
+    return { name: '' };
+  }
+
   /** True when the user actually typed something into the field. */
   has(value: string | null | undefined): boolean {
     return !!value?.trim();
@@ -160,9 +206,26 @@ export abstract class CvTemplateBase {
       .join(separator);
   }
 
+  /** Displays the new start/end fields while keeping legacy period data readable. */
+  dateRange(start: string | null | undefined, end: string | null | undefined, fallback = ''): string {
+    return this.meta([start, end], ' – ') || (fallback ?? '').trim();
+  }
+
   /** User-facing heading text, falling back to the built-in name. */
   sectionLabel(key: CvSectionKey): string {
     return this.design?.sectionLabels?.[key] ?? key;
+  }
+
+  /**
+   * The active accent for this template. If unset or pure black (#000000),
+   * falls back to the template's signature color.
+   */
+  get effectiveAccent(): string {
+    const accent = this.design?.accent;
+    if (!accent || accent === '#000000' || accent === '#000') {
+      return defaultAccentForTemplate(this.templateId);
+    }
+    return accent;
   }
 
   /**
@@ -174,7 +237,11 @@ export abstract class CvTemplateBase {
    * template needing to know anything about the override shape.
    */
   sectionAccent(key: CvSectionKey): string {
-    return this.design?.sectionOverrides?.[key]?.accent ?? this.design?.accent ?? '#000000';
+    const override = this.design?.sectionOverrides?.[key]?.accent;
+    if (override) {
+      return override;
+    }
+    return this.effectiveAccent;
   }
 
   /**
@@ -210,6 +277,58 @@ export abstract class CvTemplateBase {
 
   get hasSummary(): boolean {
     return this.has(this.data?.summary);
+  }
+
+  hasExperience(items: readonly any[] | null | undefined): boolean {
+    if (!items || !items.length) return false;
+    return items.some(
+      (x) =>
+        this.has(x.role) ||
+        this.has(x.company) ||
+        this.has(x.description) ||
+        (Array.isArray(x.bullets) && x.bullets.some((b: string) => this.has(b)))
+    );
+  }
+
+  hasEducation(items: readonly any[] | null | undefined): boolean {
+    if (!items || !items.length) return false;
+    return items.some((e) => this.has(e.degree) || this.has(e.school) || this.has(e.description));
+  }
+
+  hasProjects(items: readonly any[] | null | undefined): boolean {
+    if (!items || !items.length) return false;
+    return items.some(
+      (p) =>
+        this.has(p.name) ||
+        this.has(p.description) ||
+        this.has(p.technologies) ||
+        this.has(p.projectUrl) ||
+        this.has(p.githubUrl) ||
+        (Array.isArray(p.bullets) && p.bullets.some((b: string) => this.has(b)))
+    );
+  }
+
+  hasSkills(items: readonly any[] | null | undefined): boolean {
+    if (!items || !items.length) return false;
+    return items.some((s) => (typeof s === 'string' ? this.has(s) : this.has(s?.name)));
+  }
+
+  hasLanguages(items: readonly any[] | null | undefined): boolean {
+    if (!items || !items.length) return false;
+    return items.some((l) => (typeof l === 'string' ? this.has(l) : this.has(l?.name)));
+  }
+
+  hasCertificates(items: readonly any[] | null | undefined): boolean {
+    if (!items || !items.length) return false;
+    return items.some((raw) => {
+      const c = this.certObj(raw);
+      return this.has(c.name) || this.has(c.issuer) || this.has(c.url);
+    });
+  }
+
+  hasCourses(items: readonly any[] | null | undefined): boolean {
+    if (!items || !items.length) return false;
+    return items.some((c) => this.has(c.title) || this.has(c.institution) || this.has(c.description));
   }
 
   /** Which sections this template lays out in its sidebar. */

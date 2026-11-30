@@ -148,8 +148,9 @@ test.describe('CV Builder', () => {
 
     await expect(page.getByRole('tab', { name: 'Content' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Customize' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Download' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Import' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Share' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Import from CV', exact: true })).toBeVisible();
 
     // The A4 sheet is really rendered, at its fixed size.
     const page_ = page.locator('#cv-page');
@@ -159,6 +160,46 @@ test.describe('CV Builder', () => {
     // A new draft starts blank: nothing was invented for the user.
     await expect(page.locator('.page .name')).toHaveCount(0);
     expect(cvConsoleErrors).toEqual([]);
+  });
+
+  test('labels the blank preview and keeps section controls accessible', async ({ page }) => {
+    await page.goto('/cv/create?template=classic');
+
+    await expect(page.getByText('Example only', { exact: true })).toBeVisible();
+    const heading = page.locator('#card-summary .srow__title');
+    await expect(heading).toBeVisible();
+    expect(
+      await heading.evaluate((element) => element.closest('button') !== null),
+      'the editable section heading is not nested inside a button'
+    ).toBe(false);
+
+    const expand = page.getByRole('button', { name: 'Summary section', exact: true });
+    await expect(expand).toHaveAttribute('aria-controls', 'card-summary');
+    await expect(expand).toHaveAttribute('aria-expanded', 'false');
+    await expand.click();
+    await expect(expand).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByLabel('Profile summary')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Customize' }).click();
+    await expect(page.locator('.swatch--on svg')).toBeVisible();
+    expect(cvConsoleErrors).toEqual([]);
+  });
+
+  test('does not create an empty CV when Download is pressed', async ({ page }) => {
+    let createRequests = 0;
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/api/cv')) {
+        createRequests++;
+      }
+    });
+
+    await page.goto('/cv/create?template=classic');
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
+    await expect(page.getByText('Add your name before downloading.', { exact: true })).toBeVisible();
+    await page.waitForTimeout(900);
+
+    expect(createRequests).toBe(0);
+    await expect(page).toHaveURL(/\/cv\/create/);
   });
 
   test('fills every section, including an experience with an empty place', async ({ page }) => {
@@ -174,11 +215,11 @@ test.describe('CV Builder', () => {
     await page.getByLabel('LinkedIn').fill('linkedin.com/in/test-person');
 
     // --- Summary ---
-    await page.getByRole('button', { name: 'Summary', exact: true }).click();
+    await page.getByRole('button', { name: 'Summary section', exact: true }).click();
     await page.getByLabel('Profile summary').fill('Engineer who builds and ships web products end to end.');
 
     // --- Experience: the place is deliberately left empty ---
-    await page.getByRole('button', { name: 'Professional experience' }).click();
+    await page.getByRole('button', { name: 'Professional Experience section', exact: true }).click();
     await page.getByRole('button', { name: /Add experience/ }).click();
     await page.getByRole('textbox', { name: 'Role', exact: true }).fill('Backend Engineer');
     await page.getByPlaceholder('Company name').fill('Example Corp');
@@ -189,7 +230,7 @@ test.describe('CV Builder', () => {
     await page.getByPlaceholder('One achievement per line').first().fill('Built the CV editor.');
 
     // --- Projects ---
-    await page.getByRole('button', { name: 'Projects', exact: true }).click();
+    await page.getByRole('button', { name: 'Projects section', exact: true }).click();
     await page.getByRole('button', { name: /Add project/ }).click();
     await page.getByPlaceholder('Project name').fill('Accessible CV Builder');
     await page.getByPlaceholder('Optional').first().fill('Example Team');
@@ -197,14 +238,14 @@ test.describe('CV Builder', () => {
     await page.getByPlaceholder('Optional').nth(1).fill('');
 
     // --- Education ---
-    await page.getByRole('button', { name: 'Education', exact: true }).click();
+    await page.getByRole('button', { name: 'Education section', exact: true }).click();
     await page.getByRole('button', { name: /Add education/ }).click();
     await page.getByPlaceholder('BSc Computer Science').fill('BSc Computer Science');
     await page.getByPlaceholder('University name').fill('Example University');
     await page.getByPlaceholder('2016 – 2020').fill('2016 - 2020');
 
     // --- Languages ---
-    await page.getByRole('button', { name: 'Languages', exact: true }).click();
+    await page.getByRole('button', { name: 'Languages section', exact: true }).click();
     await page.getByRole('button', { name: '+ Add language' }).click();
     await page.getByPlaceholder('Language').first().fill('English');
     await page.getByPlaceholder('Language').first().press('Tab');
@@ -213,9 +254,9 @@ test.describe('CV Builder', () => {
     await page.getByPlaceholder('Language').nth(1).press('Tab');
 
     // --- Skills & certificates ---
-    await page.getByRole('button', { name: 'Skills', exact: true }).click();
+    await page.getByRole('button', { name: 'Skills section', exact: true }).click();
     await page.getByLabel('One skill per line').fill('TypeScript\nAngular\nASP.NET Core');
-    await page.getByRole('button', { name: 'Certificates', exact: true }).click();
+    await page.getByRole('button', { name: 'Certificates section', exact: true }).click();
     await page.getByLabel('One certificate per line').fill('AZ-900');
 
     await shot(page, '03-editor-filled');
@@ -290,7 +331,6 @@ test.describe('CV Builder', () => {
     await page.getByRole('tab', { name: 'Customize' }).click();
     await page.getByRole('radio', { name: 'Accent #145d75' }).click();
 
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.locator('.ws__status')).toContainText('Saved');
 
     // Reopen from the list rather than trusting the in-memory state.
@@ -311,17 +351,16 @@ test.describe('CV Builder', () => {
   test('downloads a one-page A4 PDF containing the CV name', async ({ page }) => {
     watchConsole(page);
 
-    // Build and save a CV first, so the endpoint has something to render.
+    // A named new draft is saved and downloaded from the same action.
     await page.goto('/cv/create?template=classic');
     await page.locator('#cv-title').fill(`E2E PDF ${Date.now()}`);
     await page.getByLabel('Full name').fill('Pdf Person');
     await page.getByLabel('Job title').fill('Architect');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page.locator('.ws__status')).toContainText('Saved');
 
     const downloadPromise = page.waitForEvent('download', { timeout: 60_000 });
-    await page.getByRole('button', { name: 'Download PDF' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     const download = await downloadPromise;
+    await expect(page.locator('.ws__status')).toContainText('Saved');
 
     const file = await download.path();
     expect(file, 'the download produced a file').toBeTruthy();
@@ -349,7 +388,7 @@ test.describe('CV Builder', () => {
     await page.goto('/cv/create?template=classic');
 
     const many = Array.from({ length: 100 }, (_, i) => `Skill number ${i + 1}`).join('\n');
-    await page.getByRole('button', { name: 'Skills', exact: true }).click();
+    await page.getByRole('button', { name: 'Skills section', exact: true }).click();
     await page.getByLabel('One skill per line').fill(many);
 
     await expect(page.getByText('Exceeds 1 page')).toBeVisible();
@@ -366,9 +405,7 @@ test.describe('CV Builder', () => {
         body: JSON.stringify({ fullName: 'Test Importer', email: 'import@example.test', skills: ['Python', 'SQL'] })
       });
     });
-    await page.goto('/cv/create?template=classic');
-
-    await page.getByRole('tab', { name: 'Import' }).click();
+    await page.goto('/cv/create?template=classic&tab=import');
     await page.setInputFiles('input[type="file"]', {
       name: 'synthetic-resume.txt',
       mimeType: 'text/plain',
@@ -393,8 +430,7 @@ test.describe('CV Builder', () => {
 
   test('rejects an oversized upload before sending it', async ({ page }) => {
     watchConsole(page);
-    await page.goto('/cv/create?template=classic');
-    await page.getByRole('tab', { name: 'Import' }).click();
+    await page.goto('/cv/create?template=classic&tab=import');
 
     // 11MB of zeros: over the 10 MB ceiling, and a file that cannot be a resume.
     await page.setInputFiles('input[type="file"]', {
@@ -412,10 +448,9 @@ test.describe('CV Builder', () => {
     await page.goto('/cv/create?template=classic');
     await page.locator('#cv-title').fill(`E2E Public ${Date.now()}`);
     await page.getByLabel('Full name').fill('Public Person');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.locator('.ws__status')).toContainText('Saved');
 
-    await page.getByRole('tab', { name: 'Download' }).click();
+    await page.getByRole('tab', { name: 'Share' }).click();
     await page.getByText('Publish this CV').click();
     await expect(page.locator('.link-row input')).toBeVisible();
 
@@ -505,4 +540,3 @@ test.describe('CV Builder', () => {
     ).toBe(401);
   });
 });
-

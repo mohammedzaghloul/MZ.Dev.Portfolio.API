@@ -40,6 +40,12 @@ h1, h2, h3, h4 {
   border-radius: 4px;
 }
 
+input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 /* Respect a reduced-motion preference across every decorative animation in the app
    (glows, sweeps, float loops, card reveals). */
 @media (prefers-reduced-motion: reduce) {

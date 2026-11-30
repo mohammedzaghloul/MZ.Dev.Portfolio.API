@@ -1,4 +1,4 @@
-﻿:host {
+:host {
   display: block;
 }
 
@@ -7,17 +7,15 @@
    ================================================================ */
 
 .list {
-  /* One container width for the header and the grid. They previously used
-     different widths, which left a dead strip down the right of the page. */
   max-width: 1280px;
   margin: 0 auto;
-  padding: 40px 32px 80px;
+  padding: 36px 32px 80px;
   box-sizing: border-box;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--cv-text);
 }
 
-/* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ---------------- Header ---------------- */
 .list__header {
   display: flex;
   align-items: center;
@@ -30,12 +28,12 @@
 .list__header-left {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .list__title {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--cv-text);
@@ -44,64 +42,510 @@
 .list__subtitle {
   margin: 0;
   color: var(--cv-text-muted);
-  font-size: 0.875rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
 }
 
 .list__header-stats {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .stat-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  gap: 7px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: var(--cv-surface);
   border: 1px solid var(--cv-border);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--cv-text-dim);
   white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  transition: all 0.15s ease;
 }
 
-.stat-badge__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cv-text-muted);
-  flex-shrink: 0;
+.stat-icon {
+  font-size: 0.82rem;
+  color: var(--cv-primary);
 }
 
 .stat-badge--online {
-  border-color: var(--cv-success);
-  background: var(--cv-success-soft);
+  border-color: rgba(34, 211, 165, 0.35);
+  background: rgba(34, 211, 165, 0.08);
   color: var(--cv-success);
 }
 
-.stat-badge__dot--online {
-  background: var(--cv-success);
+.stat-badge--online .stat-icon {
+  color: var(--cv-success);
 }
 
-/* â”€â”€ Cards Grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-/* Fixed 220px cards â€” same width as FlowCV                          */
+.stat-badge__pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cv-success);
+  flex-shrink: 0;
+}
+
+.stat-badge__pulse::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: rgba(34, 211, 165, 0.4);
+  animation: pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* "Delete N empty drafts" cleanup button */
+.list__clean {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--cv-border);
+  border-radius: 999px;
+  background: var(--cv-surface);
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.clean-icon {
+  font-size: 0.82rem;
+  color: var(--cv-danger);
+}
+
+.list__clean:hover {
+  border-color: var(--cv-danger);
+  background: var(--cv-danger-soft);
+  color: var(--cv-danger);
+  transform: translateY(-1px);
+}
+
+.list__clean:focus-visible {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: 2px;
+}
+
+/* Filter / Search input toolbar */
+.list__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.list__search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 260px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 0.85rem;
+  color: var(--cv-text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 32px 0 34px;
+  border-radius: 9px;
+  border: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  font: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.search-input::placeholder {
+  color: var(--cv-text-muted);
+  font-size: 0.84rem;
+}
+
+.search-input:focus,
+.search-input:focus-visible {
+  border-color: var(--cv-primary);
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(7, 139, 255, 0.18);
+  background: var(--cv-surface-sunken);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cv-text-muted);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.search-clear:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--cv-text);
+}
+
+/* ── Cards Grid (FlowCV Authentic Layout) ── */
 .grid {
   display: grid;
-  /* Fluid columns rather than a fixed 220px track. The action tiles then line
-     up with the resume cards instead of sitting in a narrower column, and the
-     thumbnails scale themselves from the measured width. */
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  gap: 24px;
   list-style: none;
   margin: 0;
   padding: 0;
-  /* Stops the last column from stretching a single card across the row. */
-  align-content: start;
+  align-items: stretch;
 }
 
-/* â”€â”€ Base Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Unified 2-in-1 Split Action Card ── */
+.card--split-action {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--cv-border-strong);
+  border-radius: 12px;
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  padding: 10px;
+  text-align: center;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.card--split-action:hover {
+  border-color: rgba(7, 139, 255, 0.45);
+  box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.35);
+}
+
+.split-half {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cv-text);
+  cursor: pointer;
+  outline: none;
+  font: inherit;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.split-half:focus-visible {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: -2px;
+}
+
+.split-half--create:hover {
+  background: var(--cv-primary-tint);
+  border-color: rgba(7, 139, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.split-half--create:hover .split-half__icon {
+  background: var(--cv-primary-solid);
+  color: #ffffff;
+  border-color: var(--cv-primary-solid);
+  transform: scale(1.1);
+  box-shadow: 0 4px 14px rgba(7, 139, 255, 0.45);
+}
+
+.split-half--create:hover .split-half__title {
+  color: var(--cv-primary);
+}
+
+.split-half--import:hover {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.3);
+  transform: translateY(-2px);
+}
+
+.split-half--import:hover .split-half__icon--import {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+  transform: scale(1.1);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+}
+
+.split-half--import:hover .split-half__title {
+  color: #38bdf8;
+}
+
+.split-half__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--cv-surface-sunken);
+  border: 1px solid var(--cv-border);
+  color: var(--cv-primary);
+  display: grid;
+  place-items: center;
+  font-size: 1.18rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.split-half__icon--import {
+  color: #38bdf8;
+}
+
+.split-half__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.split-half__title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--cv-text);
+  letter-spacing: -0.01em;
+  transition: color 0.15s ease;
+}
+
+.split-half__subtitle {
+  margin: 0;
+  color: var(--cv-text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+/* ── Split Divider ── */
+.split-divider {
+  display: flex;
+  align-items: center;
+  width: 86%;
+  margin: 4px auto;
+  gap: 10px;
+  user-select: none;
+}
+
+.split-divider__line {
+  flex: 1;
+  height: 1px;
+  background: var(--cv-border);
+}
+
+.split-divider__badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--cv-text-dim);
+  letter-spacing: 0.08em;
+  background: var(--cv-surface-sunken);
+  border: 1px solid var(--cv-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ── Empty state: one wide chooser ──
+   With no resumes the grid holds nothing but the 2-in-1 action card. Stacked in
+   a single 260px column that left three quarters of the row blank, so it spans
+   the row and the two halves sit side by side with a vertical OR between them. */
+.grid--empty {
+  grid-template-columns: 1fr;
+}
+
+.grid--empty .card--split-action {
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.grid--empty .split-half {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px 28px;
+  text-align: left;
+}
+
+.grid--empty .split-half__text {
+  align-items: flex-start;
+}
+
+/* The divider runs vertically between the halves at this width. */
+.grid--empty .split-divider {
+  flex-direction: column;
+  width: auto;
+  margin: 16px 4px;
+}
+
+.grid--empty .split-divider__line {
+  width: 1px;
+  height: auto;
+}
+
+@media (max-width: 720px) {
+  .grid--empty .card--split-action {
+    flex-direction: column;
+  }
+
+  .grid--empty .split-half {
+    flex-direction: column;
+    padding: 22px 16px;
+    text-align: center;
+  }
+
+  .grid--empty .split-half__text {
+    align-items: center;
+  }
+
+  .grid--empty .split-divider {
+    flex-direction: row;
+    width: 80%;
+    margin: 2px auto;
+  }
+
+  .grid--empty .split-divider__line {
+    width: auto;
+    height: 1px;
+  }
+}
+
+/* ── Action Cards ("+ New resume" & "Import resume" legacy) ── */
+.card--create,
+.card--import {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--cv-border-strong);
+  border-radius: 12px;
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  cursor: pointer;
+  padding: 32px 20px;
+  text-align: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.card--create:focus-visible,
+.card--import:focus-visible {
+  outline: 2px solid var(--cv-primary);
+  outline-offset: 2px;
+}
+
+.card--create:hover {
+  border-color: var(--cv-primary);
+  background: var(--cv-primary-tint);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -4px rgba(7, 139, 255, 0.25);
+}
+
+.card--import:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -4px rgba(56, 189, 248, 0.25);
+}
+
+.card-create__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.card-create__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--cv-surface-sunken);
+  border: 1px solid var(--cv-border);
+  color: var(--cv-primary);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.card--create:hover .card-create__icon {
+  background: var(--cv-primary-solid);
+  color: #ffffff;
+  border-color: var(--cv-primary-solid);
+  transform: scale(1.08);
+  box-shadow: 0 4px 14px rgba(7, 139, 255, 0.45);
+}
+
+.card-create__icon--import {
+  color: #38bdf8;
+}
+
+.card--import:hover .card-create__icon--import {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+  transform: scale(1.08);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+}
+
+.card-create__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cv-text);
+  letter-spacing: -0.01em;
+}
+
+.card-create__subtitle {
+  margin: 0;
+  color: var(--cv-text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* ── Base Card ── */
 .card {
   position: relative;
   display: flex;
@@ -109,336 +553,128 @@
   width: 100%;
   background: var(--cv-surface);
   border: 1px solid var(--cv-border);
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  transition: all 0.18s ease;
-}
-
-.card--create:focus-visible,
-.card--import:focus-visible {
-  outline: 3px solid var(--cv-primary);
-  outline-offset: 3px;
-  position: relative;
-  z-index: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
 .card:hover {
-  border-color: var(--cv-border);
-  box-shadow: 0 6px 20px -4px rgb(0 0 0 / 0.45);
+  border-color: rgba(7, 139, 255, 0.45);
+  box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(7, 139, 255, 0.2);
+  transform: translateY(-3px);
 }
 
-/* â”€â”€ "New Resume" & "Import" Action Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-.card--create,
-.card--import {
-  border: 1.5px dashed var(--cv-border);
-  background: var(--cv-surface-sunken);
-  cursor: pointer;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  /* A4 ratio canvas height */
-  height: 311px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: none;
-}
-
-.card--create:hover {
-  border-color: var(--cv-border);
-  background: var(--cv-surface-hover);
-  box-shadow: none;
-}
-
-.card--import:hover {
-  border-color: var(--cv-primary);
-  background: var(--cv-primary-tint);
-  box-shadow: none;
-}
-
-.card-create__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 20px 16px;
-  gap: 8px;
-}
-
-.card-create__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--cv-surface-sunken);
-  color: var(--cv-text-dim);
-  display: grid;
-  place-items: center;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.card--create:hover .card-create__icon {
-  background: var(--cv-surface-hover);
-  color: var(--cv-primary-contrast);
-}
-
-.card-create__icon--import {
-  background: var(--cv-primary-tint);
-  color: var(--cv-primary);
-}
-
-.card--import:hover .card-create__icon--import {
-  background: var(--cv-primary-solid);
-  color: var(--cv-primary-contrast);
-}
-
-.card-create__title {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--cv-text);
-}
-
-.card-create__subtitle {
-  margin: 0;
-  color: var(--cv-text-muted);
-  font-size: 0.75rem;
-}
-
-/* â”€â”€ Resume Preview Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-/* Canvas fills card width Ã— A4 ratio                                */
+/* ── Canvas Preview ── */
 .card__canvas {
   position: relative;
   width: 100%;
-  /* True A4 ratio from the card width, rather than a fixed 311px that only
-     matched the old 220px column. */
   aspect-ratio: 1 / 1.414;
-  background: var(--cv-surface-sunken);
+  background: var(--cv-canvas);
   display: grid;
   place-items: center;
   overflow: hidden;
   cursor: pointer;
   flex-shrink: 0;
-  /* The page is a picture of the document, not a control. Letting it take
-     pointer events meant a drag inside the thumbnail scrolled the page. */
-  pointer-events: none;
 }
 
-/* The white "paper" â€” inset ~10px all round, exact A4 proportions  */
 .card__sheet {
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
-  /* No background, radius or shadow: this was the dark inner frame that showed
-     around the page. The paper inside supplies its own edges. */
   background: none;
   border-radius: 0;
   box-shadow: none;
   overflow: hidden;
-  transition: transform 0.18s ease;
+  pointer-events: none;
+  transition: transform 0.2s ease;
 }
 
 .card:hover .card__sheet {
-  transform: translateY(-2px) scale(1.01);
+  transform: scale(1.015);
 }
 
-/* Hover overlay: "Edit resume" pill appears on hover */
+/* Hover overlay: "Edit resume" pill */
 .card__hover-mask {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(2px);
+  background: rgba(2, 11, 22, 0.55);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.16s ease;
+  transition: opacity 0.18s ease;
 }
 
-.card:hover .card__hover-mask {
+.card:hover .card__hover-mask,
+.card:focus-within .card__hover-mask {
   opacity: 1;
 }
 
 .btn-hover-edit {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
+  gap: 7px;
+  padding: 9px 18px;
   border-radius: 999px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   background: var(--cv-surface);
   color: var(--cv-text);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  transition: transform 0.12s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
-.btn-hover-edit:hover {
-  transform: scale(1.04);
-}
-
-/* â”€â”€ Card Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-/* Two rows:
-   Row 1 â€” title (truncated)
-   Row 2 â€” date Â· status pill    [icon buttons]                       */
-.card__details {
-  padding: 10px 12px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.card__title {
-  margin: 0;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--cv-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  line-height: 1.3;
-}
-
-.card__title:hover {
+.btn-hover-edit i {
   color: var(--cv-primary);
 }
 
-/* Row 2: meta left, actions right */
-.card__footer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  min-width: 0;
+.btn-hover-edit:hover {
+  transform: scale(1.05);
+  background: #0f2d48;
+  border-color: var(--cv-primary);
 }
 
-.card__meta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.69rem;
-  color: var(--cv-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  min-width: 0;
-  flex: 1;
-}
-
-.card__time {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card__dot {
-  opacity: 0.5;
-  flex-shrink: 0;
-}
-
-.card__status {
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.card__status--public {
-  color: var(--cv-success);
-}
-
-/* Action Icons row */
-.card__actions {
-  display: flex;
-  align-items: center;
-  gap: 1px;
-  flex-shrink: 0;
-}
-
-.action-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
-  border: none;
-  background: transparent;
-  color: var(--cv-text-muted);
-  cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
-}
-
-.action-icon-btn:hover {
-  background: var(--cv-surface-sunken);
-  color: var(--cv-text);
-}
-
-.action-icon-btn--delete:hover {
-  background: var(--cv-danger-soft);
-  color: var(--cv-danger);
-}
-
-/* â”€â”€ Responsive â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-@media (max-width: 640px) {
-  .list {
-    padding: 20px 16px 60px;
-  }
-
-  .grid {
-    grid-template-columns: repeat(auto-fill, 160px);
-    gap: 12px;
-  }
-
-  .card { width: 160px; }
-
-  .card--create,
-  .card--import { height: 226px; }
-
-  .card__canvas { height: 226px; }
-
-  .card__sheet {
-    width: 130px;
-    height: 184px;
-  }
-}
-
-/* ==================================================================
-   Blank-resume placeholder
-
-   Shown instead of the rendered page when a draft has no content. An
-   untouched draft renders as a flat white rectangle, which reads as a broken
-   image rather than an empty document. This is presentation only - the document
-   is untouched and nothing here is ever saved.
-   ================================================================== */
-
+/* ── Blank-resume placeholder ── */
 .card__blank {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 14% 12%;
+  padding: 16% 14%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 7%;
-  background: var(--cv-surface);
+  background: var(--cv-paper);
   border-radius: 2px;
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.12);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   overflow: hidden;
+}
+
+.card__blank-watermark {
+  position: absolute;
+  right: 12%;
+  top: 14%;
+  font-size: 3.5rem;
+  color: rgba(90, 107, 126, 0.12);
+  pointer-events: none;
 }
 
 .card__blank-line {
   display: block;
   height: 5px;
   border-radius: 999px;
-  background: var(--cv-surface-sunken);
+  background: var(--cv-paper-line);
 }
 
 .card__blank-line--title {
   height: 11px;
   width: 62%;
-  background: var(--cv-surface-hover);
+  background: var(--cv-paper-line-2);
 }
 
 .card__blank-line--sub {
@@ -453,20 +689,249 @@
 .card__blank-label {
   position: absolute;
   inset-inline: 0;
-  bottom: 14%;
-  text-align: center;
+  bottom: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--cv-text-muted);
+  color: var(--cv-paper-text);
 }
 
-/* The thumbnail owns its own clipping and aspect ratio now, so the frame only
-   has to give it the card's full box. */
+.card__blank-label i {
+  font-size: 10px;
+}
+
 .card__sheet app-cv-thumbnail {
   display: block;
   width: 100%;
   height: 100%;
 }
 
+/* ── Card Footer ── */
+.card__details {
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--cv-surface);
+  border-top: 1px solid var(--cv-border);
+}
+
+.card__title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--cv-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  line-height: 1.3;
+  transition: color 0.12s ease;
+}
+
+.card__title:hover {
+  color: var(--cv-primary);
+}
+
+.card__footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--cv-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+}
+
+.meta-icon {
+  font-size: 0.7rem;
+  opacity: 0.75;
+  margin-right: 2px;
+}
+
+.card__time {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--cv-text-muted);
+}
+
+.card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.card__status i {
+  font-size: 0.65rem;
+}
+
+.card__status--public {
+  color: var(--cv-success);
+  background: rgba(34, 211, 165, 0.1);
+}
+
+.card__status--private {
+  color: var(--cv-text-dim);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Card Action Icons */
+.card__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cv-text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.action-icon-btn:hover {
+  background: var(--cv-surface-sunken);
+  color: var(--cv-primary);
+  border-color: rgba(7, 139, 255, 0.25);
+}
+
+.action-icon-btn--copied {
+  color: var(--cv-success) !important;
+  background: rgba(34, 211, 165, 0.15) !important;
+  border-color: rgba(34, 211, 165, 0.3) !important;
+}
+
+.action-icon-btn--delete:hover {
+  background: var(--cv-danger-soft);
+  color: var(--cv-danger);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.action-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Empty Search Results ── */
+.list__empty--search {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 24px;
+  border: 1.5px dashed var(--cv-border-strong);
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(7, 24, 39, 0.3);
+  margin-top: 24px;
+}
+
+.list__empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--cv-surface-sunken);
+  border: 1px solid var(--cv-border);
+  color: var(--cv-primary);
+  font-size: 1.3rem;
+  margin-bottom: 4px;
+}
+
+.list__empty-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cv-text);
+}
+
+.list__empty-body {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--cv-text-muted);
+}
+
+.btn-clear-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+  color: var(--cv-text);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-top: 8px;
+}
+
+.btn-clear-search:hover {
+  background: var(--cv-surface-sunken);
+  border-color: var(--cv-primary);
+  color: var(--cv-primary);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .list {
+    padding: 24px 16px 60px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .card--create,
+  .card--import,
+  .card--split-action {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card--create,
+  .card--import,
+  .card--split-action {
+    min-height: 220px;
+  }
+}

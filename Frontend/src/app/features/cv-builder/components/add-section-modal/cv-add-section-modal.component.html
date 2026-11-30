@@ -1,0 +1,60 @@
+@if (visible) {
+  <div class="asm-backdrop" (click)="close.emit()" (keydown.escape)="close.emit()">
+    <div class="asm-modal" role="dialog" aria-modal="true" aria-labelledby="asm-title" (click)="$event.stopPropagation()">
+      <header class="asm-head">
+        <div>
+          <h2 id="asm-title" class="asm-title">Add content</h2>
+        </div>
+        <button type="button" class="asm-close-btn" (click)="close.emit()" aria-label="Close modal">
+          <svg viewBox="0 0 512 512" width="16" height="16" aria-hidden="true">
+            <path [attr.d]="ctl.close" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="asm-body">
+        <div class="asm-import-card">
+          <div class="asm-import-info">
+            <h3 class="asm-import-title">Already have a resume?</h3>
+            <p class="asm-import-desc">Import it to prefill your content.</p>
+          </div>
+          <button type="button" class="asm-import-btn" (click)="onImportClick()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+              <path d="M5 20h14" />
+            </svg>
+            <span>Import resume</span>
+          </button>
+        </div>
+
+        <div class="asm-grid">
+          @for (sec of sections; track sec.key) {
+            <div class="asm-card" [class.asm-card--added]="isAdded(sec.key)" (click)="onSelect(sec.key)">
+              <div class="asm-card__icon">
+                @if (iconFor(sec.iconId); as icon) {
+                  <svg [attr.viewBox]="icon.viewBox" aria-hidden="true"><path [attr.d]="icon.d" /></svg>
+                }
+              </div>
+              <div class="asm-card__content">
+                <div class="asm-card__head">
+                  <span class="asm-card__title">{{ sec.label }}</span>
+                  @if (isAdded(sec.key)) {
+                    <span class="asm-card__badge">Added</span>
+                  }
+                </div>
+                <p class="asm-card__desc">{{ sec.description }}</p>
+              </div>
+              <button type="button" class="asm-card__btn" [class.asm-card__btn--active]="isAdded(sec.key)">
+                @if (isAdded(sec.key)) {
+                  <span>Edit</span>
+                } @else {
+                  <span>+ Add</span>
+                }
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

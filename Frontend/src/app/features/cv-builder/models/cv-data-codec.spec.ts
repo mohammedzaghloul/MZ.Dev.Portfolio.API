@@ -112,9 +112,77 @@ describe('cv-data-codec', () => {
     it('falls back to the default level when none was stored', () => {
       expect(decodeLanguages(['English'])).toEqual([{ name: 'English', level: 3 }]);
     });
+
+    it('decodes textual proficiency levels like Native or Fluent', () => {
+      expect(decodeLanguages(['Arabic: Native', 'English: Fluent', 'German: Intermediate'])).toEqual([
+        { name: 'Arabic', level: 5 },
+        { name: 'English', level: 5 },
+        { name: 'German', level: 3 }
+      ]);
+    });
+
+    it('decodes JSON formatted languages', () => {
+      expect(decodeLanguages(['{"name":"French","level":4}'])).toEqual([
+        { name: 'French', level: 4 }
+      ]);
+    });
+  });
+
+  describe('AI and alternate formatting decoding', () => {
+    it('decodes pipe-separated experience lines with bullets', () => {
+      const raw = 'Senior Software Engineer | Tech Corp | 2021 - Present | Cairo, Egypt\n• Built microservices\n• Led tech team';
+      const [decoded] = decodeExperiences([raw]);
+      expect(decoded.role).toBe('Senior Software Engineer');
+      expect(decoded.company).toBe('Tech Corp');
+      expect(decoded.period).toBe('2021 - Present');
+      expect(decoded.place).toBe('Cairo, Egypt');
+      expect(decoded.bullets).toEqual(['Built microservices', 'Led tech team']);
+    });
+
+    it('decodes JSON-string records seamlessly', () => {
+      const raw = JSON.stringify({
+        role: 'Tech Lead',
+        company: 'Global Systems',
+        period: '2020 - 2024',
+        place: 'Remote',
+        bullets: ['Architected cloud backend', 'Managed 8 engineers']
+      });
+      const [decoded] = decodeExperiences([raw]);
+      expect(decoded.role).toBe('Tech Lead');
+      expect(decoded.company).toBe('Global Systems');
+      expect(decoded.period).toBe('2020 - 2024');
+      expect(decoded.place).toBe('Remote');
+      expect(decoded.bullets).toEqual(['Architected cloud backend', 'Managed 8 engineers']);
+    });
   });
 
   describe('whole document', () => {
+    it('round-trips rich text, split dates, and courses through profile extras', () => {
+      const rich = {
+        ...SAMPLE_CV,
+        summary: '<strong>Senior developer</strong> with <a href="https://example.com">selected work</a>.',
+        education: [{
+          degree: 'BSc Computer Science', school: 'Cairo University', period: '',
+          startDate: '09/2018', endDate: '06/2022', place: 'Cairo', description: '<u>Honours</u>'
+        }],
+        experience: [{
+          ...SAMPLE_CV.experience[0], startDate: '01/2021', endDate: 'Present',
+          description: '<em>Led platform delivery.</em>'
+        }],
+        courses: [{
+          title: 'Angular Signals', institution: 'Frontend Academy', period: '',
+          startDate: '03/2024', endDate: '04/2024', place: 'Online', description: '<strong>Advanced track</strong>'
+        }]
+      };
+
+      const roundTripped = decodeCv(encodeCv(rich) as never);
+
+      expect(roundTripped.summary).toContain('<strong>Senior developer</strong>');
+      expect(roundTripped.education[0]).toMatchObject({ startDate: '09/2018', endDate: '06/2022', description: '<u>Honours</u>' });
+      expect(roundTripped.experience[0]).toMatchObject({ startDate: '01/2021', endDate: 'Present', description: '<em>Led platform delivery.</em>' });
+      expect(roundTripped.courses[0]).toMatchObject({ title: 'Angular Signals', startDate: '03/2024', endDate: '04/2024' });
+    });
+
     it('round-trips SAMPLE_CV without losing structure', () => {
       const roundTripped = decodeCv(encodeCv(SAMPLE_CV) as never);
 

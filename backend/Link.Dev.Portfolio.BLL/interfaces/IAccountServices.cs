@@ -18,8 +18,8 @@ namespace Link.Dev.Profolie.BLL.interfaces
         Task<Response<string>>     ResetPasswordAsync(string email, string token, string newPassword);
 
         Task<Response<RegisterDto>> RegisiterAsync(RegisterDto dto);
-        Task<Response<string>>      VerifyPhoneAsync(VerifyOtpDto dto);
-        Task<Response<string>>      ResendRegisterOtpAsync(string phoneNumber);
+        Task<Response<string>>      VerifyRegisterOtpAsync(VerifyOtpDto dto);
+        Task<Response<string>>      ResendRegisterOtpAsync(string email);
 
         //  There is deliberately no RegisterAdminAsync. It used to back an
         //  unauthenticated POST /api/OAuth/Register-Admin that returned a signed JWT

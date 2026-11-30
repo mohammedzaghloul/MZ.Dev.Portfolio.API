@@ -4,12 +4,12 @@
 
 The credentials this API needs used to be committed to `appsettings.json`. That
 file is public the moment the repo is, so anything in it — the JWT signing key,
-the Google OAuth secret, the Twilio auth token, the Gmail app password — is
+the Google OAuth secret, the Gmail app password — is
 burned and must be rotated. They have been moved out:
 
 | What | Where it lives now |
 | --- | --- |
-| `Jwt:Secret`, `Google:*`, `Twilio:*`, `EmailSettings:Password`, AI provider keys | `backend/Link.Dev.Portfolio.Api/appsettings.Secrets.json` (gitignored), or environment variables |
+| `Jwt:Secret`, `Google:*`, `EmailSettings:Password`, AI provider keys | `backend/Link.Dev.Portfolio.Api/appsettings.Secrets.json` (gitignored), or environment variables |
 | Non-secret defaults (connection string, issuer/audience, CORS origins) | `appsettings.json` / `appsettings.Development.json`, committed as normal |
 
 **Rotate every credential listed above.** History in the repository still contains
@@ -20,7 +20,7 @@ files, which is the right choice for the deployed host:
 
 ```bash
 Jwt__Secret=...  Google__ClientId=...  Google__ClientSecret=...
-Twilio__AuthToken=...  EmailSettings__Password=...
+EmailSettings__Password=...
 ```
 
 `appsettings.Secrets.json` is loaded only when the environment is **not**
@@ -56,7 +56,7 @@ The console entry you are looking for is:
 
 ## Degraded behaviour when a channel is not configured
 
-Login and register no longer strand the user when WhatsApp (Twilio) or email (SMTP)
+Login and register no longer strand the user when email (SMTP)
 delivery is unavailable:
 
 - `POST /api/OAuth/Login` returns the JWT directly, skipping the OTP step.
@@ -65,10 +65,13 @@ delivery is unavailable:
 
 Two things to be aware of:
 
-- When the admin has selected `PhoneOtp` verification but a phone number is
-  missing from the request, registration is now **rejected**. Previously the
-  missing number meant no OTP could be sent, and the flow silently fell through to
-  issuing a ready-to-use token for a completely unverified account.
+- The OTP channel sends a 6-digit code by **email** to the address on the account;
+  the Twilio/WhatsApp service has been removed, so no phone number is needed to
+  verify. `PhoneOtp` (the stored enum value) now means "email code only".
+- When email delivery is not configured, the code cannot be sent at all, so the
+  flow degrades instead of gating the account: login signs the user in directly and
+  registration marks the address confirmed. Set `EmailSettings:Password` (a Gmail
+  app password) or `EMAIL_APP_PASSWORD` to enable the email channel.
 - The dashboard's `IsActive` flag controls whether the public portfolio is
   published. Hiding a portfolio does not disable its owner's account or invalidate
   existing login tokens; it only removes the portfolio from public profile routes

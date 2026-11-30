@@ -4,7 +4,8 @@ using System.Text;
 
 namespace Link.Dev.Portfolio.BLL.interfaces
 {
-    interface IResponseCasheService
+    public interface IResponseCasheService
     {
+
     }
 }

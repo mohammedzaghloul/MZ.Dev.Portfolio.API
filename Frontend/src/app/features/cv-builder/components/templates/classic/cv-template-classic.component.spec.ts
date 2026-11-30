@@ -25,7 +25,8 @@ const EMPTY_CV: CvData = {
   skills: [],
   experience: [],
   projects: [],
-  certificates: []
+  certificates: [],
+  courses: []
 };
 
 function text(el: HTMLElement): string {

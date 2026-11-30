@@ -1,4 +1,4 @@
-﻿using Link.Dev.Profolie.BLL.Dto.OAuth;
+using Link.Dev.Profolie.BLL.Dto.OAuth;
 using Link.Dev.Profolie.BLL.Helper;
 using Link.Dev.Profolie.BLL.interfaces;
 using Microsoft.Extensions.Options;
@@ -29,7 +29,7 @@ namespace Link.Dev.Profolie.BLL.Services
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Secret));
         }
 
-        public ResponseToken CreateToken(CreateTokenFormate createTokenFormate)
+        public ResponseToken CreateToken(CreateTokenFormate createTokenFormate, TimeSpan? customLifetime = null)
         {
             var claims = new List<Claim>
             {
@@ -41,11 +41,14 @@ namespace Link.Dev.Profolie.BLL.Services
 
             var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
 
+            var expires = customLifetime.HasValue
+                ? DateTime.UtcNow.Add(customLifetime.Value)
+                : DateTime.UtcNow.AddDays(Math.Clamp(_jwt.ExpiryDays, 1, 30));
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                // Honour the configured lifetime instead of hardcoding 7 days.
-                Expires = DateTime.UtcNow.AddDays(Math.Clamp(_jwt.ExpiryDays, 1, 30)),
+                Expires = expires,
                 SigningCredentials = creds,
                 // Same values the validator checks — they come from one options
                 // instance, so they can never drift apart.

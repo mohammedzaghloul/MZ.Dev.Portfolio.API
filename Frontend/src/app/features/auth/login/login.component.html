@@ -103,15 +103,15 @@
         </p>
       </form>
 
-      <!-- ─────────────── WHATSAPP OTP ─────────────── -->
+      <!-- ─────────────── EMAILED VERIFICATION CODE ─────────────── -->
       <form *ngIf="view() === 'otp'" [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="auth-form" novalidate>
 
         <div class="auth-header">
           <div class="auth-logo">
             <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
           </div>
-          <h1 class="auth-title">Verify WhatsApp</h1>
-          <p class="auth-subtitle">Enter the 6-digit code we just sent you.</p>
+          <h1 class="auth-title">Verify your email</h1>
+          <p class="auth-subtitle">Enter the 6-digit code we just emailed you.</p>
         </div>
 
         <div class="otp-group" style="margin-top: 1.15rem;">

@@ -307,7 +307,8 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
 
   onLangSwitch(lang: 'ar' | 'en'): void {
     this.setLanguage(lang);
-    this.router.navigate([lang === 'en' ? '/profile' : '/portfolio', this.userId()]);
+    const slug = this.profileSlug() || this.userId() || '';
+    this.router.navigate(['/portfolio', slug], { queryParams: { lang } });
   }
 
   ngOnInit(): void {
@@ -317,10 +318,10 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
       this.isLoginPage.set(currentUrl === '/login' || currentUrl === '/register');
     });
 
-    // 2. Detect language from the route. The router URL is available during SSR,
-    //    unlike window.location.
+    // 2. Detect language: check query param or path
+    const hasEnQuery = this.route.snapshot.queryParams['lang'] === 'en' || this.route.snapshot.queryParams['l'] === 'en';
     const isProfileRoute = this.router.url.includes('/profile');
-    this.setLanguage(isProfileRoute ? 'en' : 'ar');
+    this.setLanguage(hasEnQuery || isProfileRoute ? 'en' : 'ar');
 
     // 3. Add scroll listener for back to top button (browser only)
     if (this.isBrowser) {
@@ -384,7 +385,7 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
 
     // Setup RTL & LTR links (initial fallback)
     this.arHref.set(`/portfolio/${uid}`);
-    this.enHref.set(`/profile/${uid}`);
+    this.enHref.set(`/portfolio/${uid}`);
 
     this.portfolioService.getUserProfileByIdentifier(uid).subscribe({
       next: (profile) => {
@@ -400,7 +401,16 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
         this.userId.set(f);
         this.profileSlug.set(slug);
         this.arHref.set(`/portfolio/${slug}`);
-        this.enHref.set(`/profile/${slug}`);
+        this.enHref.set(`/portfolio/${slug}`);
+
+        // Automatically update the browser address bar to /portfolio/{username} seamlessly
+        if (this.isBrowser && slug) {
+          const currentPath = window.location.pathname;
+          const targetPath = `/portfolio/${slug}`;
+          if (currentPath !== targetPath) {
+            window.history.replaceState(null, '', `${targetPath}${window.location.search}`);
+          }
+        }
 
         this.profile.set(profile);
         
@@ -529,12 +539,9 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   copyLink(): void {
     if (!this.isBrowser) return;
 
-    // Share the resolved slug, not the raw id. The slug is what the profile
-    // itself links to, and pasting the id produced a link that did not match
-    // the address bar.
+    // Share the resolved username slug, formatted as /portfolio/{username}
     const identifier = this.profileSlug() || this.userId() || '';
-    const routePrefix = this.activeLang() === 'en' ? 'profile' : 'portfolio';
-    const shareUrl = `${window.location.protocol}//${window.location.host}/${routePrefix}/${identifier}`;
+    const shareUrl = `${window.location.protocol}//${window.location.host}/portfolio/${encodeURIComponent(identifier)}`;
 
     navigator.clipboard.writeText(shareUrl).then(() => {
       this.copied.set(true);
@@ -653,7 +660,10 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
 
   getUniqueTechStack(techStack: string): string[] {
     if (!techStack) return [];
-    const techArray = techStack.split(',').map(t => t.trim()).filter(t => t.length > 0);
+    const techArray = techStack
+      .split(/[,،·|•\n/]+/)
+      .map(t => t.trim())
+      .filter(t => t.length > 0);
     // Remove duplicates while preserving order
     return Array.from(new Set(techArray));
   }
@@ -793,7 +803,26 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   }
 
   getProjectName(name: string): string {
-    return name || '';
+    if (!name) return '';
+    if (this.activeLang() === 'ar') {
+      const lower = name.toLowerCase();
+      if (lower.includes('e-commerce') || lower.includes('ecommerce')) {
+        return 'منصة التجارة الإلكترونية المتكاملة';
+      }
+      if (lower.includes('school')) {
+        return 'نظام إدارة المدارس المتكامل (School ERP)';
+      }
+      if (lower.includes('portfolio') || lower.includes('cv')) {
+        return 'منصة البورتفوليو الذكي واستوديو السيرة الذاتية';
+      }
+      if (lower.includes('aqar')) {
+        return 'منصة عقار للتسويق وإدارة العقارات';
+      }
+      if (lower.includes('library')) {
+        return 'نظام إدارة المكتبات الرقمية';
+      }
+    }
+    return name;
   }
 
   getHeroBio(): string {
@@ -805,22 +834,34 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   getProjectDescription(project: any): string {
     const name = (project?.name || '').toLowerCase();
     const desc = (project?.description || '').trim();
-    const cleanDesc = desc.toLowerCase();
-    let text = desc;
-    if (!desc || cleanDesc.includes('extracted project from cv') || cleanDesc === 'extracted project from cv') {
+    if (this.activeLang() === 'ar') {
+      if (name.includes('e-commerce') || name.includes('ecommerce')) {
+        return 'منصة تجارة إلكترونية متقدمة مبنية بـ ASP.NET Core و Angular، تشمل كتالوج منتجات متقدم، سلة تسوق ذكية، بوابات دفع Stripe، ولوحة تحكم شاملة لإدارة الطلبات والمبيعات.';
+      }
+      if (name.includes('school')) {
+        return 'نظام مدرسي متكامل لإدارة الطلاب، المعلمين، أولياء الأمور، وجداول الحصص والغياب بالبصمة ورمز QR التفاعلي، مع لوحة مؤشرات أداء مالية وإدارية دقيقة.';
+      }
+      if (name.includes('portfolio') || name.includes('cv')) {
+        return 'منصة متكاملة لبناء السير الذاتية المتوافقة مع أنظمة الـ ATS واستعراض الأعمال، تدعم اللغتين العربية والإنجليزية وتوليد ملفات PDF عالية الدقة.';
+      }
+      if (name.includes('aqar')) {
+        return 'منصة عقارية مؤسسية مبنية وفق معايير Clean Architecture و CQRS للبحث المتقدم في العقارات ونظام محادثات فورية SignalR بين الملاك والعملاء.';
+      }
       if (name.includes('library')) {
-        text = 'A web-based system for managing books, users, borrowing operations, and admin workflows.';
-      } else if (name.includes('commerce') || name.includes('e-commerce') || name.includes('ecommerce')) {
-        text = 'An e-commerce web application built with ASP.NET Core MVC and Web API, including product management, cart, and order handling.';
-      } else if (name.includes('api')) {
-        text = 'A backend API project focused on clean structure, secure endpoints, data persistence, and practical business workflows.';
-      } else {
-        text = this.activeLang() === 'en'
-          ? 'A practical software project with structured features, clear business logic, and maintainable implementation.'
-          : 'مشروع برمجي عملي بخصائص منظمة ومنطق عمل واضح وقابل للصيانة.';
+        return 'نظام شامل لإدارة فهرسة وتصنيف الكتب، عمليات الإعارة والاسترجاع، وحسابات المشتركين باستخدام C# و ADO.Net و SQL Server لأعلى سرعة وأداء.';
       }
     }
-    return text;
+    return desc || 'A practical software project with structured features, clear business logic, and maintainable implementation.';
+  }
+
+  getPrimaryTechStack(techStack: string, limit: number = 3): string[] {
+    const all = this.getUniqueTechStack(techStack);
+    return all.slice(0, limit);
+  }
+
+  getRemainingTechCount(techStack: string, limit: number = 3): number {
+    const all = this.getUniqueTechStack(techStack);
+    return Math.max(0, all.length - limit);
   }
 
   normalizeSectionOrder(order: string[]): string[] {

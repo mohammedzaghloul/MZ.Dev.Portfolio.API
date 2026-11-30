@@ -130,6 +130,36 @@ test.describe('editor layout', () => {
     await page.screenshot({ path: join(SHOTS, 'layout-narrow.png'), fullPage: false });
   });
 
+  test('keeps section names and touch controls usable at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/cv/create?template=classic');
+
+    const metrics = await page.locator('#heading-experience').evaluate((input) => {
+      const row = input.closest('.srow')!;
+      const main = row.querySelector('.srow__main')!.getBoundingClientRect();
+      const tools = row.querySelector('.srow__acts')!.getBoundingClientRect();
+      return {
+        label: (input as HTMLInputElement).value,
+        titleWidth: input.getBoundingClientRect().width,
+        mainBottom: main.bottom,
+        toolsTop: tools.top,
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        actions: Array.from(row.querySelectorAll('.srow__act')).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        })
+      };
+    });
+
+    expect(metrics.label).toBe('Professional Experience');
+    expect(metrics.titleWidth, 'the heading input has room for the full section name').toBeGreaterThan(180);
+    expect(metrics.toolsTop, 'reorder controls sit on their own row').toBeGreaterThanOrEqual(metrics.mainBottom);
+    expect(metrics.actions).toHaveLength(3);
+    expect(metrics.actions.every((action) => action.width >= 44 && action.height >= 44)).toBe(true);
+    expect(metrics.documentWidth, 'the phone layout has no horizontal overflow').toBeLessThanOrEqual(metrics.viewportWidth);
+  });
+
   test('renders the reference look for demo content', async ({ page }) => {
     await page.goto('/cv/create?template=classic');
     await page.getByRole('button', { name: 'Sample Data' }).click();

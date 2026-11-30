@@ -5,13 +5,13 @@ namespace Link.Dev.Profolie.DAL.Model
     /// </summary>
     public enum VerificationMethod
     {
-        /// <summary>OTP sent to the WhatsApp phone number only.</summary>
+        /// <summary>6-digit code emailed to the account address only.</summary>
         PhoneOtp = 0,
 
         /// <summary>Confirmation link sent to the email address only.</summary>
         EmailLink = 1,
 
-        /// <summary>Both the WhatsApp OTP and the email link are required.</summary>
+        /// <summary>Both the emailed 6-digit code and the email link are required.</summary>
         Both = 2
     }
 
@@ -28,6 +28,13 @@ namespace Link.Dev.Profolie.DAL.Model
         /// Falls back to EmailSettings:From when left empty.
         /// </summary>
         public string? DefaultEmail { get; set; }
+
+        /// <summary>
+        /// Whether public self-registration is open. Admins close it once the
+        /// accounts they want exist; the register endpoint and page then refuse
+        /// new sign-ups while existing users keep signing in normally.
+        /// </summary>
+        public bool AllowRegistration { get; set; } = true;
 
         public DateTime? UpdatedOn { get; set; }
     }

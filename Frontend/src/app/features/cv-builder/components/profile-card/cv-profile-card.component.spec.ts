@@ -19,6 +19,7 @@ function createComponent(data: Partial<CvData> = {}, templateId = 'classic') {
     experience: [],
     projects: [],
     certificates: [],
+    courses: [],
     ...data
   };
 
@@ -87,6 +88,7 @@ describe('CvProfileCardComponent', () => {
         experience: [],
         projects: [],
         certificates: [],
+        courses: [],
         personalDetails: {
           nationality: 'French',
           dateOfBirth: '1990-01-01',
@@ -115,6 +117,7 @@ describe('CvProfileCardComponent', () => {
         experience: [],
         projects: [],
         certificates: [],
+        courses: [],
         personalDetails: {
           nationality: 'French',
           dateOfBirth: '1990-01-01',
@@ -163,6 +166,7 @@ describe('CvProfileCardComponent', () => {
         experience: [],
         projects: [],
         certificates: [],
+        courses: [],
         personalDetails: {
           passportOrId: 'AB123',
           nationality: 'French',
@@ -206,6 +210,7 @@ describe('CvProfileCardComponent', () => {
         experience: [],
         projects: [],
         certificates: [],
+        courses: [],
         personalDetails: {
           nationality: 'French'
         }
@@ -232,6 +237,7 @@ describe('CvProfileCardComponent', () => {
         experience: [],
         projects: [],
         certificates: [],
+        courses: [],
         links: [
           { type: 'linkedin', value: 'linkedin.com/in/a' },
           { type: 'github', value: 'github.com/a' },
@@ -260,6 +266,7 @@ describe('CvProfileCardComponent', () => {
         experience: [],
         projects: [],
         certificates: [],
+        courses: [],
         links: [
           { type: 'linkedin', value: 'linkedin.com/in/a' },
           { type: 'github', value: 'github.com/a' },
@@ -306,6 +313,7 @@ describe('CvProfileCardComponent', () => {
         experience: [],
         projects: [],
         certificates: [],
+        courses: [],
         personalDetails: {
           nationality: 'French',
           dateOfBirth: '1990-01-01'

@@ -1,4 +1,4 @@
-:host { display: block; }
+﻿:host { display: block; }
 
 .page-wrap {
   --s: 1;
@@ -12,7 +12,7 @@
   height: 1123px;
   box-sizing: border-box;
   padding: 36px 34px;
-  background: #fff;
+  background: var(--paper, #f6f7fb);
   color: #000;
   font-family: var(--font, 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif);
   font-size: var(--fs, 11.5px);
@@ -67,3 +67,4 @@
   padding-left: 14px;
   li { margin-bottom: 2px; }
 }
+

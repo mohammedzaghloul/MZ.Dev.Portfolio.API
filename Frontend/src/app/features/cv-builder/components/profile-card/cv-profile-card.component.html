@@ -1,9 +1,9 @@
-﻿<article class="card" id="card-profile">
+<article class="card" id="card-profile">
   <!-- The header is a row of controls, not one big button: the Tips button
        inside it must stay a real, separately focusable control. The main
        button toggles the card; the chevron mirrors it for the eye. -->
-  <div class="card__head card__head--plain">
-    <button type="button" class="card__main" (click)="toggle.emit()" [attr.aria-expanded]="open()">
+  <div class="card__head card__head--plain" (click)="toggle.emit()">
+    <button type="button" class="card__main" (click)="$event.stopPropagation(); toggle.emit()" [attr.aria-expanded]="open()">
       <span class="card__icon" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <circle cx="12" cy="8" r="3.6" />
@@ -13,20 +13,11 @@
       <span class="card__title">{{ strings.cardTitle }}</span>
     </button>
 
-    <button
-      type="button"
-      class="pcard__tips-btn"
-      [attr.aria-expanded]="tipsOpen()"
-      [attr.aria-label]="strings.tips"
-      (click)="tipsOpen.set(!tipsOpen())">
-      {{ strings.tips }}
-    </button>
-
-    <span class="card__chev" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <button type="button" class="card__chev" [class.card__chev--open]="open()" (click)="$event.stopPropagation(); toggle.emit()" [attr.aria-expanded]="open()" aria-label="Toggle profile section">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m9 18 6-6-6-6"/>
       </svg>
-    </span>
+    </button>
   </div>
 
   @if (open()) {
@@ -36,7 +27,6 @@
         <span class="field__label">{{ strings.fullName }}</span>
         <input #fullNameInput class="field__input" type="text" [placeholder]="strings.fullNamePlaceholder"
           [ngModel]="data().fullName" (ngModelChange)="patchField('fullName', $event)" />
-        <span class="field__helper">{{ strings.fullNameHelper }}</span>
       </label>
 
       <!-- Professional title -->
@@ -44,73 +34,127 @@
         <span class="field__label">{{ strings.title }}</span>
         <input class="field__input" type="text" [placeholder]="strings.titlePlaceholder"
           [ngModel]="data().title" (ngModelChange)="patchField('title', $event)" />
-        <span class="field__helper">{{ strings.titleHelper }}</span>
       </label>
-
-      @if (tipsOpen()) {
-        <div class="pcard__tips" role="note">
-          <p>{{ strings.tipsBody }}</p>
-        </div>
-      }
 
       <!-- Photo: only when the selected template has a photo slot. -->
       @if (photoSupported()) {
         <div class="pcard__photo">
           <span class="field__label">{{ strings.photo }}</span>
 
-          @if (cropImage(); as image) {
-            <!-- Crop to a square: drag to position, the slider to zoom. -->
-            <div class="pcard__crop">
-              <div
-                class="pcard__crop-frame"
-                (pointerdown)="onCropPointerDown($event)"
-                (pointermove)="onCropPointerMove($event)"
-                (pointerup)="onCropPointerUp($event)"
-                (pointercancel)="onCropPointerUp($event)">
-                <img
-                  class="pcard__crop-img"
-                  [src]="image.url"
-                  alt=""
-                  draggable="false"
-                  [style.width.px]="cropBaseWidth()"
-                  [style.height.px]="cropBaseHeight()"
-                  [style.--ox]="cropOffsets().x + 'px'"
-                  [style.--oy]="cropOffsets().y + 'px'"
-                  [style.--zoom]="cropZoom()" />
-              </div>
-              <label class="pcard__crop-zoom">
-                <span>{{ strings.photoCropZoom }}</span>
-                <input type="range" min="1" max="3" step="0.05"
-                  [ngModel]="cropZoom()" (ngModelChange)="cropZoom.set($event)" />
+          <div class="pcard__photo-row">
+            @if (data().photo?.url; as url) {
+              <img class="pcard__photo-thumb pcard__photo-thumb--clickable" [src]="resolvePhotoUrl(url)" (click)="openManagePhoto()" title="Manage photo" alt="" />
+            }
+            <div class="pcard__photo-actions">
+              <label class="btn btn--secondary btn--sm pcard__photo-upload">
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onPhotoFile($event)" />
+                {{ data().photo?.url ? strings.photoReplace : strings.photoUpload }}
               </label>
-              <div class="pcard__crop-actions">
-                <button type="button" class="btn btn--primary btn--sm" [disabled]="photoBusy()" (click)="saveCrop()">
-                  {{ photoBusy() ? strings.photoBusy : strings.photoCropSave }}
+              @if (data().photo?.url) {
+                <button type="button" class="btn btn--outline btn--sm" (click)="openManagePhoto()">
+                  Manage Photo
                 </button>
-                <button type="button" class="btn btn--secondary btn--sm" [disabled]="photoBusy()" (click)="cancelCrop()">
-                  {{ strings.photoCropCancel }}
+                <button type="button" class="btn btn--ghost btn--danger btn--sm" (click)="removePhoto()">
+                  {{ strings.photoRemove }}
                 </button>
-              </div>
-            </div>
-          } @else {
-            <div class="pcard__photo-row">
-              @if (data().photo?.url; as url) {
-                <img class="pcard__photo-thumb" [src]="url" alt="" />
               }
-              <div class="pcard__photo-actions">
-                <label class="btn btn--secondary btn--sm pcard__photo-upload">
-                  <input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onPhotoFile($event)" />
-                  {{ data().photo?.url ? strings.photoReplace : strings.photoUpload }}
-                </label>
-                @if (data().photo?.url) {
-                  <button type="button" class="btn btn--ghost btn--danger btn--sm" (click)="removePhoto()">
-                    {{ strings.photoRemove }}
+            </div>
+          </div>
+
+          @if (cropImage(); as image) {
+            <!-- Manage Photo Modal (FlowCV-style) -->
+            <div class="photo-modal-backdrop" (click)="cancelCrop()">
+              <div class="photo-modal" (click)="$event.stopPropagation()">
+                <div class="photo-modal__header">
+                  <h3 class="photo-modal__title">Manage Photo</h3>
+                  <button type="button" class="photo-modal__close-btn" (click)="cancelCrop()" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M18 6L6 18M6 6l12 12"/></svg>
                   </button>
-                }
+                </div>
+
+                <div class="photo-modal__viewport">
+                  <div
+                    class="photo-modal__stage"
+                    (pointerdown)="onCropPointerDown($event)"
+                    (pointermove)="onCropPointerMove($event)"
+                    (pointerup)="onCropPointerUp($event)"
+                    (pointercancel)="onCropPointerUp($event)">
+                    <img
+                      class="photo-modal__img"
+                      [src]="image.url"
+                      alt=""
+                      draggable="false"
+                      [style.width.px]="cropBaseWidth()"
+                      [style.height.px]="cropBaseHeight()"
+                      [style.--ox]="cropOffsets().x + 'px'"
+                      [style.--oy]="cropOffsets().y + 'px'"
+                      [style.--zoom]="cropZoom()" />
+                    <div class="photo-modal__cutout" [class.photo-modal__cutout--circle]="photoShape() === 'circle'" [class.photo-modal__cutout--square]="photoShape() === 'square'" [class.photo-modal__cutout--rounded-square]="photoShape() === 'rounded-square'" [class.photo-modal__cutout--portrait]="photoShape() === 'portrait'" [class.photo-modal__cutout--rounded-portrait]="photoShape() === 'rounded-portrait'"></div>
+                  </div>
+                </div>
+                <div class="photo-modal__reposition-hint">Drag photo to reposition</div>
+
+                <div class="photo-modal__body">
+                  <div class="photo-modal__controls-col">
+                    <div class="photo-modal__ctrl-group">
+                      <span class="photo-modal__ctrl-label">Zoom</span>
+                      <div class="photo-modal__zoom-row">
+                        <svg class="photo-modal__zoom-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        <input type="range" min="1" max="3" step="0.05" class="photo-modal__zoom-slider"
+                          [ngModel]="cropZoom()" (ngModelChange)="cropZoom.set($event)" />
+                        <svg class="photo-modal__zoom-icon photo-modal__zoom-icon--lg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      </div>
+                    </div>
+
+                    <div class="photo-modal__ctrl-group">
+                      <span class="photo-modal__ctrl-label">Shape</span>
+                      <div class="photo-modal__shapes-row">
+                        <button type="button" class="photo-modal__shape-btn" [class.is-active]="photoShape() === 'circle'" (click)="setPhotoShape('circle')">
+                          <span class="shape-thumb shape-thumb--circle"></span>
+                          <span class="shape-text">Circle</span>
+                        </button>
+                        <button type="button" class="photo-modal__shape-btn" [class.is-active]="photoShape() === 'square'" (click)="setPhotoShape('square')">
+                          <span class="shape-thumb shape-thumb--square"></span>
+                          <span class="shape-text">Square</span>
+                        </button>
+                        <button type="button" class="photo-modal__shape-btn" [class.is-active]="photoShape() === 'rounded-square'" (click)="setPhotoShape('rounded-square')">
+                          <span class="shape-thumb shape-thumb--rounded-square"></span>
+                          <span class="shape-text">Rounded square</span>
+                        </button>
+                        <button type="button" class="photo-modal__shape-btn" [class.is-active]="photoShape() === 'portrait'" (click)="setPhotoShape('portrait')">
+                          <span class="shape-thumb shape-thumb--portrait"></span>
+                          <span class="shape-text">Portrait</span>
+                        </button>
+                        <button type="button" class="photo-modal__shape-btn" [class.is-active]="photoShape() === 'rounded-portrait'" (click)="setPhotoShape('rounded-portrait')">
+                          <span class="shape-thumb shape-thumb--rounded-portrait"></span>
+                          <span class="shape-text">Rounded portrait</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="photo-modal__actions-col">
+                    <button type="button" class="photo-modal__action-btn photo-modal__action-btn--save" [disabled]="photoBusy()" (click)="saveCrop()">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span>{{ photoBusy() ? 'Saving…' : 'Save' }}</span>
+                    </button>
+
+                    <label class="photo-modal__action-btn photo-modal__action-btn--replace">
+                      <input type="file" accept=".jpg,.jpeg,.png,.webp" style="display: none;" (change)="onPhotoFile($event)" />
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      <span>Replace Photo</span>
+                    </label>
+
+                    @if (data().photo?.url) {
+                      <button type="button" class="photo-modal__action-btn photo-modal__action-btn--remove" (click)="removePhoto()">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                        <span>Remove Photo</span>
+                      </button>
+                    }
+                  </div>
+                </div>
               </div>
             </div>
-            <p class="hint">{{ strings.photoHelper }}</p>
-            <p class="hint">{{ strings.photoPrivacy }}</p>
           }
 
           @if (photoError(); as error) {
@@ -143,32 +187,44 @@
       <!-- Personal details: only the ones the selected template renders. -->
       <div class="pcard__section">
         <div class="pcard__section-head">
-          <span class="field__label">Personal details</span>
+          <span class="field__label">{{ strings.detailsTitle }}</span>
+          <button type="button" class="pcard__add"
+            [attr.aria-expanded]="detailPickerOpen()"
+            (click)="detailPicker.set(!detailPicker())">
+            {{ detailPickerOpen() ? strings.detailsHide : strings.detailsAdd }}
+          </button>
         </div>
 
         <!-- Always visible, not behind a button that opens a panel.
              The options are few and they are the whole point of this
              section: a separate "Add details" button hid seven one-word
              choices behind a second click, in a panel that looked like a
-             form. A chip row says what you can add and adds it in one go. -->
-        <div class="pcard__chips">
-          @for (key of visibleAvailableDetailKeys(); track key) {
-            <button type="button" class="pcard__chip" (click)="addDetail(key)">
-              <span class="pcard__chip-plus" aria-hidden="true">+</span>
-              <span>{{ detailLabel(key) }}</span>
-            </button>
-          }
-          @if (availableDetailKeys().length > 4) {
-            <button
-              type="button"
-              class="pcard__chip pcard__chip--more"
-              [attr.aria-expanded]="detailsExpanded()"
-              (click)="detailsExpanded.set(!detailsExpanded())">
-              {{ detailsExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
-            </button>
-          }
-        </div>
-        <p class="pcard__picker-note">{{ strings.detailsNote }}</p>
+             form. A chip row says what you can add and adds it in one go.
+
+             They are behind the small Add button once something has been
+             added, though, because the section list below is the main job of
+             this pane and a wall of chips was pushing all eight sections out
+             of sight. What you have added always stays on screen. -->
+        @if (detailPickerOpen()) {
+          <div class="pcard__chips">
+            @for (key of visibleAvailableDetailKeys(); track key) {
+              <button type="button" class="pcard__chip" (click)="addDetail(key)">
+                <span class="pcard__chip-plus" aria-hidden="true">+</span>
+                <span>{{ detailLabel(key) }}</span>
+              </button>
+            }
+            @if (availableDetailKeys().length > 4) {
+              <button
+                type="button"
+                class="pcard__chip pcard__chip--more"
+                [attr.aria-expanded]="detailsExpanded()"
+                (click)="detailsExpanded.set(!detailsExpanded())">
+                {{ detailsExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
+              </button>
+            }
+          </div>
+          <p class="pcard__picker-note">{{ strings.detailsNote }}</p>
+        }
 
         @for (key of shownDetailKeys(); track key) {
           <label class="field">
@@ -233,31 +289,41 @@
       <div class="pcard__section">
         <div class="pcard__section-head">
           <span class="field__label">{{ strings.linksTitle }}</span>
+          <button type="button" class="pcard__add"
+            [attr.aria-expanded]="linkPickerOpen()"
+            (click)="linkPicker.set(!linkPicker())">
+            {{ linkPickerOpen() ? strings.linksHide : strings.linksAdd }}
+          </button>
         </div>
 
         <!-- Same reasoning as the details above. There are more of these, so
              they start short and grow on Show More rather than needing a
-             search box inside a panel. -->
-        <div class="pcard__chips">
-          @for (type of filteredLinkTypes(); track type.id) {
-            <button type="button" class="pcard__chip" (click)="addLink(type.id)">
-              <span class="pcard__chip-plus" aria-hidden="true">+</span>
-              <span>{{ type.label }}</span>
-            </button>
-          }
-          @if (!filteredLinkTypes().length) {
-            <p class="hint">{{ strings.linksSearchEmpty }}</p>
-          }
-          @if (linksExpanded() || linkSearch()) {
-            <button
-              type="button"
-              class="pcard__chip pcard__chip--more"
-              [attr.aria-expanded]="linksExpanded()"
-              (click)="linksExpanded.set(!linksExpanded())">
-              {{ linksExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
-            </button>
-          }
-        </div>
+             search box inside a panel. And they only appear when you are
+             adding: thirteen link buttons sat permanently between your contact
+             details and the section list, taller than everything else in the
+             pane combined. The links you have added always stay on screen. -->
+        @if (linkPickerOpen()) {
+          <div class="pcard__chips">
+            @for (type of filteredLinkTypes(); track type.id) {
+              <button type="button" class="pcard__chip" (click)="addLink(type.id)">
+                <span class="pcard__chip-plus" aria-hidden="true">+</span>
+                <span>{{ type.label }}</span>
+              </button>
+            }
+            @if (!filteredLinkTypes().length) {
+              <p class="hint">{{ strings.linksSearchEmpty }}</p>
+            }
+            @if (linksExpanded() || linkSearch()) {
+              <button
+                type="button"
+                class="pcard__chip pcard__chip--more"
+                [attr.aria-expanded]="linksExpanded()"
+                (click)="linksExpanded.set(!linksExpanded())">
+                {{ linksExpanded() ? strings.detailsShowLess : strings.detailsShowMore }}
+              </button>
+            }
+          </div>
+        }
 
         @for (link of links(); track $index; let i = $index) {
           <div class="pcard__link-row" [class.pcard__link-row--hidden]="i >= linkMax()">
@@ -279,33 +345,37 @@
                 [ngModel]="link.value"
                 (ngModelChange)="setLinkValue(i, $event)"
                 (blur)="commitLinkValue(i)" />
-              <input
-                class="field__input pcard__link-label"
-                type="text"
-                [placeholder]="strings.linksLabelPlaceholder"
-                [ngModel]="link.label"
-                (ngModelChange)="setLinkLabel(i, $event)" />
+              @if (link.label || link.type === 'custom' || link.type === 'website') {
+                <input
+                  class="field__input pcard__link-label"
+                  type="text"
+                  [placeholder]="strings.linksLabelPlaceholder"
+                  [ngModel]="link.label"
+                  (ngModelChange)="setLinkLabel(i, $event)" />
+              }
               @if (linkError(i); as error) {
                 <span class="field-error">{{ error }}</span>
               }
             </span>
             <span class="pcard__link-actions">
-              <button
-                type="button"
-                class="btn btn--ghost btn--icon btn--sm"
-                [disabled]="i === 0"
-                [attr.aria-label]="strings.linksMoveUp + ' ' + linkTypeOf(link).label"
-                (click)="moveLink(i, -1)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
-              </button>
-              <button
-                type="button"
-                class="btn btn--ghost btn--icon btn--sm"
-                [disabled]="i === links().length - 1"
-                [attr.aria-label]="strings.linksMoveDown + ' ' + linkTypeOf(link).label"
-                (click)="moveLink(i, 1)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-              </button>
+              @if (links().length > 1) {
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--icon btn--sm"
+                  [disabled]="i === 0"
+                  [attr.aria-label]="strings.linksMoveUp + ' ' + linkTypeOf(link).label"
+                  (click)="moveLink(i, -1)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--icon btn--sm"
+                  [disabled]="i === links().length - 1"
+                  [attr.aria-label]="strings.linksMoveDown + ' ' + linkTypeOf(link).label"
+                  (click)="moveLink(i, 1)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+              }
               <button
                 type="button"
                 class="btn btn--ghost btn--danger btn--icon btn--sm"
@@ -320,14 +390,10 @@
           </div>
         }
 
-        @if (links().length) {
-          <p class="hint">{{ strings.linksUsing(links().length, linkMax()) }}</p>
-          @if (hiddenLinkCount()) {
-            <p class="hint hint--warning">{{ strings.linksOverflow(linkMax()) }}</p>
-          }
+        @if (links().length && hiddenLinkCount()) {
+          <p class="hint hint--warning">{{ strings.linksOverflow(linkMax()) }}</p>
         }
       </div>
     </div>
   }
 </article>
-

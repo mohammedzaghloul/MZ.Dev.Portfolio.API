@@ -1,17 +1,29 @@
+import { environment } from '../../../../environments/environment';
+
 /**
- * Client-side photo preparation.
- *
- * The photo never enters the CV document as bytes: it is uploaded as a file
- * and the document keeps only the returned URL. Everything that could make
- * the file large or leak metadata happens here, in the browser:
- *
- * - the image is drawn through a canvas, which re-encodes the pixels and so
- *   strips every EXIF tag (camera, GPS, device) whether or not the browser
- *   applied the orientation on the way in;
- * - the output is capped at 600x600, which is far more than a contact photo
- *   needs and keeps the upload small;
- * - the output is WebP when the browser can encode it, JPEG otherwise.
+ * Resolves a photo URL stored in the CV into a browser-loadable image source.
+ * Handles data URLs, full URLs (http/https), blob URLs, relative backend uploads (/uploads/...),
+ * and relative frontend assets (/assets/..., /walaa_photo.jpeg).
  */
+export function resolvePhotoUrl(url?: string | null): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('blob:') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://')
+  ) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/uploads/')) {
+    const api = environment.apiUrl || '';
+    const host = api.replace(/\/api\/?$/, '');
+    return `${host}${trimmed}`;
+  }
+  return trimmed;
+}
+
 
 /** The largest photo the editor accepts, before any processing. */
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;

@@ -23,7 +23,6 @@ namespace Link.Dev.Profolie.BLL.Dto.ExperienceDto
         [MaxLength(2000)]
         public string? Description { get; set; }
 
-        [Required]
-        public string UserId { get; set; } = null!;
+        public string? UserId { get; set; }
     }
 }

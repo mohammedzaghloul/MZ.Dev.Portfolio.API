@@ -309,3 +309,15 @@
     display: none !important;
   }
 }
+
+/* ── Marketing pages keep the document's base size ──
+   The 4-tier block above shrinks `html` to 13px on phones for the dashboard
+   shell. The public site is a reading page, so that zoomed it down to ~12px
+   body text. :has() scopes the reset to pages that mount the marketing site. */
+html:has(app-public-site) {
+  font-size: 16px !important;
+}
+
+body:has(app-public-site) {
+  font-size: 1rem !important;
+}

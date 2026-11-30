@@ -2,18 +2,18 @@ import { Type } from '@angular/core';
 import { CvTemplateClassicComponent } from './classic/cv-template-classic.component';
 import { CvTemplateSidePanelComponent } from './side-panel/cv-template-side-panel.component';
 import { CvTemplateTimelineComponent } from './timeline/cv-template-timeline.component';
+import { CvTemplateExecutiveComponent } from './executive/cv-template-executive.component';
 import { CvTemplateFixturePhotoComponent } from './fixture-photo/cv-template-fixture-photo.component';
 import { CvTemplateFixturePlainComponent } from './fixture-plain/cv-template-fixture-plain.component';
 import { FIXTURE_PHOTO_ID, FIXTURE_PLAIN_ID } from '../../models/template-manifest';
 
 /**
- * The three template slots the builder ships with.
+ * The four template slots the builder ships with.
  *
  * The ids are a stable contract — they are written onto saved CVs — so a slot is
- * never renamed or reused for a different design. `template2` and `template3`
- * were reserved from day one and are now filled: `Side Panel` and `Timeline`.
+ * never renamed or reused for a different design.
  */
-export const TEMPLATE_IDS = ['classic', 'template2', 'template3'] as const;
+export const TEMPLATE_IDS = ['classic', 'template2', 'template3', 'template4'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export interface TemplateInfo {
@@ -26,16 +26,20 @@ export interface TemplateInfo {
 /** Gallery copy for every slot. Kept next to the registry so it stays in sync. */
 export const TEMPLATE_INFO: Record<string, TemplateInfo> = {
   classic: {
-    name: 'Classic CV',
-    description: 'Professional two-column layout with clean typography'
+    name: 'Classic ATS',
+    description: 'ATS-optimized professional layout with authoritative header & clean typography'
   },
   template2: {
-    name: 'Side Panel',
-    description: 'Accent sidebar, skills as chips, dates in their own column'
+    name: 'Atlantic Blue',
+    description: 'Deep navy accent sidebar, skills chips, dates in own column'
   },
   template3: {
-    name: 'Timeline',
-    description: 'Header band and a vertical experience rail you can scan'
+    name: 'Mercury Flow',
+    description: 'Header band and a vertical experience timeline rail'
+  },
+  template4: {
+    name: 'Executive Bar',
+    description: 'Photo header, shaded section bars, split date column & grid skills'
   }
 };
 
@@ -53,7 +57,8 @@ export const TEMPLATE_INFO: Record<string, TemplateInfo> = {
 export const CV_TEMPLATES: Record<string, Type<unknown> | null> = {
   classic: CvTemplateClassicComponent,
   template2: CvTemplateSidePanelComponent,
-  template3: CvTemplateTimelineComponent
+  template3: CvTemplateTimelineComponent,
+  template4: CvTemplateExecutiveComponent
 };
 
 let fixturesRegistered = false;

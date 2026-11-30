@@ -26,7 +26,6 @@ namespace Link.Dev.Profolie.BLL.Services
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ITokenService                  _tokenService;
         private readonly IUnitOfWork                    _unitOfWork;
-        private readonly ISMSService                    _smsService;
         private readonly IEmailSender                   _emailSender;
         private readonly IMemoryCache                   _cache;
         private readonly ISiteSettingService           _siteSettings;
@@ -39,7 +38,6 @@ namespace Link.Dev.Profolie.BLL.Services
             SignInManager<ApplicationUser> signInManager,
             ITokenService                  tokenService,
             IUnitOfWork                    unitOfWork,
-            ISMSService                    smsService,
             IEmailSender                   emailSender,
             IMemoryCache                   cache,
             ISiteSettingService            siteSettings,
@@ -51,7 +49,6 @@ namespace Link.Dev.Profolie.BLL.Services
             _signInManager  = signInManager;
             _tokenService   = tokenService;
             _unitOfWork     = unitOfWork;
-            _smsService     = smsService;
             _emailSender    = emailSender;
             _cache          = cache;
             _siteSettings   = siteSettings;
@@ -117,22 +114,18 @@ namespace Link.Dev.Profolie.BLL.Services
             (email ?? string.Empty).Trim().ToLowerInvariant();
 
         /// <summary>
-        /// Phone numbers reach this service with a country code, spaces, dashes and
-        /// (from Twilio) an optional "whatsapp:" prefix. All of those spellings
-        /// denote the same number, so they must collapse to one key.
+        /// Phone numbers reach this service with a country code, spaces and dashes.
+        /// They are stored in one normalised form so lookups cannot miss a number.
         /// </summary>
         private static string NormalizePhone(string? phone)
         {
             var value = (phone ?? string.Empty).Trim();
 
-            if (value.StartsWith("whatsapp:", StringComparison.OrdinalIgnoreCase))
-                value = value["whatsapp:".Length..];
-
             return value.TrimStart('+').Replace(" ", string.Empty).Replace("-", string.Empty);
         }
 
         private static string LoginOtpKey(string email)       => $"otp:login:{NormalizeEmail(email)}";
-        private static string RegisterOtpKey(string phone)    => $"otp:register:{NormalizePhone(phone)}";
+        private static string RegisterOtpKey(string email)    => $"otp:register:{NormalizeEmail(email)}";
 
         /// <summary>
         /// Describes what the user must do next, based on the admin-selected channel
@@ -154,8 +147,8 @@ namespace Link.Dev.Profolie.BLL.Services
                 VerificationMethod.Both => BuildBothMessage(otpDelivered, emailDelivered),
 
                 _ => otpDelivered
-                    ? $"{baseText} An OTP was sent to your WhatsApp to verify your phone number."
-                    : $"{baseText} We could not send the WhatsApp OTP, so use 'Resend OTP' or contact support to verify your phone number."
+                    ? $"{baseText} A 6-digit code was emailed to you to verify your address."
+                    : $"{baseText} We could not send the verification code email, so use 'Resend code' or contact support."
             };
         }
 
@@ -164,14 +157,14 @@ namespace Link.Dev.Profolie.BLL.Services
             var baseText = "Registration successful.";
 
             if (otpDelivered && emailDelivered)
-                return $"{baseText} We sent a WhatsApp OTP and a verification email; both are required to activate your account.";
+                return $"{baseText} We sent a 6-digit code and a verification link to your email; both are required to activate your account.";
 
             if (!otpDelivered && !emailDelivered)
-                return $"{baseText} Neither the WhatsApp OTP nor the verification email could be sent. Please contact support.";
+                return $"{baseText} Neither the verification code nor the verification link email could be sent. Please contact support.";
 
             return otpDelivered
-                ? $"{baseText} The verification email could not be sent. Your WhatsApp OTP was delivered and is still required."
-                : $"{baseText} The WhatsApp OTP could not be sent. Your verification email was delivered and is still required.";
+                ? $"{baseText} The verification link email could not be sent. Your 6-digit email code was delivered and is still required."
+                : $"{baseText} The verification code email could not be sent. Your verification link was delivered and is still required.";
         }
 
         /// <summary>
@@ -179,16 +172,16 @@ namespace Link.Dev.Profolie.BLL.Services
         /// flow. Returns false when the message could not be sent so callers can adjust
         /// the message they return instead of reporting a misleading failure.
         /// </summary>
-        private async Task<bool> TrySendOtpAsync(string phoneNumber, string otp)
+        private async Task<bool> TrySendOtpAsync(string email, string otp)
         {
             try
             {
-                await _smsService.SendOtpAsync(phoneNumber, otp);
+                await _emailSender.SendOtpAsync(email, otp);
                 return true;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"OTP delivery to {phoneNumber} failed: {ex.Message}");
+                Console.WriteLine($"OTP email delivery to {email} failed: {ex.Message}");
                 return false;
             }
         }
@@ -246,19 +239,20 @@ namespace Link.Dev.Profolie.BLL.Services
                 if (!result.Succeeded)
                     return Fail<LoginDto>("Invalid email or password.");
 
-                //  The WhatsApp OTP is the only second factor login can send. When the SMS
-                //  channel is not configured the code could never arrive, so demanding it
-                //  would strand every valid credential — degrade to plain password login.
-                if (!_smsService.IsConfigured)
+                //  The 6-digit email code is the only second factor login can send. When
+                //  email delivery is not configured the code could never arrive, so
+                //  demanding it would strand every valid credential — degrade to plain
+                //  password login instead.
+                if (!_emailSender.IsConfigured)
                 {
-                    Console.WriteLine($"Login for {dto.Email} completed without OTP because WhatsApp delivery is not configured.");
+                    Console.WriteLine($"Login for {dto.Email} completed without OTP because email delivery is not configured.");
                     return await IssueTokenForAsync<LoginDto>(
                         user,
-                        "Signed in successfully. WhatsApp verification is temporarily unavailable, so two-step verification was skipped.");
+                        "Signed in successfully. Email verification is temporarily unavailable, so two-step verification was skipped.");
                 }
 
-                if (string.IsNullOrWhiteSpace(user.PhoneNumber))
-                    return Fail<LoginDto>("No phone number associated with this account. Please contact support.");
+                if (string.IsNullOrWhiteSpace(user.Email))
+                    return Fail<LoginDto>("This account has no email address on file. Please contact support.");
 
                 var otp = GenerateOtp();
 
@@ -267,16 +261,16 @@ namespace Link.Dev.Profolie.BLL.Services
                     otp,
                     TimeSpan.FromMinutes(5));
 
-                //  Credentials are valid here; a WhatsApp failure must not mask that as a
+                //  Credentials are valid here; an email failure must not mask that as a
                 //  bad-login error, otherwise the user is told their password is wrong.
-                var otpDelivered = await TrySendOtpAsync(user.PhoneNumber, otp);
+                var otpDelivered = await TrySendOtpAsync(user.Email, otp);
 
                 return new Response<LoginDto>
                 {
                     IsSuccess = true,
                     Message   = otpDelivered
-                        ? "OTP sent to your WhatsApp. It expires in 5 minutes."
-                        : "We could not send the OTP to your WhatsApp right now. Please try again in a moment."
+                        ? $"A 6-digit verification code was sent to {user.Email}. It expires in 5 minutes."
+                        : "We could not send the verification email right now. Please try again in a moment."
                 };
             }
             catch (Exception ex)
@@ -344,30 +338,27 @@ namespace Link.Dev.Profolie.BLL.Services
         {
             try
             {
+                // The admin switch closes self-registration without touching the
+                // accounts that already exist — existing users still sign in.
+                if (!await _siteSettings.GetAllowRegistrationAsync())
+                    return new Response<RegisterDto>
+                    {
+                        IsSuccess = false,
+                        Message   = "Registration is closed right now. Please sign in with an existing account."
+                    };
+
                 // Normalise before anything is persisted so the account is stored in
                 // the same form every lookup will use.
                 var email        = NormalizeEmail(dto.Email);
                 var phoneNumber  = NormalizePhone(dto.PhoneNumber);
                 var userName     = dto.UserName?.Trim() ?? string.Empty;
 
-                //  The verification channel must be known before the account is created:
-                //  when the admin requires phone verification but no number was supplied,
-                //  the OTP could never be sent and the flow below would silently fall
-                //  through to issuing a ready-to-use token — registering a completely
-                //  unverified account. Reject the request instead.
+                //  The verification channel must be known before the account is created,
+                //  because the 6-digit code is emailed to the address on the new account.
                 var method = await _siteSettings.GetVerificationMethodAsync();
-                var smsConfigured = _smsService.IsConfigured;
+                var otpConfigured = _emailSender.IsConfigured;
 
-                var wantsPhone = method is VerificationMethod.PhoneOtp or VerificationMethod.Both;
-
-                if (wantsPhone && smsConfigured && string.IsNullOrWhiteSpace(phoneNumber))
-                {
-                    return new Response<RegisterDto>
-                    {
-                        IsSuccess = false,
-                        Message   = "A phone number is required to register, because this site verifies new accounts by WhatsApp OTP."
-                    };
-                }
+                var wantsOtp = method is VerificationMethod.PhoneOtp or VerificationMethod.Both;
 
                 var user = new ApplicationUser
                 {
@@ -406,39 +397,36 @@ namespace Link.Dev.Profolie.BLL.Services
                 //  channel that is enabled but cannot actually deliver anything must not
                 //  gate the account — demanding verification through it strands every new
                 //  user. Mark it confirmed instead and degrade to plain registration.
-                //  `method`, `smsConfigured` and `wantsPhone` were resolved above,
+                //  `method`, `otpConfigured` and `wantsOtp` were resolved above,
                 //  before the account was created.
                 var emailConfigured = _emailSender.IsConfigured;
 
                 var wantsEmail = method is VerificationMethod.EmailLink or VerificationMethod.Both;
 
-                var autoConfirmedPhone = wantsPhone && !smsConfigured;
+                var autoConfirmedOtp   = wantsOtp && !otpConfigured;
                 var autoConfirmedEmail = wantsEmail && !emailConfigured;
 
-                if (autoConfirmedPhone)
-                    user.PhoneNumberConfirmed = true;
-
-                if (autoConfirmedEmail)
+                if (autoConfirmedOtp || autoConfirmedEmail)
                     user.EmailConfirmed = true;
 
-                if (autoConfirmedPhone || autoConfirmedEmail)
+                if (autoConfirmedOtp || autoConfirmedEmail)
                     await _userManager.UpdateAsync(user);
 
                 var otpDelivered   = false;
                 var emailDelivered = false;
 
-                if (wantsPhone && smsConfigured)
+                if (wantsOtp && otpConfigured)
                 {
                     var otp = GenerateOtp();
 
                     _cache.Set(
-                        RegisterOtpKey(phoneNumber),
+                        RegisterOtpKey(email),
                         otp,
                         TimeSpan.FromMinutes(5));
 
-                    //  The account already exists at this point, so a WhatsApp delivery failure must
-                    //  not be reported as a failed registration. Log it and continue.
-                    otpDelivered = await TrySendOtpAsync(phoneNumber, otp);
+                    //  The account already exists at this point, so an email delivery failure
+                    //  must not be reported as a failed registration. Log it and continue.
+                    otpDelivered = await TrySendOtpAsync(email, otp);
                 }
 
                 if (wantsEmail && emailConfigured)
@@ -460,7 +448,7 @@ namespace Link.Dev.Profolie.BLL.Services
                 //  on the verification screen with a code that will never arrive. When
                 //  nothing is pending, return a token so the user lands in the dashboard.
                 var pendingVerification =
-                    (wantsPhone && smsConfigured && otpDelivered) ||
+                    (wantsOtp && otpConfigured && otpDelivered) ||
                     (wantsEmail && emailConfigured && emailDelivered);
 
                 if (pendingVerification)
@@ -469,7 +457,7 @@ namespace Link.Dev.Profolie.BLL.Services
                     // verification so it can show the matching next step.
                     var pending = otpDelivered && emailDelivered
                         ? "both"
-                        : otpDelivered ? "phone" : "email";
+                        : otpDelivered ? "otp" : "email";
 
                     return new Response<RegisterDto>
                     {
@@ -479,7 +467,7 @@ namespace Link.Dev.Profolie.BLL.Services
                     };
                 }
 
-                var readyMessage = (autoConfirmedPhone || autoConfirmedEmail)
+                var readyMessage = (autoConfirmedOtp || autoConfirmedEmail)
                     ? "Your account is ready. Verification delivery is temporarily unavailable, so no verification is required right now."
                     : "Your account is ready.";
 
@@ -616,33 +604,30 @@ namespace Link.Dev.Profolie.BLL.Services
 
         #endregion
 
-        #region Register User  (step 2 — verify phone OTP)
+        #region Register User  (step 2 — verify email OTP)
 
-        public async Task<Response<string>> VerifyPhoneAsync(VerifyOtpDto dto)
+        public async Task<Response<string>> VerifyRegisterOtpAsync(VerifyOtpDto dto)
         {
             try
             {
-                var cacheKey = RegisterOtpKey(dto.PhoneNumber!);
+                var cacheKey = RegisterOtpKey(dto.Email);
 
                 if (!_cache.TryGetValue(cacheKey, out string? cachedOtp) || cachedOtp != dto.Code)
                     return Fail<string>("Invalid or expired OTP.");
 
                 _cache.Remove(cacheKey);
 
-                // Match the same normalised form the number was stored in, otherwise a
-                // "+20..." stored / "whatsapp:+20..." submitted mismatch finds no user.
-                var phone = NormalizePhone(dto.PhoneNumber);
-
-                var user = await _userManager.Users
-                    .FirstOrDefaultAsync<ApplicationUser>(u => u.PhoneNumber == phone);
+                // The code is emailed to the account's own address, so a match here
+                // also proves the user controls that inbox.
+                var user = await _userManager.FindByEmailAsync(NormalizeEmail(dto.Email));
 
                 if (user == null)
                     return Fail<string>("Invalid or expired OTP.");
 
-                user.PhoneNumberConfirmed = true;
+                user.EmailConfirmed = true;
                 await _userManager.UpdateAsync(user);
 
-                // Generate JWT after phone verification
+                // Generate JWT after email verification
                 var role = await ResolvePrimaryRoleAsync(user);
 
                 var token = _tokenService.CreateToken(new CreateTokenFormate
@@ -656,7 +641,7 @@ namespace Link.Dev.Profolie.BLL.Services
                 return new Response<string>
                 {
                     IsSuccess  = true,
-                    Message    = "Phone number verified successfully.",
+                    Message    = "Email verified successfully.",
                     Token      = token.Token,
                     Expiration = token.Expiration,
                     Role       = role
@@ -664,7 +649,7 @@ namespace Link.Dev.Profolie.BLL.Services
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Phone verification failed: {ex}");
+                Console.Error.WriteLine($"Register OTP verification failed: {ex}");
                 return Fail<string>("We could not verify that code. Please request a new one.");
             }
         }
@@ -1081,10 +1066,10 @@ namespace Link.Dev.Profolie.BLL.Services
                 if (user == null)
                     return Fail<LoginDto>("If the account exists, a new OTP has been sent.");
 
-                if (!_smsService.IsConfigured)
+                if (!_emailSender.IsConfigured)
                     return Fail<LoginDto>("If the account exists, a new OTP has been sent.");
 
-                if (string.IsNullOrWhiteSpace(user.PhoneNumber))
+                if (string.IsNullOrWhiteSpace(user.Email))
                     return Fail<LoginDto>("If the account exists, a new OTP has been sent.");
 
                 var otp = GenerateOtp();
@@ -1094,13 +1079,13 @@ namespace Link.Dev.Profolie.BLL.Services
                     otp,
                     TimeSpan.FromMinutes(5));
 
-                var delivered = await TrySendOtpAsync(user.PhoneNumber, otp);
+                var delivered = await TrySendOtpAsync(user.Email, otp);
 
                 return new Response<LoginDto>
                 {
                     IsSuccess = delivered,
                     Message   = delivered
-                        ? "A new OTP was sent to your WhatsApp. It expires in 5 minutes."
+                        ? "A new verification code was emailed to you. It expires in 5 minutes."
                         : "We could not send the OTP right now. Please try again in a moment."
                 };
             }
@@ -1111,43 +1096,40 @@ namespace Link.Dev.Profolie.BLL.Services
             }
         }
 
-        public async Task<Response<string>> ResendRegisterOtpAsync(string phoneNumber)
+        public async Task<Response<string>> ResendRegisterOtpAsync(string email)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(phoneNumber))
-                    return Fail<string>("Phone number is required.");
+                if (string.IsNullOrWhiteSpace(email))
+                    return Fail<string>("Email is required.");
 
-                var phone = NormalizePhone(phoneNumber);
-
-                var user = await _userManager.Users
-                    .FirstOrDefaultAsync<ApplicationUser>(u => u.PhoneNumber == phone);
+                var user = await _userManager.FindByEmailAsync(NormalizeEmail(email));
 
                 // Neutral responses here too — otherwise this endpoint confirms which
-                // phone numbers are registered and which are already verified.
+                // addresses are registered and which are already verified.
                 if (user == null)
                     return Fail<string>("If the account exists, a new OTP has been sent.");
 
-                if (user.PhoneNumberConfirmed)
-                    return Fail<string>("This phone number is already verified. Please log in.");
+                if (user.EmailConfirmed)
+                    return Fail<string>("This email is already verified. Please log in.");
 
-                if (!_smsService.IsConfigured)
-                    return Fail<string>("WhatsApp delivery is not configured on the server, so no OTP can be sent.");
+                if (!_emailSender.IsConfigured)
+                    return Fail<string>("Email delivery is not configured on the server, so no OTP can be sent.");
 
                 var otp = GenerateOtp();
 
                 _cache.Set(
-                    RegisterOtpKey(phone),
+                    RegisterOtpKey(email),
                     otp,
                     TimeSpan.FromMinutes(5));
 
-                var delivered = await TrySendOtpAsync(phone, otp);
+                var delivered = await TrySendOtpAsync(email, otp);
 
                 return new Response<string>
                 {
                     IsSuccess = delivered,
                     Message   = delivered
-                        ? "A new OTP was sent to your WhatsApp. It expires in 5 minutes."
+                        ? "A new verification code was emailed to you. It expires in 5 minutes."
                         : "We could not send the OTP right now. Please try again in a moment."
                 };
             }

@@ -1,13 +1,9 @@
 <div class="gallery cv-builder-root">
-  <!-- Hero header -->
+  <!-- Page Header -->
   <header class="gallery__head">
     <div class="gallery__head-inner">
       <div class="gallery__hero-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-          <path d="M2 17l10 5 10-5"/>
-          <path d="M2 12l10 5 10-5"/>
-        </svg>
+        <i class="fa-solid fa-layer-group"></i>
       </div>
       <div>
         <h1 class="gallery__title">Choose a template</h1>
@@ -18,174 +14,169 @@
     </div>
   </header>
 
+  <!-- ===== FlowCV Filter Bar (Matching Image 1) ===== -->
+  <div class="gallery__filter-bar">
+    <div class="gallery__categories" role="tablist">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'all'"
+        (click)="activeCategory.set('all')">
+        <i class="fa-solid fa-border-all pill-icon"></i>
+        <span>All templates</span>
+      </button>
+
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'simple'"
+        (click)="activeCategory.set('simple')">
+        <i class="fa-solid fa-feather pill-icon"></i>
+        <span>Simple</span>
+      </button>
+
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'modern'"
+        (click)="activeCategory.set('modern')">
+        <i class="fa-solid fa-cube pill-icon"></i>
+        <span>Modern</span>
+      </button>
+
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'creative'"
+        (click)="activeCategory.set('creative')">
+        <i class="fa-solid fa-palette pill-icon"></i>
+        <span>Creative</span>
+      </button>
+    </div>
+
+    <!-- Right: Import Button Pill (Matching Image 1) -->
+    <button
+      type="button"
+      class="btn-import-pill"
+      (click)="importChosen.emit()"
+      title="Upload an existing resume to extract content">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span>Import existing resume</span>
+    </button>
+  </div>
+
+  <!-- ===== FlowCV Template Grid (Matching Image 1) ===== -->
   <ul class="gallery__grid">
-    @for (id of available; track id) {
-      <li class="tile">
-        <!-- The whole card opens the details. A real <button> rather than a
-             click handler on the <li>, so it is focusable and announced. The
-             "Use" buttons below stopPropagation so looking never creates. -->
-        <button
-          type="button"
-          class="tile__open"
-          (click)="openDetails(id)"
-          [attr.aria-label]="'See details of the ' + info[id].name + ' template'">
-          <div class="tile__thumb">
+    @for (id of filteredTemplates(); track id) {
+      <li class="t-card">
+        <!-- Thumbnail preview card -->
+        <div class="t-card__preview" (click)="openDetails(id)">
+          <div class="t-card__sheet">
             <app-cv-thumbnail
               data-testid="cv-thumb"
-              [data]="sample"
-              [design]="design"
+              [data]="sampleFor(id)"
+              [design]="templateDesign(id)"
               [templateId]="id" />
-            <div class="tile__overlay" aria-hidden="true">
-              <span class="tile__use-btn">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/>
-                </svg>
-                See details
-              </span>
-            </div>
           </div>
 
-          <div class="tile__body">
-            <div class="tile__info">
-              <h2 class="tile__name">{{ info[id].name }}</h2>
-              <p class="tile__desc">{{ info[id].description }}</p>
-            </div>
-            <span
-              class="tile__badge"
-              [class.tile__badge--photo]="photoBadge(id) === 'With photo'"
-              [attr.title]="'This template ' + (photoBadge(id) === 'With photo' ? 'renders a photo when you add one' : 'has no photo slot')">
-              {{ photoBadge(id) }}
-            </span>
-          </div>
-        </button>
-
-        <div class="tile__foot">
-          <button type="button" class="btn btn--ghost btn--sm" (click)="openDetails(id)">
-            Details
-          </button>
-          <button type="button" class="btn btn--primary btn--sm" (click)="use(id)">
-            Use template
-          </button>
-        </div>
-      </li>
-    }
-
-    <!-- Import card: bring an existing resume rather than start blank. -->
-    <li class="tile tile--import">
-      <div class="tile__thumb tile__thumb--import" aria-hidden="true">
-        <div class="tile__import-icon">
-          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="48" height="48" rx="10" fill="var(--cv-primary-tint)"/>
-            <path d="M24 14v14m0 0-5-5m5 5 5-5" stroke="var(--cv-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M14 32v3a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-3" stroke="var(--cv-primary)" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <p class="tile__import-label">PDF · DOCX · TXT</p>
-      </div>
-
-      <div class="tile__body">
-        <div class="tile__info">
-          <h2 class="tile__name">Import existing resume</h2>
-          <p class="tile__desc">Upload a file and let AI extract your information — edit what it finds.</p>
-        </div>
-        <button type="button" class="btn btn--secondary tile__btn" (click)="importChosen.emit()">
-          Choose a file
-        </button>
-      </div>
-    </li>
-
-    <!-- Details for the chosen template, straight from its manifest. -->
-    @if (selected(); as t) {
-      <div
-        class="tdetail"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-label]="t.name + ' template details'"
-        (keydown.escape)="closeDetails()"
-        (click)="closeDetails()">
-        <div class="tdetail__panel" (click)="$event.stopPropagation()">
-          <header class="tdetail__head">
-            <h2 class="tdetail__name">{{ t.name }}</h2>
+          <!-- FlowCV Hover Overlay -->
+          <div class="t-card__overlay">
             <button
               type="button"
-              class="tdetail__close"
-              aria-label="Close details"
-              (click)="closeDetails()">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18"/>
-              </svg>
+              class="btn-t-action btn-t-details"
+              (click)="$event.stopPropagation(); openDetails(id)">
+              <i class="fa-solid fa-magnifying-glass-plus"></i>
+              <span>See details</span>
             </button>
-          </header>
-
-          <div class="tdetail__body">
-            <div class="tdetail__preview">
-              <app-cv-thumbnail [data]="sample" [design]="design" [templateId]="t.id" />
-            </div>
-
-            <div class="tdetail__facts">
-              <p class="tdetail__desc">{{ t.description }}</p>
-
-              <dl class="tdetail__list">
-                <dt>Photo</dt>
-                <dd>
-                  <span class="tile__badge" [class.tile__badge--photo]="t.photo !== 'none'">
-                    {{ t.photoBadge }}
-                  </span>
-                </dd>
-
-                <dt>Links</dt>
-                <dd>{{ t.linksMax }} shown on the page</dd>
-
-                <dt>Personal details</dt>
-                <dd>
-                  @if (t.details.length) {
-                    {{ t.details.join(', ') }}
-                  } @else {
-                    Not rendered by this template
-                  }
-                </dd>
-
-                <dt>Sections</dt>
-                <dd>{{ t.sections.length }} available</dd>
-              </dl>
-
-              <p class="hint">
-                Anything this template does not show stays on your CV and comes
-                back if you switch to a template that renders it.
-              </p>
-            </div>
-          </div>
-
-          <footer class="tdetail__foot">
-            <button type="button" class="btn btn--secondary" (click)="closeDetails()">
-              Keep looking
+            <button
+              type="button"
+              class="btn-t-action btn-t-use"
+              (click)="$event.stopPropagation(); use(id)">
+              <i class="fa-solid fa-check"></i>
+              <span>Use template</span>
             </button>
-            <button type="button" class="btn btn--primary" (click)="use(t.id)">
-              Use this template
-            </button>
-          </footer>
-        </div>
-      </div>
-    }
-
-    @for (id of reserved; track id) {
-      <li class="tile tile--reserved">
-        <div class="tile__thumb tile__thumb--empty" aria-hidden="true">
-          <div class="tile__coming-soon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <span>Coming soon</span>
           </div>
         </div>
-        <div class="tile__body">
-          <div class="tile__info">
-            <h2 class="tile__name">{{ info[id].name }}</h2>
-            <p class="tile__desc">{{ info[id].description }}</p>
-          </div>
+
+        <!-- FlowCV Clean Caption Below Card (Matching Image 1) -->
+        <div class="t-card__caption" (click)="openDetails(id)">
+          <span class="t-card__name">{{ templateName(id) }}</span>
         </div>
       </li>
     }
   </ul>
+
+  <!-- ===== FlowCV Details Modal (Matching Image 2) ===== -->
+  @if (selected(); as t) {
+    <div
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="t.name + ' template details'"
+      (keydown.escape)="closeDetails()"
+      (click)="closeDetails()">
+      <div class="modal-dialog" (click)="$event.stopPropagation()">
+        <!-- Close button (top right) -->
+        <button
+          type="button"
+          class="modal-dialog__close"
+          aria-label="Close"
+          (click)="closeDetails()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Two Column Content (Image 2) -->
+        <div class="modal-dialog__content">
+          <!-- Left: Full Resume Preview -->
+          <div class="modal-dialog__preview">
+            <div class="modal-dialog__sheet">
+              <app-cv-thumbnail [data]="sampleFor(t.id)" [design]="templateDesign(t.id)" [templateId]="t.id" />
+            </div>
+          </div>
+
+          <!-- Right: Details, feature checklist, and CTA button -->
+          <div class="modal-dialog__info">
+            <h2 class="modal-dialog__title">{{ t.name }}</h2>
+
+            <p class="modal-dialog__desc">{{ t.description }}</p>
+
+            <ul class="modal-dialog__features">
+              <li>
+                <span class="feature-dot">•</span>
+                <span>100% ATS-Friendly & Scanner Ready</span>
+              </li>
+              <li>
+                <span class="feature-dot">•</span>
+                <span>A4 / US-Letter Size</span>
+              </li>
+              <li>
+                <span class="feature-dot">•</span>
+                <span>Editable Text</span>
+              </li>
+              <li>
+                <span class="feature-dot">•</span>
+                <span>Fully customizable</span>
+              </li>
+              <li>
+                <span class="feature-dot">•</span>
+                <span>Print ready format</span>
+              </li>
+              <li>
+                <span class="feature-dot">•</span>
+                <span>Online resume with shareable link</span>
+              </li>
+            </ul>
+
+            <button
+              type="button"
+              class="btn-modal-use"
+              aria-label="Use template"
+              (click)="use(t.id)">
+              <span>Use this template</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
 </div>

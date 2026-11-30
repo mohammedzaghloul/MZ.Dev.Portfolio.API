@@ -47,8 +47,8 @@ export class AuthService {
     return this.http.post<any>(`${this.baseUrl}/OAuth/Resend-Login-Otp`, { email });
   }
 
-  resendRegisterOtp(phoneNumber: string): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/OAuth/Resend-Register-Otp`, { phoneNumber });
+  resendRegisterOtp(email: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/OAuth/Resend-Register-Otp`, { email });
   }
 
   /**
@@ -93,8 +93,8 @@ export class AuthService {
     return this.http.post<any>(`${this.baseUrl}/OAuth/Register`, dto);
   }
 
-  verifyPhone(dto: { phoneNumber: string; code: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/OAuth/Verify-Phone`, dto).pipe(
+  verifyRegisterOtp(dto: { email: string; code: string }): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/OAuth/Verify-Register-Otp`, dto).pipe(
       tap(res => {
         if (res && res.token) {
           this.saveToken(res.token);

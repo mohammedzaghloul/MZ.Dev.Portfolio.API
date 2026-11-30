@@ -1,4 +1,5 @@
 import type { PersonalDetails } from './template-manifest';
+import { DEFAULT_EXECUTIVE_PHOTO } from './default-person-photo';
 
 /** One link on the resume. `value` is stored normalised; see `cv-links.ts`. */
 export interface CvLink {
@@ -7,9 +8,20 @@ export interface CvLink {
   label?: string;
 }
 
+export type CvPhotoShape = 'circle' | 'square' | 'rounded-square' | 'portrait' | 'rounded-portrait';
+
 /** The profile photo. A URL, not bytes - the image lives in the uploads store. */
 export interface CvPhoto {
   url: string;
+  shape?: CvPhotoShape;
+}
+
+export interface CvCertificate {
+  name: string;
+  issuer?: string;
+  issueDate?: string;
+  url?: string;
+  description?: string;
 }
 
 export interface CvData {
@@ -20,12 +32,13 @@ export interface CvData {
   email: string;
   linkedin: string;
   summary: string;
-  education: { degree: string; school: string; period: string; place: string }[];
+  education: { degree: string; school: string; period: string; startDate?: string; endDate?: string; place: string; description?: string }[];
   languages: { name: string; level: 1 | 2 | 3 | 4 | 5 }[];
   skills: string[];
-  experience: { role: string; company: string; period: string; place: string; bullets: string[] }[];
-  projects: { name: string; company: string; period: string; place: string; bullets: string[] }[];
-  certificates: string[];
+  experience: { role: string; company: string; period: string; startDate?: string; endDate?: string; place: string; bullets: string[]; description?: string; current?: boolean }[];
+  projects: { name: string; company: string; period: string; place: string; bullets: string[]; description?: string; technologies?: string; projectUrl?: string; githubUrl?: string }[];
+  certificates: (string | CvCertificate)[];
+  courses: { title: string; institution: string; period: string; startDate?: string; endDate?: string; place: string; description?: string }[];
 
   /**
    * Additive fields. Every one of them is optional and defaults to empty, so a
@@ -114,4 +127,114 @@ export const SAMPLE_CV: CvData = {
     },
   ],
   certificates: ['Google Analytics Certification', 'HubSpot Inbound Marketing Certification', 'Digital Marketing Leadership Certificate'],
+  courses: [],
 };
+
+export const WALAA_CV: CvData = {
+  fullName: 'Walaa Zakaria Mohamed Noah',
+  title: 'Clinical Pharmacist | Hospital Manager | Quality & Infection Control Supervisor',
+  location: 'El-Dahriya – Sherbin – Dakahlia, Egypt',
+  phone: '+20 11 40935886',
+  email: 'zakriawalaa92@gmail.com',
+  linkedin: '',
+  summary:
+    'Clinical Pharmacist and Healthcare Administration Professional seeking a good opportunity in a reputable healthcare organization where I can use my experience in hospital management, quality supervision, infection control, and pharmacy operations to improve healthcare services and develop my career.',
+  education: [
+    {
+      degree: 'Bachelor of Pharmacy',
+      school: 'Faculty of Pharmacy, October 6 University',
+      period: '2004/09 – 2009/07',
+      startDate: '2004/09',
+      endDate: '2009/07',
+      place: 'Giza, Egypt',
+      description:
+        'Graduated with a Bachelor of Pharmacy from October 6 University in July 2009, with a strong foundation in pharmaceutical sciences and healthcare practice.'
+    }
+  ],
+  languages: [
+    { name: 'Arabic', level: 5 },
+    { name: 'English', level: 3 }
+  ],
+  skills: [
+    'Communication Skills',
+    'Hospital Administration',
+    'Quality Management',
+    'Infection Control',
+    'Clinical Pharmacy',
+    'Patient Safety',
+    'Team Leadership',
+    'Computer Skills: Very good at MS Office',
+    'Attention to Details',
+    'Effective Interpersonal Skills'
+  ],
+  experience: [
+    {
+      role: 'Hospital Manager & Pharmacist',
+      company: 'Arab El Tell Hospital',
+      period: '2018/01 – 2025/12',
+      startDate: '2018/01',
+      endDate: '2025/12',
+      place: 'Abu El Nomros, Giza, Egypt',
+      bullets: []
+    },
+    {
+      role: 'Infection Control Supervisor',
+      company: 'Abu El Nomros Health Administration',
+      period: '2020/01 – 2024/12',
+      startDate: '2020/01',
+      endDate: '2024/12',
+      place: 'Abu El Nomros, Giza, Egypt',
+      bullets: []
+    },
+    {
+      role: 'Quality Supervisor',
+      company: 'Abu El Nomros Health Administration',
+      period: '2013/01 – 2018/12',
+      startDate: '2013/01',
+      endDate: '2018/12',
+      place: 'Abu El Nomros, Giza, Egypt',
+      bullets: []
+    },
+    {
+      role: 'Pharmacy Owner',
+      company: 'Walaa Zakaria Pharmacy',
+      period: 'Present',
+      startDate: 'Present',
+      endDate: '',
+      place: 'Tamooh, Abu El Nomros, Giza, Egypt',
+      bullets: []
+    }
+  ],
+  projects: [],
+  certificates: [],
+  courses: [
+    {
+      title: 'Family Counseling Training Course',
+      institution: 'Giza Health Affairs Directorate',
+      period: '2024/12',
+      startDate: '2024/12',
+      endDate: '',
+      place: 'Giza, Egypt',
+      description:
+        'Training in family counseling principles, communication skills, guidance techniques, and problem-solving approaches.'
+    },
+    {
+      title: 'Hospital Management Training Course',
+      institution: 'Giza Health Affairs Directorate',
+      period: '2021/12',
+      startDate: '2021/12',
+      endDate: '',
+      place: 'Egypt',
+      description:
+        'Training in hospital administration, healthcare operations, service quality, patient safety, and management practices.'
+    }
+  ],
+  photo: {
+    url: DEFAULT_EXECUTIVE_PHOTO,
+    shape: 'circle'
+  },
+  personalDetails: {
+    nationality: 'Egyptian'
+  }
+};
+

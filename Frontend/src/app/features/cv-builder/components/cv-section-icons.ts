@@ -1,4 +1,4 @@
-﻿import {
+import {
   faAlignLeft,
   faArrowDown,
   faArrowUp,
@@ -14,8 +14,10 @@
   faClone,
   faChartColumn,
   faCode,
+  faEnvelope,
   faExpand,
   faEye,
+  faFlag,
   faArrowsUpDown,
   faEyeSlash,
   faFileLines,
@@ -28,8 +30,10 @@
   faHouse,
   faLightbulb,
   faLayerGroup,
+  faLocationDot,
   faNewspaper,
   faPalette,
+  faPhone,
   faTextHeight,
   faTrash,
   faPencil,
@@ -138,4 +142,12 @@ export const CV_DESIGN_ICONS = {
   align: faAlignLeft.icon[4] as string,
   margin: faExpand.icon[4] as string,
   scale: faArrowsUpDown.icon[4] as string
+} as const;
+
+/** Contact icons for the CV preview */
+export const CV_CONTACT_ICONS = {
+  location: faLocationDot.icon[4] as string,
+  phone: faPhone.icon[4] as string,
+  email: faEnvelope.icon[4] as string,
+  flag: faFlag.icon[4] as string
 } as const;

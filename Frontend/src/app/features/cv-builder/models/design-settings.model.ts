@@ -16,6 +16,8 @@ export type CvFontSizeLevel = 'sm' | 'md' | 'lg';
 export type CvSpacingLevel = 'compact' | 'normal' | 'relaxed';
 export type CvIdentitySize = 'compact' | 'normal' | 'large';
 export type CvIdentityWeight = 'regular' | 'medium' | 'bold';
+export const CV_PAPER_COLORS = ['#f6f7fb', '#f7f4ee', '#eef5f7', '#ffffff'] as const;
+export type CvPaperColor = typeof CV_PAPER_COLORS[number];
 
 /** How a section's heading is set: small caps, plain, or plain and bold. */
 export type CvHeadingStyle = 'uppercase' | 'normal' | 'bold';
@@ -28,7 +30,8 @@ export type CvSectionKey =
   | 'skills'
   | 'experience'
   | 'projects'
-  | 'certificates';
+  | 'certificates'
+  | 'courses';
 
 /**
  * One section's departure from the page defaults.
@@ -55,6 +58,8 @@ export type SectionOverrides = Partial<Record<CvSectionKey, SectionOverride>>;
 export interface DesignSettings {
   /** Hex colour applied to the name, headings and heading borders only. */
   accent: string;
+  /** Background colour of the printable CV sheet. */
+  paperColor: CvPaperColor;
   font: CvFontId;
   fontSize: CvFontSizeLevel;
   spacing: CvSpacingLevel;
@@ -106,13 +111,32 @@ export const CV_SPACING_OPTIONS: readonly { id: CvSpacingLevel; label: string; s
   { id: 'relaxed', label: 'Relaxed', scale: '1.2' }
 ];
 
-/** Curated accent palette. Black is the default and reproduces the reference. */
+/** Default accent color per template so templates showcase their signature colors. */
+export function defaultAccentForTemplate(templateId?: string): string {
+  switch (templateId) {
+    case 'template2':
+    case 'side-panel':
+      return '#1a3141'; // Atlantic Blue (FlowCV authentic deep navy)
+    case 'template3':
+    case 'timeline':
+      return '#1e293b'; // Mercury Flow (Dark Slate)
+    case 'template4':
+    case 'executive':
+      return '#000000'; // Executive
+    case 'classic':
+    default:
+      return '#000000'; // CLASSIC CLEAR: 100% black typography & lines
+  }
+}
+
+/** Curated accent palette starting with Classic Black, followed by FlowCV signature tones. */
 export const CV_ACCENT_PALETTE: readonly string[] = [
   '#000000',
+  '#1a3141',
+  '#1e293b',
   '#145d75',
-  '#1f2937',
-  '#7c2d12',
   '#14532d',
+  '#7c2d12',
   '#5b21b6'
 ];
 
@@ -129,7 +153,8 @@ export const CV_SECTION_KEYS: readonly CvSectionKey[] = [
   'skills',
   'experience',
   'projects',
-  'certificates'
+  'certificates',
+  'courses'
 ];
 
 /**
@@ -144,7 +169,8 @@ export const DEFAULT_SECTION_ICONS: Record<CvSectionKey, string> = {
   skills: 'sparkles',
   experience: 'briefcase',
   projects: 'layers',
-  certificates: 'badge'
+  certificates: 'badge',
+  courses: 'books'
 };
 
 export const DEFAULT_SECTION_LABELS: Record<CvSectionKey, string> = {
@@ -154,16 +180,18 @@ export const DEFAULT_SECTION_LABELS: Record<CvSectionKey, string> = {
   skills: 'Skills',
   experience: 'Professional Experience',
   projects: 'Projects',
-  certificates: 'Certificates'
+  certificates: 'Certificates',
+  courses: 'Courses'
 };
 
 /** Sections the reference puts in the narrow left column. */
-export const CV_SIDE_SECTIONS: readonly CvSectionKey[] = ['summary', 'education', 'languages', 'skills'];
+export const CV_SIDE_SECTIONS: readonly CvSectionKey[] = ['summary', 'education', 'languages', 'skills', 'courses'];
 /** Sections the reference puts in the wide right column. */
 export const CV_MAIN_SECTIONS: readonly CvSectionKey[] = ['experience', 'projects', 'certificates'];
 
 export const DEFAULT_DESIGN: DesignSettings = {
   accent: '#000000',
+  paperColor: '#f6f7fb',
   font: 'source-sans',
   fontSize: 'md',
   spacing: 'normal',
@@ -223,6 +251,7 @@ export function normalizeDesign(input: unknown): DesignSettings {
 
   return {
     accent: /^#[0-9a-f]{3,8}$/i.test((raw.accent ?? '').toString()) ? raw.accent! : DEFAULT_DESIGN.accent,
+    paperColor: CV_PAPER_COLORS.includes(raw.paperColor as CvPaperColor) ? raw.paperColor as CvPaperColor : DEFAULT_DESIGN.paperColor,
     font: CV_FONT_OPTIONS.some((font) => font.id === raw.font) ? raw.font! : DEFAULT_DESIGN.font,
     fontSize: CV_FONT_SIZE_OPTIONS.some((option) => option.id === raw.fontSize)
       ? raw.fontSize!

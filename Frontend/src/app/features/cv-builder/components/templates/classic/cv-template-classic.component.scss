@@ -1,16 +1,10 @@
 /*
- * The reference layout, with the design knobs exposed as CSS custom properties.
- *
- * Rule 5: with `DEFAULT_DESIGN` every `var()` below resolves to exactly the
- * value hard-coded in the reference, so an untouched CV renders identically.
- * The accent deliberately reaches only the name, the section headings and their
- * borders — body copy, contact glyphs and the language dots stay black.
- *
- * `:where()` on the reset is load-bearing. Angular's emulated encapsulation
- * rewrites `.page *` into `.page[_ng] *[_ng]`, which outranks every single-class
- * rule below it and collapses the whole page's spacing. `:where()` contributes
- * no specificity, so the reset ties with the rules that follow and loses to
- * them, exactly as the reference behaved.
+ * Classic ATS Reference Layout:
+ * - Direct match to the reference design
+ * - Two-column layout on pure white background
+ * - Left column: Name, Title, Contact, Summary, Education, Languages (with dots), Skills (with bullets)
+ * - Right column: Professional Experience, Projects, Certificates (with bullets)
+ * - Section headings with solid glyph icons and thin underline rule
  */
 :host { display: block; }
 
@@ -25,114 +19,193 @@
   width: 794px;
   height: 1123px;
   box-sizing: border-box;
-  padding: 36px 34px;
+  padding: 34px 34px;
   display: grid;
-  grid-template-columns: 250px 1fr;
-  column-gap: 26px;
-  background: #fff;
-  color: #000;
+  grid-template-columns: 245px 1fr;
+  column-gap: 28px;
+  background: var(--paper, #ffffff);
+  color: #000000;
   font-family: var(--font, 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif);
-  font-size: var(--fs, 11.5px);
+  font-size: var(--fs, 11px);
   line-height: 1.35;
   transform: scale(var(--s));
   transform-origin: top left;
   overflow: hidden;
-  /* Set by the editor's preview pane only. Printed and exported sheets keep the
-     flat, shadowless edge the reference has. */
   box-shadow: var(--cv-page-shadow, none);
 
   :where(*) { box-sizing: border-box; margin: 0; padding: 0; }
 }
 
-/*
-  The app's global stylesheet sets a display face on every h1-h4. The CV page is
-  printed on white paper with one typeface, so the headings take the template's
-  own font from `.page` — otherwise every heading in the preview renders in the
-  site's UI font and the preview stops matching the exported PDF.
-*/
 .name,
 .sec {
   font-family: inherit;
 }
 
-/* Per-section overrides.
-
-   Each section is wrapped in a `.block` carrying that section's accent, size,
-   spacing and heading style; every rule below reads from it. `display: contents`
-   means the wrapper adds no box, so the layout is exactly what it was, while
-   custom properties and font-size still cascade through it.
-
-   Every `--sec-*` falls back to the page-level `--*`, which is what keeps an
-   untouched CV rendering identically to the reference. */
 .block {
   display: contents;
-  font-size: var(--sec-fs, var(--fs, 11.5px));
+  font-size: var(--sec-fs, var(--fs, 11px));
 }
-
-.sec {
-  color: var(--sec-accent, var(--accent, #000));
-}
-
-/* A data attribute, not a custom property: a variable cannot choose between
-   `uppercase` and `none` by itself. */
-.block[data-heading='normal'] .sec,
-.block[data-heading='bold'] .sec { text-transform: none; }
-.block[data-heading='bold'] .sec { font-weight: 800; }
 
 .name {
-  font-size: var(--name-size, 29px);
-  font-weight: var(--name-weight, 700);
-  line-height: 1.1;
-  color: var(--accent, #000);
+  font-size: var(--name-size, 26px);
+  font-weight: var(--name-weight, 800);
+  line-height: 1.15;
+  color: var(--accent, #000000);
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
 }
 
-.job { font-size: var(--title-size, 21px); font-weight: var(--title-weight, 600); margin: 4px 0 16px; }
+.job {
+  font-size: var(--title-size, 17px);
+  font-weight: var(--title-weight, 400);
+  line-height: 1.25;
+  color: #000000;
+  margin-bottom: 14px;
+}
 
 .contact {
   list-style: none;
   margin-bottom: calc(18px * var(--gap, 1));
+  padding: 0;
+
   li {
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin-bottom: calc(7px * var(--gap, 1));
+    gap: 8px;
+    font-size: 11px;
+    color: #000000;
+    margin-bottom: calc(6px * var(--gap, 1));
     word-break: break-word;
   }
-  svg { width: 14px; height: 14px; flex: none; fill: #000; }
+  svg {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    fill: currentColor;
+    color: #000000;
+  }
 }
 
 .sec {
-  font-size: 1.3em;
+  display: flex;
+  align-items: center;
+  gap: 6.5px;
+  font-size: 13.5px;
   font-weight: 700;
   padding-bottom: 3px;
   margin: calc(16px * var(--sec-gap, var(--gap, 1))) 0 calc(8px * var(--sec-gap, var(--gap, 1)));
-  border-bottom: 1.5px solid var(--sec-accent, var(--accent, #000));
-  color: var(--sec-accent, var(--accent, #000));
+  border-bottom: 1px solid var(--sec-accent, var(--accent, #000000));
+  color: var(--sec-accent, var(--accent, #000000));
+
   &.first { margin-top: 0; }
+
+  .sec-icon {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    fill: currentColor;
+    color: var(--sec-accent, var(--accent, #000000));
+  }
 }
 
-.item { margin-bottom: calc(10px * var(--sec-gap, var(--gap, 1))); }
-.b { font-weight: 700; }
+.block[data-heading='normal'] .sec,
+.block[data-heading='bold'] .sec { text-transform: none; }
+.block[data-heading='bold'] .sec { font-weight: 800; }
+
+.summary {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #000000;
+  margin: 0;
+}
+
+.item {
+  margin-bottom: calc(10px * var(--sec-gap, var(--gap, 1)));
+  line-height: 1.35;
+}
+
+.b {
+  font-weight: 700;
+  font-size: 11.5px;
+  color: #000000;
+}
+
+.main .item .b {
+  font-size: 12px;
+}
 
 .bullets {
   list-style: disc;
-  padding-left: 14px;
-  li { margin-bottom: calc(2px * var(--sec-gap, var(--gap, 1))); }
+  padding-left: 15px;
+  margin: 3px 0 0;
+
+  li {
+    font-size: 10.5px;
+    line-height: 1.42;
+    color: #000000;
+    margin-bottom: calc(2px * var(--sec-gap, var(--gap, 1)));
+    padding-left: 1px;
+  }
 }
-.main .bullets li { padding-left: 2px; }
+
+.side .bullets {
+  li {
+    font-size: 11px;
+    line-height: 1.4;
+    margin-bottom: calc(3px * var(--sec-gap, var(--gap, 1)));
+  }
+}
 
 .lang {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: calc(7px * var(--sec-gap, var(--gap, 1)));
+  font-size: 11px;
+  color: #000000;
 }
+
 .dots {
   display: inline-flex;
   gap: 4px;
+  align-items: center;
+
   i {
-    width: 9px; height: 9px; border-radius: 50%;
-    background: #d9d9d9;
-    &.on { background: #000; }
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d1d5db;
+
+    &.on {
+      background: var(--sec-accent, var(--accent, #000000));
+    }
   }
+}
+
+.project-tech {
+  font-size: 10.5px;
+  color: #334155;
+  margin: 2px 0 3px;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--sec-own-accent, #0284c7);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.project-link:hover {
+  filter: brightness(1.2);
 }

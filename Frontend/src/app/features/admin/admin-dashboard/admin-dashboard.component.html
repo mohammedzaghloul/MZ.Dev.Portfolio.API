@@ -1,0 +1,879 @@
+<div class="admin-shell" dir="rtl">
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" *ngIf="mobileSidebarOpen()" (click)="closeMobileSidebar()"></div>
+
+  <!-- ══════════ DOCKED SIDEBAR (RTL) ══════════ -->
+  <aside class="admin-sidebar" [class.mobile-open]="mobileSidebarOpen()">
+    <div class="sidebar-header">
+      <a routerLink="/admin" class="sidebar-brand" title="لوحة تحكم النظام">
+        <img src="/mz_brand_logo.png" alt="MZ Portfolio Logo" class="brand-logo-img" />
+        <div class="brand-meta">
+          <span class="brand-title">MZ Portfolio</span>
+          <span class="brand-subtitle">لوحة تحكم المسؤول</span>
+        </div>
+      </a>
+      <button class="mobile-close-btn" (click)="closeMobileSidebar()" title="إغلاق القائمة">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-status-wrap">
+      <div class="status-indicator-pill">
+        <span class="status-pulse-dot"></span>
+        <span class="status-text">النظام متصل ونشط</span>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="sidebar-menu">
+      <div class="menu-group-label">لوحة القيادة والمتابعة</div>
+
+      <button class="menu-item" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">
+        <span class="item-icon"><i class="fas fa-chart-pie"></i></span>
+        <span class="item-label">نظرة عامة</span>
+      </button>
+
+      <div class="menu-group-label">إدارة المنصة والبيانات</div>
+
+      <button class="menu-item" [class.active]="activeTab() === 'users'" (click)="setTab('users')">
+        <span class="item-icon"><i class="fas fa-users"></i></span>
+        <span class="item-label">دليل المستخدمين</span>
+        <span class="item-badge" *ngIf="users().length">{{ users().length }}</span>
+      </button>
+
+      <button class="menu-item" [class.active]="activeTab() === 'projects'" (click)="setTab('projects')">
+        <span class="item-icon"><i class="fas fa-folder-tree"></i></span>
+        <span class="item-label">مستودع المشاريع</span>
+        <span class="item-badge" *ngIf="projects().length">{{ projects().length }}</span>
+      </button>
+
+      <button class="menu-item" [class.active]="activeTab() === 'messages'" (click)="setTab('messages')">
+        <span class="item-icon"><i class="fas fa-envelope"></i></span>
+        <span class="item-label">رسائل واستفسارات الزوار</span>
+        <span class="item-badge" *ngIf="messages().length">{{ messages().length }}</span>
+      </button>
+
+      <div class="menu-group-label">النظام والحماية</div>
+
+      <button class="menu-item" [class.active]="activeTab() === 'settings'" (click)="setTab('settings')">
+        <span class="item-icon"><i class="fas fa-shield-alt"></i></span>
+        <span class="item-label">سياسات الأمان والتسجيل</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="admin-profile-card">
+        <div class="profile-avatar">
+          <i class="fas fa-user-shield"></i>
+        </div>
+        <div class="profile-details">
+          <span class="profile-name">مسؤول النظام</span>
+          <span class="profile-role">Admin Access</span>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <a routerLink="/dashboard" class="footer-action-btn" title="الذهاب إلى محفظتي الشخصية">
+          <i class="fas fa-user-circle"></i>
+          <span>محفظتي الشخصية</span>
+        </a>
+        <button class="footer-action-btn logout" (click)="logout()" title="تسجيل الخروج">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>خروج</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════ MAIN CONTENT AREA ══════════ -->
+  <div class="admin-main">
+    <!-- Top Sub-Header Bar -->
+    <header class="main-topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle-btn" (click)="toggleMobileSidebar()" title="فتح القائمة">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="breadcrumb-trail">
+          <span class="breadcrumb-root">لوحة الإدارة</span>
+          <i class="fas fa-chevron-left breadcrumb-separator"></i>
+          <span class="breadcrumb-current">
+            <ng-container [ngSwitch]="activeTab()">
+              <span *ngSwitchCase="'overview'">نظرة عامة على النظام</span>
+              <span *ngSwitchCase="'users'">دليل المستخدمين والصلاحيات</span>
+              <span *ngSwitchCase="'projects'">مستودعات المشاريع للمطورين</span>
+              <span *ngSwitchCase="'messages'">رسائل واستفسارات الزوار</span>
+              <span *ngSwitchCase="'settings'">سياسات الأمان والتسجيل</span>
+            </ng-container>
+          </span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-sm btn-secondary" (click)="loadData()" title="تحديث البيانات">
+          <i class="fas fa-arrows-rotate"></i>
+          <span>تحديث فوري</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Viewport -->
+    <main class="main-content-viewport">
+      <!-- Loading State -->
+      <div *ngIf="loading()" class="state-container">
+        <div class="shimmer-loader">
+          <div class="loader-spinner"></div>
+          <span>جاري مزامنة بيانات النظام...</span>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!loading()">
+
+        <!-- ══════════ TAB 1: OVERVIEW ══════════ -->
+        <section *ngIf="activeTab() === 'overview'" class="tab-pane">
+          <!-- Pane Header -->
+          <div class="pane-header">
+            <div>
+              <h1 class="pane-title">لوحة المتابعة الشاملة</h1>
+              <p class="pane-subtitle">متابعة دقيقة لنشاط المنصة، الحسابات المسجلة، المشاريع المنشورة، ورسائل التواصل الواردة في الوقت الفعلي.</p>
+            </div>
+          </div>
+
+          <!-- Metric Cards Grid (Full width) -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">إجمالي الحسابات</span>
+                <div class="metric-badge primary">
+                  <i class="fas fa-users"></i>
+                </div>
+              </div>
+              <div class="metric-value">{{ stats()?.totalUsers ?? users().length }}</div>
+              <div class="metric-foot">
+                <span class="status-indicator success">{{ stats()?.activeUsers ?? 0 }} نشط</span>
+                <span class="status-indicator muted">· {{ stats()?.inactiveUsers ?? 0 }} معطل</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">المحافظ المفعلة</span>
+                <div class="metric-badge success">
+                  <i class="fas fa-globe"></i>
+                </div>
+              </div>
+              <div class="metric-value">{{ stats()?.activeUsers ?? 0 }}</div>
+              <div class="metric-foot">
+                <span class="trend-text">محافظ عامة معروضة للزوار</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">المشاريع المنشورة</span>
+                <div class="metric-badge info">
+                  <i class="fas fa-diagram-project"></i>
+                </div>
+              </div>
+              <div class="metric-value">{{ stats()?.totalProjects ?? projects().length }}</div>
+              <div class="metric-foot">
+                <span class="trend-text">أعمال ومشاريع مسجلة</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">السير الذاتية (CV)</span>
+                <div class="metric-badge amber">
+                  <i class="fas fa-file-invoice"></i>
+                </div>
+              </div>
+              <div class="metric-value">{{ stats()?.totalCvs ?? 0 }}</div>
+              <div class="metric-foot">
+                <span class="trend-text">ملفات سيرة ذاتية جاهزة</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">رسائل واستفسارات الزوار</span>
+                <div class="metric-badge rose">
+                  <i class="fas fa-paper-plane"></i>
+                </div>
+              </div>
+              <div class="metric-value">{{ stats()?.totalMessages ?? messages().length }}</div>
+              <div class="metric-foot">
+                <span class="trend-text">رسائل تواصل واردة</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Access Banner -->
+          <div class="command-banner">
+            <div class="command-info">
+              <div class="command-icon"><i class="fas fa-sliders"></i></div>
+              <div>
+                <h3>التحكم وإدارة المنصة الشاملة</h3>
+                <p>يمكنك بصفتك مسؤول النظام مراجعة حسابات المطورين، ترقية الصلاحيات، تفعيل أو تعليق الحسابات، وإدارة سياسات التحقق وتأكيد التسجيل.</p>
+              </div>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn-primary" (click)="setTab('users')">
+                <i class="fas fa-user-cog"></i>
+                <span>إدارة المستخدمين</span>
+              </button>
+              <button class="btn btn-secondary" (click)="setTab('settings')">
+                <i class="fas fa-shield-alt"></i>
+                <span>إعدادات الأمان</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Accounts Section -->
+          <div class="data-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">أحدث الحسابات المسجلة</h2>
+                <span class="panel-subtitle">المطورين المسجلين حديثاً في المنصة</span>
+              </div>
+              <button class="btn btn-sm btn-secondary" (click)="setTab('users')">عرض الكل ({{ users().length }}) ←</button>
+            </div>
+
+            <div class="table-frame">
+              <table class="saas-table">
+                <thead>
+                  <tr>
+                    <th>المستخدم</th>
+                    <th>بيانات التواصل</th>
+                    <th>الصلاحية</th>
+                    <th>الحالة</th>
+                    <th>المشاريع</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let u of (stats()?.recentUsers?.length ? stats()?.recentUsers : users().slice(0, 5))">
+                    <td>
+                      <div class="account-cell">
+                        <div class="avatar-box">{{ getUserInitials(u.userName) }}</div>
+                        <div class="account-details">
+                          <span class="account-name">{{ u.userName || 'مستخدم جديد' }}</span>
+                          <span class="account-tagline">{{ u.title || 'صاحب محفظة' }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="contact-stack">
+                        <span class="email-row"><i class="fas fa-envelope"></i> {{ u.email }}</span>
+                        <span class="phone-row" *ngIf="u.phoneNumber"><i class="fas fa-phone"></i> {{ u.phoneNumber }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="role-pill" [class.admin]="u.roles.includes('Admin')">
+                        <i class="fas" [class.fa-shield-halved]="u.roles.includes('Admin')" [class.fa-user]="!u.roles.includes('Admin')"></i>
+                        {{ u.roles.includes('Admin') ? 'مسؤول (Admin)' : 'مطور (Developer)' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="state-badge" [class.active]="u.isActive" [class.inactive]="!u.isActive">
+                        <span class="state-dot"></span>
+                        {{ u.isActive ? 'مفعل' : 'معطل' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="mono-counter">{{ u.projectsCount }}</span>
+                    </td>
+                    <td>
+                      <div class="actions-row">
+                        <button class="icon-action" (click)="toggleUserStatus(u)" [title]="u.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'">
+                          <i class="fas" [class.fa-ban]="u.isActive" [class.fa-check]="!u.isActive"></i>
+                        </button>
+                        <a [routerLink]="['/portfolio', u.id]" target="_blank" class="icon-action" title="معاينة المحفظة العامة">
+                          <i class="fas fa-arrow-up-right-from-square"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ TAB 2: USERS & ACCOUNTS ══════════ -->
+        <section *ngIf="activeTab() === 'users'" class="tab-pane">
+          <div class="pane-header">
+            <div>
+              <h1 class="pane-title">دليل حسابات المستخدمين</h1>
+              <p class="pane-subtitle">البحث، الفلترة، إدارة الصلاحيات وتفعيل أو إيقاف حسابات المطورين المسجلين في المنصة.</p>
+            </div>
+            <div class="pane-actions">
+              <span class="total-tag">الإجمالي: {{ users().length }} مستخدم</span>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <i class="fas fa-search search-ico"></i>
+              <input
+                type="text"
+                placeholder="ابحث بالاسم، البريد الإلكتروني، رقم الهاتف، أو المسمى الوظيفي..."
+                [ngModel]="userSearch()"
+                (ngModelChange)="userSearch.set($event)"
+              />
+              <button *ngIf="userSearch()" class="clear-search-btn" (click)="userSearch.set('')" title="تفريغ البحث">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div class="filter-controls">
+              <div class="select-wrap">
+                <label>الصلاحية:</label>
+                <select [ngModel]="userRoleFilter()" (ngModelChange)="userRoleFilter.set($event)">
+                  <option value="all">كل الصلاحيات ({{ users().length }})</option>
+                  <option value="admin">مسؤولين (Admin)</option>
+                  <option value="user">مطورين (Developer)</option>
+                </select>
+              </div>
+
+              <div class="select-wrap">
+                <label>الحالة:</label>
+                <select [ngModel]="userStatusFilter()" (ngModelChange)="userStatusFilter.set($event)">
+                  <option value="all">كل الحالات</option>
+                  <option value="active">نشط فقط</option>
+                  <option value="inactive">معطل فقط</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Users Data Panel -->
+          <div class="data-panel">
+            <div class="table-frame">
+              <table class="saas-table">
+                <thead>
+                  <tr>
+                    <th>المستخدم</th>
+                    <th>بيانات الاتصال والتأكيد</th>
+                    <th>الصلاحية</th>
+                    <th>حالة الحساب</th>
+                    <th>الإحصائيات</th>
+                    <th>إجراءات التحكم</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let u of filteredUsers()">
+                    <td>
+                      <div class="account-cell">
+                        <div class="avatar-box" [class.admin-box]="u.roles.includes('Admin')">
+                          {{ getUserInitials(u.userName) }}
+                        </div>
+                        <div class="account-details">
+                          <span class="account-name">{{ u.userName || 'مستخدم' }}</span>
+                          <span class="account-tagline">{{ u.title || 'مطور' }}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="contact-stack">
+                        <span class="email-row"><i class="fas fa-envelope"></i> {{ u.email }}</span>
+                        <span class="phone-row" *ngIf="u.phoneNumber"><i class="fas fa-phone"></i> {{ u.phoneNumber }}</span>
+                        <span class="verif-tag" *ngIf="u.emailConfirmed"><i class="fas fa-check-circle"></i> تم تأكيد البريد</span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="role-pill" [class.admin]="u.roles.includes('Admin')">
+                        <i class="fas" [class.fa-shield-halved]="u.roles.includes('Admin')" [class.fa-user]="!u.roles.includes('Admin')"></i>
+                        {{ u.roles.includes('Admin') ? 'مسؤول (Admin)' : 'مطور (Developer)' }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span class="state-badge" [class.active]="u.isActive" [class.inactive]="!u.isActive">
+                        <span class="state-dot"></span>
+                        {{ u.isActive ? 'مفعل' : 'معطل' }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div class="stats-mini-stack">
+                        <span title="مشاهدات المحفظة"><i class="fas fa-eye"></i> {{ u.views }}</span>
+                        <span title="عدد المشاريع"><i class="fas fa-diagram-project"></i> {{ u.projectsCount }}</span>
+                        <span title="عدد السير الذاتية"><i class="fas fa-file-invoice"></i> {{ u.cvsCount }}</span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="actions-row">
+                        <!-- Toggle Status -->
+                        <button
+                          class="icon-action"
+                          [class.active-toggle]="u.isActive"
+                          [class.suspended-toggle]="!u.isActive"
+                          (click)="toggleUserStatus(u)"
+                          [disabled]="actionInProgress() === u.id"
+                          [title]="u.isActive ? 'تعطيل الحساب' : 'إعادة تفعيل الحساب'"
+                        >
+                          <i class="fas" [class.fa-toggle-on]="u.isActive" [class.fa-toggle-off]="!u.isActive"></i>
+                        </button>
+
+                        <!-- Promote / Demote Role -->
+                        <button
+                          class="icon-action"
+                          [class.elevate]="!u.roles.includes('Admin')"
+                          (click)="promptChangeRole(u)"
+                          [disabled]="actionInProgress() === u.id || u.id === authService.userId()"
+                          [title]="u.roles.includes('Admin') ? 'سحب صلاحية الأدمن' : 'ترقية إلى مسؤول (Admin)'"
+                        >
+                          <i class="fas fa-shield-halved"></i>
+                        </button>
+
+                        <!-- View Public Profile -->
+                        <a
+                          [routerLink]="['/portfolio', u.id]"
+                          target="_blank"
+                          class="icon-action"
+                          title="معاينة المحفظة العامة"
+                        >
+                          <i class="fas fa-arrow-up-right-from-square"></i>
+                        </a>
+
+                        <!-- Delete Account -->
+                        <button
+                          class="icon-action danger"
+                          (click)="promptDeleteUser(u)"
+                          [disabled]="actionInProgress() === u.id || u.id === authService.userId()"
+                          title="حذف الحساب نهائياً"
+                        >
+                          <i class="fas fa-trash-can"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="filteredUsers().length === 0">
+                    <td colspan="6" class="empty-state-cell">
+                      <div class="empty-layout">
+                        <i class="fas fa-user-slash"></i>
+                        <p>لا توجد نتائج مطابقة لبحثك الحالي.</p>
+                        <button class="btn btn-sm btn-secondary" (click)="userSearch.set(''); userRoleFilter.set('all'); userStatusFilter.set('all')">
+                          إعادة تعيين الفلاتر
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ TAB 3: PROJECTS REPOSITORY ══════════ -->
+        <section *ngIf="activeTab() === 'projects'" class="tab-pane">
+          <div class="pane-header">
+            <div>
+              <h1 class="pane-title">مستودعات المشاريع</h1>
+              <p class="pane-subtitle">قائمة منظمة بمستودعات وأعمال المطورين، مع إمكانية البحث باسم المشروع أو صاحب المستودع.</p>
+            </div>
+            <div class="pane-actions">
+              <span class="total-tag">الإجمالي: {{ projects().length }} مشروع</span>
+            </div>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <i class="fas fa-search search-ico"></i>
+              <input
+                type="text"
+                placeholder="ابحث باسم المشروع، التقنيات، أو اسم المطور صاحب المستودع..."
+                [ngModel]="projectSearch()"
+                (ngModelChange)="projectSearch.set($event)"
+              />
+              <button *ngIf="projectSearch()" class="clear-search-btn" (click)="projectSearch.set('')" title="تفريغ البحث">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Repositories Grouped By Developer -->
+          <div class="user-repositories-stack">
+            <div class="user-repo-card" *ngFor="let repo of userProjectRepositories()">
+              <!-- Developer Repository Header -->
+              <div class="user-repo-header">
+                <div class="repo-owner-info">
+                  <div class="repo-owner-avatar">
+                    {{ getUserInitials(repo.ownerName) }}
+                  </div>
+                  <div class="repo-owner-meta">
+                    <div class="owner-title-row">
+                      <h3 class="owner-name">{{ repo.ownerName || 'مطور' }}</h3>
+                      <span class="repo-count-badge">
+                        <i class="fas fa-folder-tree"></i>
+                        {{ repo.projects.length }} {{ repo.projects.length === 1 ? 'مشروع' : 'مشاريع' }}
+                      </span>
+                    </div>
+                    <div class="owner-details-row">
+                      <span class="owner-email"><i class="fas fa-envelope"></i> {{ repo.ownerEmail }}</span>
+                      <span class="owner-tagline" *ngIf="repo.userTitle">· {{ repo.userTitle }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="repo-actions">
+                  <a [routerLink]="['/portfolio', repo.userId]" target="_blank" class="btn btn-sm btn-secondary" title="زيارة المحفظة العامة">
+                    <i class="fas fa-arrow-up-right-from-square"></i>
+                    <span>زيارة المحفظة</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Projects Grid for this Developer -->
+              <div class="repo-projects-grid">
+                <div class="saas-card project-entry" *ngFor="let p of repo.projects">
+                  <div class="card-top">
+                    <h4 class="item-title">{{ p.name }}</h4>
+
+                    <button class="icon-action danger" (click)="promptDeleteProject(p)" title="حذف المشروع">
+                      <i class="fas fa-trash-can"></i>
+                    </button>
+                  </div>
+
+                  <div class="card-content">
+                    <p class="item-desc">{{ p.description || 'لا يوجد وصف مضاف لهذا المشروع.' }}</p>
+
+                    <div class="stack-tags" *ngIf="p.techStack">
+                      <span class="tag" *ngFor="let t of p.techStack.split(',')">{{ t.trim() }}</span>
+                    </div>
+                  </div>
+
+                  <div class="card-bottom">
+                    <span class="meta-date"><i class="fas fa-calendar-alt"></i> {{ p.createdOn | date:'yyyy-MM-dd' }}</span>
+
+                    <div class="link-actions">
+                      <a *ngIf="p.link" [href]="p.link" target="_blank" class="link-pill" title="معاينة مباشرة">
+                        <i class="fas fa-arrow-up-right-from-square"></i> معاينة
+                      </a>
+                      <a *ngIf="p.githubLink" [href]="p.githubLink" target="_blank" class="link-pill" title="المستودع البرمجي">
+                        <i class="fab fa-github"></i> كود المصدر
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="userProjectRepositories().length === 0" class="empty-state-cell span-full">
+              <div class="empty-layout">
+                <i class="fas fa-folder-open"></i>
+                <p>لا توجد مستودعات أو مشاريع مطابقة لبحثك.</p>
+                <button class="btn btn-sm btn-secondary" (click)="projectSearch.set('')">
+                  إعادة تعيين البحث
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ TAB 4: VISITOR INQUIRIES ══════════ -->
+        <section *ngIf="activeTab() === 'messages'" class="tab-pane">
+          <div class="pane-header">
+            <div>
+              <h1 class="pane-title">رسائل واستفسارات الزوار</h1>
+              <p class="pane-subtitle">مراجعة رسائل التواصل المرسلة إلى أصحاب المحافظ عبر النماذج العامة في المنصة.</p>
+            </div>
+            <div class="pane-actions">
+              <span class="total-tag">الإجمالي: {{ messages().length }} رسالة</span>
+            </div>
+          </div>
+
+          <div class="search-filter-bar">
+            <div class="search-input-wrap">
+              <i class="fas fa-search search-ico"></i>
+              <input
+                type="text"
+                placeholder="ابحث بالمرسل، المستقبل، موضوع الرسالة، أو المحتوى..."
+                [ngModel]="messageSearch()"
+                (ngModelChange)="messageSearch.set($event)"
+              />
+              <button *ngIf="messageSearch()" class="clear-search-btn" (click)="messageSearch.set('')" title="تفريغ البحث">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="data-panel">
+            <div class="table-frame">
+              <table class="saas-table">
+                <thead>
+                  <tr>
+                    <th>المرسل</th>
+                    <th>المحفظة المستقبلة</th>
+                    <th>موضوع الرسالة</th>
+                    <th>تاريخ الإرسال</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let m of filteredMessages()">
+                    <td>
+                      <div class="sender-stack">
+                        <span class="sender-name">{{ m.name }}</span>
+                        <span class="sender-email">{{ m.email }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="recipient-tag">
+                        <i class="fas fa-user-circle"></i> {{ m.recipientName || 'محفظة عامة' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="subject-line">{{ m.subject }}</span>
+                    </td>
+                    <td>
+                      <span class="time-stamp">{{ m.createdOn | date:'yyyy-MM-dd HH:mm' }}</span>
+                    </td>
+                    <td>
+                      <div class="actions-row">
+                        <button class="icon-action" (click)="viewMessage(m)" title="عرض تفاصيل الرسالة">
+                          <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="icon-action danger" (click)="promptDeleteMessage(m)" title="حذف الرسالة">
+                          <i class="fas fa-trash-can"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="filteredMessages().length === 0">
+                    <td colspan="5" class="empty-state-cell">
+                      <div class="empty-layout">
+                        <i class="fas fa-envelope-open-text"></i>
+                        <p>لا توجد رسائل واردة حتى الآن.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ TAB 5: SECURITY & PLATFORM SETTINGS ══════════ -->
+        <section *ngIf="activeTab() === 'settings'" class="tab-pane">
+          <div class="pane-header">
+            <div>
+              <h1 class="pane-title">سياسات الأمان والتسجيل</h1>
+              <p class="pane-subtitle">تحديد طريقة التحقق من هوية المستخدمين الجدد وهوية البريد الإلكتروني الافتراضية للمنصة.</p>
+            </div>
+          </div>
+
+          <div class="settings-form-layout">
+            <!-- Registration Switch Block -->
+            <div class="config-block">
+              <div class="config-head">
+                <i class="fas fa-door-open"></i>
+                <div>
+                  <h3>فتح باب التسجيل العام</h3>
+                  <p>عند إغلاقه يتوقف إنشاء الحسابات الجديدة تمامًا، ويظل تسجيل الدخول للحسابات الحالية متاحًا.</p>
+                </div>
+              </div>
+
+              <label class="strategy-card" [class.selected]="allowRegistration()">
+                <input
+                  type="checkbox"
+                  [ngModel]="allowRegistration()"
+                  (ngModelChange)="allowRegistration.set($event)"
+                />
+                <div class="strategy-icon">
+                  <i class="fas" [class.fa-lock-open]="allowRegistration()" [class.fa-lock]="!allowRegistration()"></i>
+                </div>
+                <div class="strategy-info">
+                  <span class="strategy-title">{{ allowRegistration() ? 'التسجيل مفتوح' : 'التسجيل مغلق' }}</span>
+                  <span class="strategy-desc">
+                    {{ allowRegistration()
+                        ? 'أي زائر يستطيع إنشاء حساب جديد الآن.'
+                        : 'صفحة التسجيل تعرض رسالة أن التسجيل مغلق، والـ API يرفض أي طلب تسجيل جديد.' }}
+                  </span>
+                </div>
+                <div class="strategy-check"><i class="fas fa-check"></i></div>
+              </label>
+            </div>
+
+            <!-- Auth Pipeline Block -->
+            <div class="config-block">
+              <div class="config-head">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                  <h3>طريقة التحقق من الحسابات الجديدة</h3>
+                  <p>تحدد الخطوة الإلزامية التي يمر بها أي مطور يسجل حساباً جديداً قبل تفعيل حسابه.</p>
+                </div>
+              </div>
+
+              <div class="strategy-selector">
+                <label class="strategy-card" [class.selected]="selectedVerificationMethod() === 'EmailLink'">
+                  <input
+                    type="radio"
+                    name="verifMethod"
+                    value="EmailLink"
+                    [ngModel]="selectedVerificationMethod()"
+                    (ngModelChange)="selectedVerificationMethod.set($event)"
+                  />
+                  <div class="strategy-icon">
+                    <i class="fas fa-envelope"></i>
+                  </div>
+                  <div class="strategy-info">
+                    <span class="strategy-title">رابط تفعيل عبر البريد الإلكتروني (Email Link)</span>
+                    <span class="strategy-desc">إرسال رابط آمن يحتوي رمز تأكيد إلى بريد المستخدم المسجل للنقر والتفعيل الفوري.</span>
+                  </div>
+                  <div class="strategy-check"><i class="fas fa-check"></i></div>
+                </label>
+
+                <label class="strategy-card" [class.selected]="selectedVerificationMethod() === 'PhoneOtp'">
+                  <input
+                    type="radio"
+                    name="verifMethod"
+                    value="PhoneOtp"
+                    [ngModel]="selectedVerificationMethod()"
+                    (ngModelChange)="selectedVerificationMethod.set($event)"
+                  />
+                  <div class="strategy-icon">
+                    <i class="fas fa-envelope-open-text"></i>
+                  </div>
+                  <div class="strategy-info">
+                    <span class="strategy-title">رمز تحقق عبر البريد الإلكتروني (Email OTP)</span>
+                    <span class="strategy-desc">إرسال رمز تحقق سري من 6 أرقام إلى بريد المستخدم الإلكتروني.</span>
+                  </div>
+                  <div class="strategy-check"><i class="fas fa-check"></i></div>
+                </label>
+
+                <label class="strategy-card" [class.selected]="selectedVerificationMethod() === 'Both'">
+                  <input
+                    type="radio"
+                    name="verifMethod"
+                    value="Both"
+                    [ngModel]="selectedVerificationMethod()"
+                    (ngModelChange)="selectedVerificationMethod.set($event)"
+                  />
+                  <div class="strategy-icon">
+                    <i class="fas fa-lock"></i>
+                  </div>
+                  <div class="strategy-info">
+                    <span class="strategy-title">التحقق المزدوج (رمز + رابط عبر البريد الإلكتروني)</span>
+                    <span class="strategy-desc">إلزام المستخدم بتأكيد رمز التحقق ورابط التفعيل المرسلين إلى بريده الإلكتروني.</span>
+                  </div>
+                  <div class="strategy-check"><i class="fas fa-check"></i></div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Mail Identity Block -->
+            <div class="config-block">
+              <div class="config-head">
+                <i class="fas fa-paper-plane"></i>
+                <div>
+                  <h3>البريد الإلكتروني الافتراضي للمرسل (FROM)</h3>
+                  <p>عنوان البريد الإلكتروني الذي تظهر منه رسائل وتأكيدات التسجيل واستعادة كلمة المرور.</p>
+                </div>
+              </div>
+
+              <div class="field-control">
+                <label>عنوان المرسل الافتراضي</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-at"></i>
+                  <input
+                    type="email"
+                    placeholder="noreply@portfolio.com"
+                    [ngModel]="defaultEmail()"
+                    (ngModelChange)="defaultEmail.set($event)"
+                  />
+                </div>
+                <span class="field-help">اتركه فارغاً لاستخدام البريد الافتراضي المكوّن في خادم الاستضافة (appsettings.json).</span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="config-footer">
+              <button
+                class="btn btn-primary"
+                (click)="saveSettings()"
+                [disabled]="savingSettings()"
+              >
+                <i class="fas" [class.fa-check]="!savingSettings()" [class.fa-spinner]="savingSettings()" [class.fa-spin]="savingSettings()"></i>
+                <span>{{ savingSettings() ? 'جاري الحفظ...' : 'حفظ إعدادات الأمان' }}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </ng-container>
+    </main>
+  </div>
+
+  <!-- ══════════ ACTION CONFIRMATION MODAL ══════════ -->
+  <div class="modal-backdrop" *ngIf="modalOpen()" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-top" [class.danger]="modalDanger()">
+        <div class="modal-ico">
+          <i class="fas" [class.fa-triangle-exclamation]="modalDanger()" [class.fa-circle-info]="!modalDanger()"></i>
+        </div>
+        <div>
+          <h3>{{ modalTitle() }}</h3>
+          <p>{{ modalMessage() }}</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="closeModal()">إلغاء</button>
+        <button class="btn" [class.btn-danger]="modalDanger()" [class.btn-primary]="!modalDanger()" (click)="confirmModalAction()">
+          تأكيد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ INQUIRY INSPECT MODAL ══════════ -->
+  <div class="modal-backdrop" *ngIf="selectedMessage()" (click)="closeMessageModal()">
+    <div class="modal-card wide" (click)="$event.stopPropagation()">
+      <div class="modal-top">
+        <div class="modal-ico"><i class="fas fa-envelope-open"></i></div>
+        <div>
+          <h3>تفاصيل الرسالة</h3>
+          <p>بيانات رسالة التواصل الواردة</p>
+        </div>
+      </div>
+      <div class="modal-body" *ngIf="selectedMessage() as msg">
+        <div class="inspect-grid">
+          <div class="inspect-field">
+            <span class="lbl">من:</span>
+            <span class="val">{{ msg.name }} ({{ msg.email }})</span>
+          </div>
+          <div class="inspect-field">
+            <span class="lbl">المستقبل:</span>
+            <span class="val">{{ msg.recipientName || 'المنصة العامة' }}</span>
+          </div>
+          <div class="inspect-field full">
+            <span class="lbl">الموضوع:</span>
+            <span class="val font-semibold">{{ msg.subject }}</span>
+          </div>
+          <div class="inspect-field full">
+            <span class="lbl">التاريخ:</span>
+            <span class="val text-muted">{{ msg.createdOn | date:'yyyy-MM-dd HH:mm' }}</span>
+          </div>
+        </div>
+        <div class="message-quote">
+          {{ msg.message }}
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" (click)="promptDeleteMessage(selectedMessage()!)">
+          <i class="fas fa-trash-can"></i> حذف الرسالة
+        </button>
+        <button class="btn btn-secondary" (click)="closeMessageModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>

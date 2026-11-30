@@ -11,27 +11,29 @@
 
 .entry {
   border: 1px solid var(--cv-border, rgba(255, 255, 255, 0.08));
-  border-radius: var(--cv-radius, 10px);
+  border-radius: 10px;
   background: var(--cv-surface, #0a192f);
-  margin-bottom: var(--cv-space-2, 8px);
+  margin-bottom: 12px;
   transition: all var(--cv-transition, 160ms ease);
+  box-shadow: var(--cv-shadow-card);
 }
 
 .entry:hover {
   border-color: var(--cv-border-strong, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--cv-shadow-card-open);
 }
 
 .entry--open {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: rgba(10, 25, 47, 0.85);
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.4);
+  border-color: var(--cv-primary);
+  background: var(--cv-surface);
+  box-shadow: var(--cv-shadow-card-open);
 }
 
 .entry__head {
   display: flex;
   align-items: center;
   gap: var(--cv-space-2, 8px);
-  padding: 8px 12px;
+  padding: 10px 14px;
 }
 
 .entry__toggle {
@@ -78,8 +80,37 @@
 }
 
 .entry__body {
-  padding: 12px;
+  padding: 16px;
   border-top: 1px solid var(--cv-border, rgba(255, 255, 255, 0.06));
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.field-grid .field {
+  margin-bottom: 0;
+}
+
+.field[data-width="full"],
+.field:not([data-width="half"]) {
+  grid-column: 1 / -1;
+}
+
+.field[data-width="half"] {
+  grid-column: span 1;
+}
+
+@media (max-width: 480px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+  .field[data-width="half"] {
+    grid-column: 1 / -1;
+  }
 }
 
 .field {
@@ -97,6 +128,21 @@
   color: var(--cv-text-muted, #748DA4);
   font-size: var(--cv-fs-xs, 12px);
   font-weight: 600;
+}
+
+.field__label:has(.field__hint) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.field__hint {
+  color: var(--cv-text-muted, #748DA4);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 0.85;
 }
 
 .field__input {
@@ -121,10 +167,11 @@
   border-color: var(--cv-border-strong, rgba(255, 255, 255, 0.2));
 }
 
-.field__input:focus {
+.field__input:focus,
+.field__input:focus-visible {
   border-color: var(--cv-primary);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  outline: none !important;
+  box-shadow: 0 0 0 3px var(--cv-primary-ring, rgba(56, 189, 248, 0.2));
 }
 
 textarea.field__input {
@@ -306,11 +353,6 @@ textarea.field__input {
 .entry__caret svg {
   fill: currentColor;
   stroke: none;
-  transition: transform var(--cv-transition-fast);
-}
-
-.entry__caret svg.is-open {
-  transform: rotate(90deg);
 }
 
 /* Closes the record. Reads as the end of a task rather than another
@@ -341,4 +383,62 @@ textarea.field__input {
 
 .entry__done:hover {
   filter: brightness(1.1);
+}
+
+/* Current Position Pill and Badge */
+.entry__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--cv-radius-pill, 999px);
+  background: var(--cv-primary-tint, rgba(2, 132, 199, 0.15));
+  border: 1px solid var(--cv-primary-ring, rgba(2, 132, 199, 0.3));
+  color: var(--cv-primary, #38bdf8);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-inline-start: 6px;
+}
+
+.field-current-toggle {
+  margin: 6px 0 12px;
+}
+
+.current-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cv-text, #f8fafc);
+  font-size: var(--cv-fs-sm, 13px);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.current-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cv-primary, #0284c7);
+  cursor: pointer;
+}
+
+.field__current-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px dashed var(--cv-primary-ring, rgba(2, 132, 199, 0.4));
+  border-radius: var(--cv-radius-sm, 6px);
+  background: var(--cv-primary-tint, rgba(2, 132, 199, 0.08));
+  color: var(--cv-primary, #38bdf8);
+  font-size: var(--cv-fs-sm, 13px);
+  font-weight: 600;
+}
+
+.current-indicator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cv-success, #10b981);
+  box-shadow: 0 0 6px var(--cv-success, #10b981);
 }

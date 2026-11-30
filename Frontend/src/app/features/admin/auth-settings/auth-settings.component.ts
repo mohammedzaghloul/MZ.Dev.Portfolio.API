@@ -24,9 +24,9 @@ export class AuthSettingsComponent implements OnInit {
   readonly methods: MethodOption[] = [
     {
       value: 'PhoneOtp',
-      label: 'Phone OTP only',
-      description: 'A 6-digit code is sent to the WhatsApp number. No email confirmation is required.',
-      icon: 'fab fa-whatsapp'
+      label: 'Email code only',
+      description: 'A 6-digit code is emailed to the account address. No confirmation link is required.',
+      icon: 'fas fa-envelope-open-text'
     },
     {
       value: 'EmailLink',
@@ -36,8 +36,8 @@ export class AuthSettingsComponent implements OnInit {
     },
     {
       value: 'Both',
-      label: 'Phone OTP and email',
-      description: 'Both are required before the account can be used.',
+      label: 'Email code and link',
+      description: 'Both the emailed code and the verification link are required.',
       icon: 'fas fa-shield-halved'
     }
   ];
@@ -49,12 +49,15 @@ export class AuthSettingsComponent implements OnInit {
 
   selectedMethod: VerificationMethod = 'PhoneOtp';
   defaultEmail = '';
+  /** Preserved as-is: this page does not change the registration switch. */
+  allowRegistration = true;
 
   ngOnInit(): void {
     this.settingsService.load().subscribe({
       next: res => {
         this.selectedMethod = res.verificationMethod;
         this.defaultEmail = res.defaultEmail ?? '';
+        this.allowRegistration = res.allowRegistration !== false;
         this.loading.set(false);
       },
       error: err => {
@@ -75,7 +78,8 @@ export class AuthSettingsComponent implements OnInit {
 
     const payload = {
       verificationMethod: this.selectedMethod,
-      defaultEmail: this.defaultEmail.trim() ? this.defaultEmail.trim() : null
+      defaultEmail: this.defaultEmail.trim() ? this.defaultEmail.trim() : null,
+      allowRegistration: this.allowRegistration
     };
 
     this.settingsService.update(payload).subscribe({
@@ -83,6 +87,7 @@ export class AuthSettingsComponent implements OnInit {
         this.saving.set(false);
         this.selectedMethod = res.verificationMethod;
         this.defaultEmail = res.defaultEmail ?? '';
+        this.allowRegistration = res.allowRegistration !== false;
         this.successMsg.set('Settings saved. New registrations will use this verification method.');
       },
       error: err => {

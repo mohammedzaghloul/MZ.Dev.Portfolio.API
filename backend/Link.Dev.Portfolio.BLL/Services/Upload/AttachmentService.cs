@@ -8,14 +8,6 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
     {
         private readonly List<string> AllowedExtensions = new() { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".pdf" };
         private readonly long MaxFileSize = 5 * 1024 * 1024; // 5MB
-
-        /// <summary>
-        /// The only kinds of upload the API accepts. folderPath used to be an
-        /// arbitrary query string value combined straight into a filesystem path, so
-        /// "..\..\inetpub\wwwroot" — or a rooted "C:\Windows\Temp", which makes
-        /// Path.Combine discard every earlier segment — wrote files anywhere the
-        /// process could reach, and the paired delete endpoint removed them.
-        /// </summary>
         public const string KindAvatars  = "avatars";
         public const string KindProjects = "projects";
         public const string KindResumes  = "resumes";
@@ -28,21 +20,11 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
         {
             KindAvatars, KindProjects, KindResumes, KindUploads, KindVideos
         };
-
-        /// <summary>
-        /// Builds the storage folder for an upload: a known kind plus the owner's id.
-        ///
-        /// Namespacing by owner is what makes DeleteFile safe to expose. Files are
-        /// GUID-named, so without this any authenticated user could pass another
-        /// user's GUID and delete their avatar or résumé.
-        /// </summary>
         private static string BuildFolder(string kind, string? ownerId)
         {
             if (string.IsNullOrWhiteSpace(kind) || !AllowedKinds.Contains(kind))
                 throw new BadRequestException($"Invalid upload kind. Allowed: {string.Join(", ", AllowedKinds)}.");
 
-            // An unowned folder is still confined to its kind, so nothing escapes
-            // wwwroot; it just carries no per-user segment.
             var owner = string.IsNullOrWhiteSpace(ownerId)
                 ? string.Empty
                 : ownerId.Trim().Replace(Path.DirectorySeparatorChar, '_').Replace('/', '_');
@@ -50,10 +32,6 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
             return string.IsNullOrEmpty(owner) ? kind : $"{kind}/{owner}";
         }
 
-        /// <summary>
-        /// Resolves a folder to an absolute path and re-checks containment, so the
-        /// guarantee holds even if the allow-list above is ever relaxed.
-        /// </summary>
         private static string ResolveFolderPath(string folderPath)
         {
             var root = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
@@ -65,10 +43,6 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
             return full;
         }
 
-        /// <summary>
-        /// Rejects any path that carries a directory component, so a stored URL can
-        /// never escape its folder on the way to File.Delete.
-        /// </summary>
         private static string ResolveFileName(string fileName)
         {
             var name = Path.GetFileName(fileName);
@@ -78,12 +52,6 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
 
             return name;
         }
-
-        /// <summary>
-        /// Confirms the bytes match the extension being claimed. Previously the only
-        /// check was the client-supplied name, and every accepted extension is served
-        /// back by the static file middleware.
-        /// </summary>
         private static async Task EnsureContentMatchesAsync(IFormFile file, string extension)
         {
             await using var stream = file.OpenReadStream();
@@ -162,9 +130,7 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
 
         public async Task<string> UpdateFileAsync(IFormFile file, string oldUrl, string kind, string? ownerId = null, List<string>? allowedExtensions = null, long? maxFileSize = null)
         {
-            // Write the replacement before removing the original. The previous order
-            // deleted the old file first, so an upload rejected for type or size left
-            // the record pointing at a file that no longer existed.
+           
             var url = await UploadFileAsync(file, kind, ownerId, allowedExtensions, maxFileSize);
 
             if (!string.IsNullOrEmpty(oldUrl))
@@ -192,7 +158,6 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
             }
             catch (BadRequestException)
             {
-                // A rejected path is a refused request, not a failed cleanup.
                 return false;
             }
             catch
@@ -201,11 +166,6 @@ namespace Link.Dev.Profolie.BLL.Services.Upload
             }
         }
 
-        /// <summary>
-        /// Best-effort cleanup for a URL stored before per-user folders existed. Only
-        /// removes files that sit directly inside a known kind folder; anything with a
-        /// directory component is left alone.
-        /// </summary>
         public bool DeleteStoredUrl(string url)
         {
             if (string.IsNullOrWhiteSpace(url)) return false;

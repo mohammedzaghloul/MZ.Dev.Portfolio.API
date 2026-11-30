@@ -1,5 +1,5 @@
 <div class="project-details" [attr.data-theme]="currentTheme()" [attr.lang]="isArabic() ? 'ar' : 'en'" [attr.dir]="isArabic() ? 'rtl' : 'ltr'">
-  <div class="container" style="max-width: 1200px;">
+  <div class="container">
     <!-- Loading State -->
     <div class="loading" *ngIf="loading()">
       <div class="ld-ring"></div>
@@ -10,80 +10,115 @@
       <h2>{{ text('Project Not Found', 'لم يتم العثور على المشروع') }}</h2>
       <p style="color: var(--text-secondary); margin-bottom: 2rem;">{{ text('This project does not exist or has been deleted.', 'هذا المشروع غير موجود أو تم حذفه.') }}</p>
       <a class="back-btn" [routerLink]="portfolioRoute()">
-        <i class="fas" [ngClass]="isArabic() ? 'fa-arrow-right' : 'fa-arrow-left'"></i> {{ text('Back to Portfolio', 'العودة إلى معرض الأعمال') }}
+        <i class="fas" [ngClass]="isArabic() ? 'fa-arrow-right' : 'fa-arrow-left'"></i>
+        <span>{{ text('Back to Portfolio', 'العودة إلى معرض الأعمال') }}</span>
       </a>
     </div>
 
     <!-- Project Content -->
-    <div *ngIf="project() && !loading()" class="project-content" style="animation: fadeIn 0.5s ease;">
-      <!-- Back Button -->
-      <a class="back-btn" [routerLink]="portfolioRoute()" style="margin-bottom: 0;">
-        <i class="fas" [ngClass]="isArabic() ? 'fa-arrow-right' : 'fa-arrow-left'"></i> {{ text('Back to Portfolio', 'العودة إلى معرض الأعمال') }}
-      </a>
+    <div *ngIf="project() && !loading()" class="project-content">
+      <!-- Top Navigation & Status Bar -->
+      <div class="top-nav-bar">
+        <a class="back-btn" [routerLink]="portfolioRoute()">
+          <i class="fas" [ngClass]="isArabic() ? 'fa-arrow-right' : 'fa-arrow-left'"></i>
+          <span>{{ text('Back to Portfolio', 'العودة إلى معرض الأعمال') }}</span>
+        </a>
+
+        <div class="project-top-status">
+          <span class="status-indicator-pill">
+            <span class="live-dot"></span>
+            <span>{{ text('Verified Project', 'مشروع معتمد ومكتمل') }}</span>
+          </span>
+        </div>
+      </div>
 
       <!-- Hero Section: Title + Gallery -->
       <div class="project-hero">
-        <!-- Left: Title & Info -->
+        <!-- Info Column -->
         <div class="project-info-section">
-          <h1 class="project-title">{{ project().name }}</h1>
+          <h1 class="project-title" dir="auto">{{ getLocalizedProjectName(project().name) }}</h1>
 
           <div class="project-meta">
             <div class="meta-badge" *ngIf="project().startDate || project().endDate">
-              <i class="fas fa-calendar-alt"></i>
+              <i class="far fa-calendar-alt"></i>
               <span>{{ getProjectDateRange(project()) }}</span>
             </div>
             <div class="meta-badge" *ngIf="project().techStack">
-              <i class="fas fa-code"></i>
-              <span>{{ getUniqueTechStack(project().techStack).length }} {{ text('Technologies', 'تقنيات') }}</span>
+              <i class="fas fa-layer-group"></i>
+              <span>{{ getUniqueTechStack(project().techStack).length }} {{ text('Core Technologies', 'تقنيات أساسية') }}</span>
+            </div>
+            <div class="meta-badge" *ngIf="getAllImages().length > 0">
+              <i class="fas fa-camera"></i>
+              <span>{{ getAllImages().length }} {{ text('Live Screenshots', 'لقطات حية') }}</span>
             </div>
           </div>
 
-          <div class="project-description">
-            <h2 class="section-title">{{ text('About This Project', 'حول هذا المشروع') }}</h2>
-            <p>{{ project().description || text('No description available for this project.', 'لا يوجد وصف متاح لهذا المشروع.') }}</p>
+          <div class="project-description-box">
+            <h2 class="section-title">
+              <i class="fas fa-circle-info"></i>
+              <span>{{ text('About This Project', 'حول هذا المشروع') }}</span>
+            </h2>
+            <p dir="auto">{{ getLocalizedProjectDescription(project()) }}</p>
           </div>
 
           <!-- Action Buttons -->
           <div class="project-actions" *ngIf="project().link || project().githubLink">
             <a *ngIf="project().link" [href]="formatGeneralUrl(project().link)" target="_blank" rel="noopener noreferrer" class="action-btn-primary">
-              <i class="fas fa-external-link-alt"></i> {{ text('Live Demo', 'معاينة مباشرة') }}
+              <i class="fas fa-arrow-up-right-from-square"></i>
+              <span>{{ text('Live Demo / Showcase', 'معاينة مباشرة') }}</span>
             </a>
             <a *ngIf="project().githubLink" [href]="formatGeneralUrl(project().githubLink)" target="_blank" rel="noopener noreferrer" class="action-btn-secondary">
-              <i class="fab fa-github"></i> {{ text('View Code', 'عرض الكود') }}
+              <i class="fab fa-github"></i>
+              <span>{{ text('View Source Code', 'عرض الكود على GitHub') }}</span>
             </a>
           </div>
         </div>
 
-        <!-- Right: Image Gallery -->
+        <!-- Gallery Showcase Stage -->
         <div class="project-gallery-section">
-          <!-- Main Image -->
-          <div class="gallery-main" *ngIf="getAllImages().length > 0">
-            <img [src]="getProjectImageUrl(getAllImages()[currentImageIndex()])" [alt]="project().name" class="main-image" />
+          <!-- Window Mockup Frame -->
+          <div class="window-mockup">
+            <div class="window-header">
+              <div class="window-dots">
+                <span class="w-dot dot-red"></span>
+                <span class="w-dot dot-yellow"></span>
+                <span class="w-dot dot-green"></span>
+              </div>
+              <div class="window-url-bar">
+                <i class="fas fa-lock"></i>
+                <span>{{ project().name }} · Preview</span>
+              </div>
+              <div class="window-actions">
+                <span class="image-counter" *ngIf="getAllImages().length > 0">
+                  {{ isArabic() ? ((currentImageIndex() + 1) + ' من ' + getAllImages().length) : ((currentImageIndex() + 1) + ' of ' + getAllImages().length) }}
+                </span>
+              </div>
+            </div>
 
-            <!-- Navigation Arrows -->
-            <button class="gallery-nav prev" (click)="prevImage()" *ngIf="getAllImages().length > 1">
-              <i class="fas fa-chevron-left"></i>
-            </button>
-            <button class="gallery-nav next" (click)="nextImage()" *ngIf="getAllImages().length > 1">
-              <i class="fas fa-chevron-right"></i>
-            </button>
+            <!-- Main Image Stage -->
+            <div class="gallery-viewport" *ngIf="getAllImages().length > 0">
+              <img [src]="getProjectImageUrl(getAllImages()[currentImageIndex()])" [alt]="project().name" class="main-image" />
 
-            <!-- Image Counter -->
-            <div class="image-counter" *ngIf="getAllImages().length > 1">
-              {{ currentImageIndex() + 1 }} / {{ getAllImages().length }}
+              <!-- Navigation Arrows -->
+              <button class="gallery-nav prev" (click)="prevImage()" *ngIf="getAllImages().length > 1" [attr.aria-label]="text('Previous image', 'الصورة السابقة')">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button class="gallery-nav next" (click)="nextImage()" *ngIf="getAllImages().length > 1" [attr.aria-label]="text('Next image', 'الصورة التالية')">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+
+            <!-- Placeholder when no images -->
+            <div class="gallery-viewport placeholder" *ngIf="getAllImages().length === 0">
+              <i class="fas fa-box-archive"></i>
+              <span>{{ text('No images available', 'لا توجد صور متاحة') }}</span>
             </div>
           </div>
 
-          <!-- Placeholder when no images -->
-          <div class="gallery-main placeholder" *ngIf="getAllImages().length === 0">
-            <i class="fas fa-box-archive"></i>
-            <span>{{ text('No images available', 'لا توجد صور متاحة') }}</span>
-          </div>
-
-          <!-- Thumbnails -->
+          <!-- Thumbnails Row -->
           <div class="gallery-thumbnails" *ngIf="getAllImages().length > 1">
             <div
-                class="thumbnail"
+              class="thumbnail"
               *ngFor="let img of getAllImages(); let i = index"
               [class.active]="i === currentImageIndex()"
               (click)="setImage(i)"
@@ -94,9 +129,11 @@
         </div>
       </div>
 
+      <!-- Video Section if available -->
       <section class="project-videos" *ngIf="getProjectVideos().length > 0">
         <h2 class="section-title">
-          <i class="fas fa-film"></i> {{ text('Project Videos', 'مقاطع المشروع') }}
+          <i class="fas fa-film"></i>
+          <span>{{ text('Project Videos', 'مقاطع استعراض المشروع') }}</span>
         </h2>
         <div class="videos-grid">
           <video *ngFor="let video of getProjectVideos(); let i = index"
@@ -110,15 +147,17 @@
         </div>
       </section>
 
-      <!-- Tech Stack Section -->
+      <!-- Tech Stack & Architecture Section -->
       <div class="tech-section" *ngIf="project().techStack">
         <h2 class="section-title">
-          <i class="fas fa-tools"></i> {{ text('Technologies & System Architecture', 'التقنيات وبنية النظام') }}
+          <i class="fas fa-microchip"></i>
+          <span>{{ text('Technologies & System Architecture', 'التقنيات وبنية النظام') }}</span>
         </h2>
         <div class="tech-grid">
-          <span class="tech-tag" *ngFor="let tech of getUniqueTechStack(project().techStack)">
-            {{ tech }}
-          </span>
+          <div class="tech-card" *ngFor="let tech of getUniqueTechStack(project().techStack)">
+            <span class="tech-card-dot"></span>
+            <span class="tech-card-name">{{ tech }}</span>
+          </div>
         </div>
       </div>
     </div>

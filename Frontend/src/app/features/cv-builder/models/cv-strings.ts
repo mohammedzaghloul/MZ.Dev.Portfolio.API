@@ -42,7 +42,9 @@ export const PROFILE_STRINGS = {
   photoBusy: 'Processing…',
   photoErrorGeneric: 'That photo could not be processed. Try another image.',
 
+  detailsTitle: 'Personal details',
   detailsAdd: 'Add details',
+  detailsHide: 'Done',
   detailsNote: 'Only add details your target country or employer requires.',
   detailsShowMore: 'Show more',
   detailsShowLess: 'Show less',
@@ -53,6 +55,7 @@ export const PROFILE_STRINGS = {
 
   linksTitle: 'Links / social profiles',
   linksAdd: 'Add a link',
+  linksHide: 'Done',
   linksSearchPlaceholder: 'Search link types',
   linksSearchEmpty: 'No matching link type.',
   linksLabel: 'Label (optional)',

@@ -24,7 +24,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly toast = inject(ToastService);
 
-  /** Which panel is visible: credentials, WhatsApp code, or forgot-password. */
+  /** Which panel is visible: credentials, emailed code, or forgot-password. */
   readonly view = signal<'login' | 'otp' | 'forgot'>('login');
 
   ngOnInit(): void {
@@ -124,8 +124,8 @@ export class LoginComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.isLoading.set(false);
 
-        // The server returns a token directly when the WhatsApp OTP channel is
-        // not configured (degraded single-step sign-in).
+        // The server returns a token directly when email delivery is not
+        // configured (degraded single-step sign-in).
         if (res && res.token) {
           this.authService.saveToken(res.token, this.rememberMe());
           this.toast.success(res.message || 'Signed in successfully. Welcome back!');
@@ -135,7 +135,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
         this.view.set('otp');
         this.otpForm.controls.code.reset();
-        this.toast.info(res.message || 'Verification code sent to your WhatsApp.');
+        this.toast.info(res.message || 'Verification code sent to your email.');
         this.startResendCooldown();
       },
       error: (err) => {

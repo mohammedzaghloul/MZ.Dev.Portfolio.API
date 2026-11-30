@@ -93,8 +93,8 @@ export function isPersonalDetailKey(key: string): key is PersonalDetailKey {
  */
 const CLASSIC: TemplateManifest = {
   id: 'classic',
-  name: 'Classic',
-  description: 'A single column that keeps the focus on the text.',
+  name: 'Classic ATS',
+  description: 'ATS-optimized layout with clean typography that keeps the focus on the text.',
   capabilities: {
     photo: 'none',
     personalDetails: ['nationality', 'dateOfBirth', 'availability'],
@@ -127,6 +127,18 @@ const TEMPLATE_3: TemplateManifest = {
   capabilities: {
     photo: 'none',
     personalDetails: ['nationality', 'dateOfBirth', 'availability'],
+    links: { max: 4 },
+    sections: [...ALL_SECTIONS]
+  }
+};
+
+const TEMPLATE_4: TemplateManifest = {
+  id: 'template4',
+  name: 'Executive Bar',
+  description: 'Photo header, shaded section bars, split date column & grid skills.',
+  capabilities: {
+    photo: 'optional',
+    personalDetails: [...PERSONAL_DETAIL_KEYS],
     links: { max: 4 },
     sections: [...ALL_SECTIONS]
   }
@@ -180,6 +192,7 @@ const MANIFESTS: Readonly<Record<string, TemplateManifest>> = {
   classic: CLASSIC,
   template2: TEMPLATE_2,
   template3: TEMPLATE_3,
+  template4: TEMPLATE_4,
   [FIXTURE_PHOTO_ID]: FIXTURE_PHOTO,
   [FIXTURE_PLAIN_ID]: FIXTURE_PLAIN
 };

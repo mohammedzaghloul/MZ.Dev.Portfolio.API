@@ -235,13 +235,12 @@ test.describe('CV Builder - Template Capabilities', () => {
     await page.getByRole('button', { name: /Save photo/ }).click();
     await expect(page.locator('.pcard__photo .pcard__photo-thumb')).toBeVisible();
 
-    // Save first
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    // The editor autosaves the completed draft before the download action.
     await expect(page.locator('.ws__status')).toContainText('Saved');
 
     // Download PDF
     const downloadPromise = page.waitForEvent('download', { timeout: 60_000 });
-    await page.getByRole('button', { name: 'Download PDF' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     const download = await downloadPromise;
 
     const file = await download.path();
@@ -261,12 +260,11 @@ test.describe('CV Builder - Template Capabilities', () => {
   });
 
   test('Old CV with only legacy linkedin field opens correctly', async ({ page }) => {
-    // Create a CV via the editor: create a CV, save, then verify the linkedin field works
+    // Create a CV via the editor, then verify the legacy LinkedIn field works.
     await page.goto('/cv/create?template=classic');
     await page.locator('#cv-title').fill('Legacy LinkedIn Test');
     await fillProfileBasics(page);
     await page.getByLabel('LinkedIn').fill('linkedin.com/in/legacyuser');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.locator('.ws__status')).toContainText('Saved');
 
     // Reload and verify linkedin is still there

@@ -128,10 +128,11 @@ declare global {
       border: none;
       box-shadow: none;
     }
+    /* Same hover treatment as the Google icon next to it. */
     .fb-btn.icon-only:hover:not(:disabled) {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.07);
       box-shadow: none;
-      opacity: 0.85;
+      opacity: 1;
     }
     .fb-shell.is-busy { pointer-events: none; }
 
