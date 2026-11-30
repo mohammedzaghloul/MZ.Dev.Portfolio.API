@@ -1,0 +1,1 @@
+import{Yb as r}from"./chunk-2AHB6A5Z.js";function i(){return r.apiUrl}function n(){return r.apiUrl}function e(){return r.siteUrl?r.siteUrl:typeof window<"u"?window.location.origin:""}export{i as a,n as b,e as c};

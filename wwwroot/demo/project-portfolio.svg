@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Portfolio Builder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2B1D14"/>
+      <stop offset="55%" stop-color="#3E2A1C"/>
+      <stop offset="100%" stop-color="#1C120C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.18" r="0.7">
+      <stop offset="0%" stop-color="#D9A066" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#D9A066" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#F5E7D8" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+
+  <g transform="translate(64 66)">
+    <rect x="0" y="0" width="64" height="64" rx="18" fill="#D9A066" fill-opacity="0.14" stroke="#D9A066" stroke-opacity="0.42"/>
+        <g transform="translate(16 14)" fill="none" stroke="#E8B980" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="34" height="27" rx="3"/><path d="M13 37h14M20 31v6M3 12h34"/>
+    </g>
+    <text x="0" y="118" font-family="'Plus Jakarta Sans',Segoe UI,system-ui,sans-serif" font-size="34" font-weight="800" fill="#FBF3EA">Portfolio Builder</text>
+    <text x="0" y="154" font-family="'Plus Jakarta Sans',Segoe UI,system-ui,sans-serif" font-size="18" font-weight="500" fill="#D8C3AC">Themes · CV Studio · SEO</text>
+    <rect x="0" y="184" width="132" height="6" rx="3" fill="#D9A066" fill-opacity="0.65"/>
+    <rect x="146" y="184" width="86" height="6" rx="3" fill="#F5E7D8" fill-opacity="0.16"/>
+  </g>
+
+  <g opacity="0.5">
+    <rect x="452" y="238" width="284" height="16" rx="8" fill="#F5E7D8" fill-opacity="0.10"/>
+    <rect x="452" y="266" width="212" height="16" rx="8" fill="#F5E7D8" fill-opacity="0.08"/>
+    <rect x="452" y="294" width="248" height="16" rx="8" fill="#F5E7D8" fill-opacity="0.06"/>
+    <rect x="452" y="332" width="130" height="52" rx="14" fill="#D9A066" fill-opacity="0.16"/>
+    <rect x="600" y="332" width="136" height="52" rx="14" fill="#F5E7D8" fill-opacity="0.07"/>
+  </g>
+</svg>
