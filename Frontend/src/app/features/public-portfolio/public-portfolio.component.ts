@@ -601,7 +601,6 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     ghazal: 'assets/covers/ghazal-pos.jpg',
     gazelle: 'assets/covers/ghazal-pos.jpg',
     'point-of-sale': 'assets/covers/ghazal-pos.jpg',
-    school: 'assets/covers/school-management.jpg',
   };
 
   coverFor(project: any): string {
