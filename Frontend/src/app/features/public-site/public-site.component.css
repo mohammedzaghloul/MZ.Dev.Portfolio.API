@@ -124,6 +124,38 @@
   background: rgba(245, 158, 11, 0.22) !important;
 }
 
+/* Language switch (EN | AR) — sits with the nav links on every page. */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  margin-inline-start: 6px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #6b7688;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.lang-toggle:hover {
+  border-color: var(--accent);
+}
+
+.lang-toggle .active {
+  color: var(--accent);
+}
+
+.lang-sep {
+  color: #c3cbd8;
+}
+
 /* ── Buttons ──────────────────────────────────────────────────── */
 
 .btn-primary,

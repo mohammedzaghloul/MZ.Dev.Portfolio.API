@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { PortfolioService } from '../../core/services/portfolio.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { LanguageService } from '../../core/services/language.service';
 import { getSkillIconBySuggestion } from '../../core/constants/skills-data';
 
 @Component({
@@ -21,6 +22,7 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly portfolioService = inject(PortfolioService);
   readonly themeService = inject(ThemeService);
+  readonly language = inject(LanguageService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -187,8 +189,9 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   readonly arHref = signal<string>('');
   readonly enHref = signal<string>('');
 
-  // Translations
-  readonly activeLang = signal<'ar' | 'en'>('ar');
+  // Translations — the language itself lives in LanguageService so the choice
+  // carries across the whole site and survives a reload.
+  readonly activeLang = this.language.lang;
   readonly t = {
     ar: {
       home: 'الرئيسية',
@@ -293,16 +296,17 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   };
 
   setLanguage(lang: 'ar' | 'en'): void {
-    this.activeLang.set(lang);
-    if (lang === 'en') {
-      this.document.documentElement.dir = 'ltr';
-      this.document.documentElement.lang = 'en';
-      this.shareButtonText.set(this.t.en.shareText);
-    } else {
-      this.document.documentElement.dir = 'rtl';
-      this.document.documentElement.lang = 'ar';
-      this.shareButtonText.set(this.t.ar.shareText);
-    }
+    // LanguageService owns <html dir/lang> and remembers the visitor's choice.
+    this.language.set(lang);
+    this.shareButtonText.set(this.t[lang].shareText);
+  }
+
+  /** An explicit ?lang= wins; otherwise keep the visitor's saved choice (English by default). */
+  private resolveInitialLanguage(): 'ar' | 'en' {
+    const params = this.route.snapshot.queryParams;
+    const requested = (params['lang'] || params['l'] || '').toString().toLowerCase();
+    if (requested === 'ar' || requested === 'en') return requested;
+    return this.language.lang();
   }
 
   onLangSwitch(lang: 'ar' | 'en'): void {
@@ -319,9 +323,7 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     });
 
     // 2. Detect language: check query param or path
-    const hasEnQuery = this.route.snapshot.queryParams['lang'] === 'en' || this.route.snapshot.queryParams['l'] === 'en';
-    const isProfileRoute = this.router.url.includes('/profile');
-    this.setLanguage(hasEnQuery || isProfileRoute ? 'en' : 'ar');
+    this.setLanguage(this.resolveInitialLanguage());
 
     // 3. Add scroll listener for back to top button (browser only)
     if (this.isBrowser) {
@@ -591,10 +593,21 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     return url.startsWith('/') ? `${this.portfolioService.apiHost}${url}` : url;
   }
 
+  /**
+   * The name shown in the header, hero and footer. A handle like
+   * "mohammedzaghlouldev" is a login slug rather than a name, so the owner's
+   * real name is shown instead; real usernames (camelCase or spaced) are split.
+   */
   formatUserName(name: string): string {
     if (!name) return '';
+    if (!/[A-Z\s]/.test(name)) return this.ownerDisplayName[this.activeLang()];
     return name.replace(/([a-z])([A-Z])/g, '$1 $2');
   }
+
+  private readonly ownerDisplayName: Record<'ar' | 'en', string> = {
+    en: 'Mohammed Zaghloul',
+    ar: 'محمد زغلول'
+  };
 
   getProfileTitle(): string {
     return (this.profile()?.title || '').trim();

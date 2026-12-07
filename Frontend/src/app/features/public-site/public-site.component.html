@@ -1,24 +1,29 @@
 <main class="site-shell" id="main-content">
-  <nav class="site-nav" aria-label="التنقل الرئيسي">
+  <nav class="site-nav" [attr.aria-label]="t().navAria">
     <a class="brand" routerLink="/">
       <img src="/favicon.svg" width="34" height="34" alt="Mohammed Zaghloul logo" />
-      <span>محمد زغلول</span>
+      <span>{{ t().brand }}</span>
     </a>
 
     <div class="nav-links">
-      <a routerLink="/services" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: false }">الخدمات</a>
-      <a routerLink="/projects" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">المشاريع</a>
-      <a routerLink="/blog" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: false }">المقالات</a>
-      <a routerLink="/cv-builder" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">السيرة الذاتية</a>
+      <a routerLink="/services" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: false }">{{ t().navServices }}</a>
+      <a routerLink="/projects" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">{{ t().navProjects }}</a>
+      <a routerLink="/blog" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: false }">{{ t().navBlog }}</a>
+      <a routerLink="/cv-builder" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">{{ t().navCv }}</a>
       <ng-container *ngIf="!authService.isLoggedIn()">
-        <a routerLink="/login" class="login-link">تسجيل الدخول</a>
+        <a routerLink="/login" class="login-link">{{ t().navLogin }}</a>
       </ng-container>
       <ng-container *ngIf="authService.isLoggedIn()">
-        <a *ngIf="authService.isAdmin()" routerLink="/admin" class="admin-badge-link" title="لوحة تحكم الأدمن">
-          <i class="fas fa-shield-halved"></i> لوحة الإدارة
+        <a *ngIf="authService.isAdmin()" routerLink="/admin" class="admin-badge-link" [attr.title]="t().navAdminTitle">
+          <i class="fas fa-shield-halved"></i> {{ t().navAdmin }}
         </a>
-        <a routerLink="/dashboard" class="login-link">لوحة التحكم</a>
+        <a routerLink="/dashboard" class="login-link">{{ t().navDashboard }}</a>
       </ng-container>
+      <button type="button" class="lang-toggle" (click)="switchLanguage()" [attr.aria-label]="t().langAria">
+        <span [class.active]="lang() === 'en'">EN</span>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <span [class.active]="lang() === 'ar'">AR</span>
+      </button>
     </div>
   </nav>
 
@@ -28,10 +33,10 @@
       <div class="hero-copy">
         <span class="status-pill">
           <span class="status-dot" aria-hidden="true"></span>
-          متاح لمشاريع جديدة
+          {{ t().statusPill }}
         </span>
 
-        <h1 class="hero-title">محمد زغلول</h1>
+        <h1 class="hero-title">{{ t().heroName }}</h1>
 
         <p class="hero-role">
           <bdi dir="ltr">Fullstack .NET Developer</bdi>
@@ -39,32 +44,28 @@
           <bdi dir="ltr">Angular</bdi>
         </p>
 
-        <p class="hero-description">
-          أبني تطبيقات ويب كاملة — من الـ<bdi dir="ltr">API</bdi> وقاعدة البيانات حتى الواجهة —
-          باستخدام <bdi dir="ltr">ASP.NET Core</bdi> و<bdi dir="ltr">Angular</bdi> على
-          <bdi dir="ltr">SQL Server</bdi>، بكود منظم قابل للصيانة والتوسّع.
-        </p>
+        <p class="hero-description">{{ t().heroDesc1 }}<bdi dir="ltr">API</bdi>{{ t().heroDesc2 }}<bdi dir="ltr">ASP.NET Core</bdi>{{ t().heroDesc3 }}<bdi dir="ltr">Angular</bdi>{{ t().heroDesc4 }}<bdi dir="ltr">SQL Server</bdi>{{ t().heroDesc5 }}</p>
 
         <div class="hero-actions">
           <a routerLink="/projects" class="btn-primary">
-            شاهد أعمالي
-            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            {{ t().heroCtaWork }}
+            <i [ngClass]="forwardIcon()" aria-hidden="true"></i>
           </a>
-          <a routerLink="/contact" class="btn-outline">تواصل معي</a>
+          <a routerLink="/contact" class="btn-outline">{{ t().heroCtaContact }}</a>
         </div>
 
         <dl class="hero-stats">
           <div>
-            <dt>مشاريع منشورة</dt>
+            <dt>{{ t().statProjects }}</dt>
             <dd>{{ liveProjects().length }}</dd>
           </div>
           <div>
-            <dt>خدمات</dt>
-            <dd>{{ services.length }}</dd>
+            <dt>{{ t().statServices }}</dt>
+            <dd>{{ services().length }}</dd>
           </div>
           <div>
-            <dt>مقالات</dt>
-            <dd>{{ articles.length }}</dd>
+            <dt>{{ t().statArticles }}</dt>
+            <dd>{{ articles().length }}</dd>
           </div>
         </dl>
       </div>
@@ -100,9 +101,9 @@ app.<span class="c-fn">Run</span>();</code></pre>
   </header>
 
   <!-- ══════════ HOME · TECH BAND ══════════ -->
-  <section class="tech-strip" *ngIf="is('home')" aria-label="التقنيات التي أعمل بها">
+  <section class="tech-strip" *ngIf="is('home')" [attr.aria-label]="t().techAria">
     <div class="tech-strip-inner">
-      <span class="tech-label">التقنيات</span>
+      <span class="tech-label">{{ t().techLabel }}</span>
       <div class="tech-chips">
         <span class="tech-chip" *ngFor="let tech of technologies">{{ tech }}</span>
       </div>
@@ -110,16 +111,12 @@ app.<span class="c-fn">Run</span>();</code></pre>
   </section>
 
   <section class="page-hero projects-hero" *ngIf="is('projects')">
-    <p class="eyebrow">المشاريع</p>
-    <h1>مشاريع كاملة من الـ<bdi class="nowrap" dir="ltr">API</bdi> حتى الواجهة</h1>
-    <p>
-      أعمال مبنية من الطرف للطرف — <bdi dir="ltr">API</bdi> وقاعدة بيانات ولوحة تحكم وواجهة —
-      باستخدام <bdi dir="ltr">ASP.NET Core</bdi> و <bdi dir="ltr">Angular</bdi> و <bdi dir="ltr">SQL Server</bdi>،
-      مع تركيز على الكود النظيف والصلاحيات وتجربة إدارة عملية.
-    </p>
+    <p class="eyebrow">{{ t().projectsEyebrow }}</p>
+    <h1>{{ t().projectsTitle1 }}<bdi class="nowrap" dir="ltr">API</bdi>{{ t().projectsTitle2 }}</h1>
+    <p>{{ t().projectsIntro1 }}<bdi dir="ltr">API</bdi>{{ t().projectsIntro2 }}<bdi dir="ltr">ASP.NET Core</bdi>{{ t().heroDesc3 }}<bdi dir="ltr">Angular</bdi>{{ t().heroDesc3 }}<bdi dir="ltr">SQL Server</bdi>{{ t().projectsIntro3 }}</p>
     <div class="actions">
-      <a routerLink="/contact" class="btn btn-primary">ابدأ مشروعك معي</a>
-      <a routerLink="/services" class="btn btn-secondary">استعرض الخدمات</a>
+      <a routerLink="/contact" class="btn btn-primary">{{ t().projectsCtaStart }}</a>
+      <a routerLink="/services" class="btn btn-secondary">{{ t().projectsCtaServices }}</a>
     </div>
   </section>
 
@@ -127,10 +124,10 @@ app.<span class="c-fn">Run</span>();</code></pre>
   <section class="section work-section" *ngIf="is('home')">
     <div class="section-head">
       <div>
-        <p class="eyebrow">أعمال مختارة</p>
-        <h2>مشاريع منشورة فعليًا</h2>
+        <p class="eyebrow">{{ t().workEyebrow }}</p>
+        <h2>{{ t().workTitle }}</h2>
       </div>
-      <a routerLink="/projects" class="section-link">كل المشاريع <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+      <a routerLink="/projects" class="section-link">{{ t().workAll }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></a>
     </div>
 
     <div class="work-grid" *ngIf="homeProjects().length; else workEmpty">
@@ -145,8 +142,8 @@ app.<span class="c-fn">Run</span>();</code></pre>
           <h3 dir="auto">{{ project.name }}</h3>
           <p class="work-text" dir="auto">{{ project.description }}</p>
           <div class="work-actions">
-            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">زيارة المشروع <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">الكود <i class="fab fa-github" aria-hidden="true"></i></a>
+            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">{{ t().workVisit }} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">{{ t().workCode }} <i class="fab fa-github" aria-hidden="true"></i></a>
           </div>
         </div>
       </article>
@@ -154,7 +151,7 @@ app.<span class="c-fn">Run</span>();</code></pre>
 
     <ng-template #workEmpty>
       <p class="empty-note">
-        {{ projectsLoading() ? 'جارٍ تحميل المشاريع…' : 'المشاريع المنشورة ستظهر هنا تلقائيًا.' }}
+        {{ projectsLoading() ? t().workLoading : t().workEmpty }}
       </p>
     </ng-template>
   </section>
@@ -163,20 +160,20 @@ app.<span class="c-fn">Run</span>();</code></pre>
   <section class="section services-section" *ngIf="is('home')">
     <div class="section-head">
       <div>
-        <p class="eyebrow">الخدمات</p>
-        <h2>ما الذي يمكنني تنفيذه لمشروعك؟</h2>
+        <p class="eyebrow">{{ t().servicesEyebrow }}</p>
+        <h2>{{ t().servicesTitle }}</h2>
       </div>
-      <a routerLink="/services" class="section-link">كل الخدمات <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+      <a routerLink="/services" class="section-link">{{ t().servicesAll }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></a>
     </div>
     <div class="card-grid">
-      <a class="service-card" *ngFor="let service of services; let i = index" [routerLink]="service.link">
+      <a class="service-card" *ngFor="let service of services(); let i = index" [routerLink]="service.link">
         <div class="service-card-top">
           <i [class]="service.icon" aria-hidden="true"></i>
           <span class="service-index" aria-hidden="true">0{{ i + 1 }}</span>
         </div>
         <h3>{{ service.title }}</h3>
         <p>{{ service.text }}</p>
-        <span class="service-more">التفاصيل <i class="fas fa-arrow-left" aria-hidden="true"></i></span>
+        <span class="service-more">{{ t().serviceDetails }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></span>
       </a>
     </div>
   </section>
@@ -185,12 +182,12 @@ app.<span class="c-fn">Run</span>();</code></pre>
   <section class="section steps-section" *ngIf="is('home')">
     <div class="section-head">
       <div>
-        <p class="eyebrow">طريقة العمل</p>
-        <h2>من الفكرة إلى النشر في ثلاث خطوات</h2>
+        <p class="eyebrow">{{ t().stepsEyebrow }}</p>
+        <h2>{{ t().stepsTitle }}</h2>
       </div>
     </div>
     <ol class="steps-grid">
-      <li *ngFor="let step of steps; let i = index">
+      <li *ngFor="let step of steps(); let i = index">
         <span class="step-number" aria-hidden="true">0{{ i + 1 }}</span>
         <h3>{{ step.title }}</h3>
         <p>{{ step.text }}</p>
@@ -202,17 +199,17 @@ app.<span class="c-fn">Run</span>();</code></pre>
   <section class="section" *ngIf="is('home')">
     <div class="section-head">
       <div>
-        <p class="eyebrow">المقالات</p>
-        <h2>ما أكتبه عن الباك إند</h2>
+        <p class="eyebrow">{{ t().articlesEyebrow }}</p>
+        <h2>{{ t().articlesTitle }}</h2>
       </div>
-      <a routerLink="/blog" class="section-link">كل المقالات <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+      <a routerLink="/blog" class="section-link">{{ t().articlesAll }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></a>
     </div>
     <div class="article-grid">
-      <a class="article-card" *ngFor="let article of articles; let i = index" [routerLink]="article.link">
+      <a class="article-card" *ngFor="let article of articles(); let i = index" [routerLink]="article.link">
         <span class="article-index" aria-hidden="true">0{{ i + 1 }}</span>
         <h2>{{ article.title }}</h2>
         <p>{{ article.summary }}</p>
-        <span class="article-more">اقرأ المقال <i class="fas fa-arrow-left" aria-hidden="true"></i></span>
+        <span class="article-more">{{ t().articleRead }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></span>
       </a>
     </div>
   </section>
@@ -220,13 +217,13 @@ app.<span class="c-fn">Run</span>();</code></pre>
   <!-- ══════════ HOME · CLOSING CTA ══════════ -->
   <section class="cta-band" *ngIf="is('home')">
     <div class="cta-copy">
-      <p class="cta-eyebrow">جاهز للبدء</p>
-      <h2>عندك فكرة مشروع؟</h2>
-      <p>أرسل تفاصيل مختصرة وأرد عليك بخطة تنفيذ واضحة ومدة تقديرية.</p>
+      <p class="cta-eyebrow">{{ t().ctaEyebrow }}</p>
+      <h2>{{ t().ctaTitle }}</h2>
+      <p>{{ t().ctaText }}</p>
     </div>
     <a routerLink="/contact" class="btn-primary">
-      ابدأ الحديث
-      <i class="fas fa-arrow-left" aria-hidden="true"></i>
+      {{ t().ctaButton }}
+      <i [ngClass]="forwardIcon()" aria-hidden="true"></i>
     </a>
   </section>
 
@@ -244,8 +241,8 @@ app.<span class="c-fn">Run</span>();</code></pre>
           <h3 dir="auto">{{ project.name }}</h3>
           <p class="work-text" dir="auto">{{ project.description }}</p>
           <div class="work-actions">
-            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">زيارة المشروع <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">الكود <i class="fab fa-github" aria-hidden="true"></i></a>
+            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">{{ t().workVisit }} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">{{ t().workCode }} <i class="fab fa-github" aria-hidden="true"></i></a>
           </div>
         </div>
       </article>
@@ -253,25 +250,21 @@ app.<span class="c-fn">Run</span>();</code></pre>
 
     <ng-template #projectsEmpty>
       <p class="empty-note">
-        {{ projectsLoading() ? 'جارٍ تحميل المشاريع…' : 'لا توجد مشاريع منشورة بعد.' }}
+        {{ projectsLoading() ? t().workLoading : t().projectsEmpty }}
       </p>
     </ng-template>
   </section>
 
   <section class="page-hero" *ngIf="is('services')">
-    <p class="eyebrow">خدماتي</p>
-    <h1>خدمات تطوير ويب كاملة</h1>
-    <p>
-      أبني لك المشروع كاملًا — واجهة <bdi dir="ltr">Angular</bdi>، لوحة تحكم، و
-      <bdi dir="ltr">API</bdi> منظّم بـ <bdi dir="ltr">ASP.NET Core</bdi> على <bdi dir="ltr">SQL Server</bdi> —
-      من الفكرة حتى النشر، ومن جهة واحدة.
-    </p>
-    <a routerLink="/contact" class="btn btn-primary">اطلب خدمة</a>
+    <p class="eyebrow">{{ t().servicesHeroEyebrow }}</p>
+    <h1>{{ t().servicesHeroTitle }}</h1>
+    <p>{{ t().servicesHeroText1 }}<bdi dir="ltr">Angular</bdi>{{ t().servicesHeroText2 }}<bdi dir="ltr">API</bdi>{{ t().servicesHeroText3 }}<bdi dir="ltr">ASP.NET Core</bdi>{{ t().servicesHeroText4 }}<bdi dir="ltr">SQL Server</bdi>{{ t().servicesHeroText5 }}{{ t().servicesHeroText6 }}</p>
+    <a routerLink="/contact" class="btn btn-primary">{{ t().servicesHeroCta }}</a>
   </section>
 
   <section class="section" *ngIf="is('services')">
     <div class="stack-list">
-      <a class="stack-item" *ngFor="let service of services; let i = index" [routerLink]="service.link">
+      <a class="stack-item" *ngFor="let service of services(); let i = index" [routerLink]="service.link">
         <span>{{ i + 1 }}</span>
         <div>
           <h2>{{ service.title }}</h2>
@@ -282,163 +275,144 @@ app.<span class="c-fn">Run</span>();</code></pre>
   </section>
 
   <section class="page-hero" *ngIf="is('backendApi')">
-    <p class="eyebrow">خدمة متخصصة</p>
-    <h1>تطوير Backend API باستخدام ASP.NET Core</h1>
-    <p>أقدم خدمة تطوير Web APIs منظمة وآمنة باستخدام ASP.NET Core وSQL Server وEntity Framework Core.</p>
-    <a routerLink="/contact" class="btn btn-primary">تواصل معي لتنفيذ API لمشروعك</a>
+    <p class="eyebrow">{{ t().backendEyebrow }}</p>
+    <h1>{{ t().backendTitle }}</h1>
+    <p>{{ t().backendText }}</p>
+    <a routerLink="/contact" class="btn btn-primary">{{ t().backendCta }}</a>
   </section>
 
   <section class="split-section" *ngIf="is('backendApi')">
     <div>
-      <h2>مناسب لـ</h2>
+      <h2>{{ t().backendFitsTitle }}</h2>
       <ul>
-        <li *ngFor="let item of backendFits">{{ item }}</li>
+        <li *ngFor="let item of backendFits()">{{ item }}</li>
       </ul>
     </div>
     <div>
-      <h2>ما الذي ستحصل عليه؟</h2>
+      <h2>{{ t().backendIncludesTitle }}</h2>
       <ul>
-        <li *ngFor="let item of backendIncludes">{{ item }}</li>
+        <li *ngFor="let item of backendIncludes()">{{ item }}</li>
       </ul>
     </div>
   </section>
 
   <section class="page-hero" *ngIf="is('businessWebsite')">
-    <p class="eyebrow">موقع تعريفي</p>
-    <h1>تصميم موقع تعريفي سريع ومتجاوب</h1>
-    <p>موقع واضح يعرض خدماتك ويقود العميل للتواصل، مع صفحات عامة قابلة للفهرسة وتحسين SEO أساسي.</p>
-    <a routerLink="/contact" class="btn btn-primary">اطلب موقع تعريفي</a>
+    <p class="eyebrow">{{ t().bizEyebrow }}</p>
+    <h1>{{ t().bizTitle }}</h1>
+    <p>{{ t().bizText }}</p>
+    <a routerLink="/contact" class="btn btn-primary">{{ t().bizCta }}</a>
   </section>
 
   <section class="page-hero" *ngIf="is('portfolioWebsite')">
-    <p class="eyebrow">Portfolio</p>
-    <h1>تصميم Portfolio احترافي للمطورين والمصممين</h1>
-    <p>صفحة شخصية منظمة تعرض المهارات والمشاريع والخبرات وروابط التواصل بطريقة تساعد على الثقة والظهور في البحث.</p>
-    <a routerLink="/contact" class="btn btn-primary">اطلب Portfolio</a>
+    <p class="eyebrow">{{ t().portfolioEyebrow }}</p>
+    <h1>{{ t().portfolioTitle }}</h1>
+    <p>{{ t().portfolioText }}</p>
+    <a routerLink="/contact" class="btn btn-primary">{{ t().portfolioCta }}</a>
   </section>
 
   <section class="page-hero" *ngIf="is('blog')">
-    <p class="eyebrow">Blog</p>
-    <h1>مقالات عن <bdi class="nowrap" dir="ltr">ASP.NET Core</bdi> و <bdi class="nowrap" dir="ltr">Clean Architecture</bdi></h1>
-    <p>مقالات عملية تساعد العميل والمطور على فهم قيمة Backend المنظم في المشاريع الحديثة.</p>
+    <p class="eyebrow">{{ t().blogEyebrow }}</p>
+    <h1>{{ t().blogTitle }}</h1>
+    <p>{{ t().blogText }}</p>
   </section>
 
   <section class="section" *ngIf="is('blog')">
     <div class="article-grid">
-      <a class="article-card" *ngFor="let article of articles; let i = index" [routerLink]="article.link">
+      <a class="article-card" *ngFor="let article of articles(); let i = index" [routerLink]="article.link">
         <span class="article-index" aria-hidden="true">0{{ i + 1 }}</span>
         <h2>{{ article.title }}</h2>
         <p>{{ article.summary }}</p>
-        <span class="article-more">اقرأ المقال <i class="fas fa-arrow-left" aria-hidden="true"></i></span>
+        <span class="article-more">{{ t().articleRead }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></span>
       </a>
     </div>
   </section>
 
   <article class="article-page" *ngIf="is('aspnetArticle')">
     <p class="eyebrow">ASP.NET Core</p>
-    <h1>ما هو ASP.NET Core Web API ولماذا تحتاجه المشاريع الحديثة؟</h1>
-    <p>
-      API هو طبقة تسمح للتطبيقات والواجهات بالتواصل مع البيانات وقواعد العمل بشكل منظم. بدل ما تكون كل منطق المشروع داخل الواجهة، يتم وضعه في Backend واضح يمكن اختباره وتأمينه وتطويره.
-    </p>
-    <h2>لماذا يحتاج أي موقع أو تطبيق إلى Backend؟</h2>
-    <p>
-      Backend مسؤول عن تسجيل الدخول، الصلاحيات، حفظ البيانات، إرسال الإشعارات، إدارة الطلبات، وربط النظام بخدمات أخرى. وجود API جيد يجعل المشروع قابل للنمو بدل أن يبقى مجرد صفحات ثابتة.
-    </p>
-    <h2>مميزات ASP.NET Core</h2>
-    <p>
-      ASP.NET Core مناسب للمشاريع العملية لأنه سريع، قوي في إدارة الاعتمادية، يدعم Entity Framework Core، ويوفر أدوات ممتازة للتوثيق مثل Swagger.
-    </p>
-    <h2>مثال عملي</h2>
-    <p>
-      في مشروع Portfolio ديناميكي، يمكن للـ API إدارة المشاريع والمهارات والمقالات ورسائل التواصل، بينما تعرض Angular البيانات في صفحات عامة ولوحة تحكم.
-    </p>
-    <a routerLink="/contact" class="btn btn-primary">تواصل معي لو محتاج API</a>
+    <h1>{{ t().article1Title }}</h1>
+    <p>{{ t().article1P1 }}</p>
+    <h2>{{ t().article1H2a }}</h2>
+    <p>{{ t().article1P2 }}</p>
+    <h2>{{ t().article1H2b }}</h2>
+    <p>{{ t().article1P3 }}</p>
+    <h2>{{ t().article1H2c }}</h2>
+    <p>{{ t().article1P4 }}</p>
+    <a routerLink="/contact" class="btn btn-primary">{{ t().article1Cta }}</a>
   </article>
 
   <article class="article-page" *ngIf="is('cleanArticle')">
     <p class="eyebrow">Clean Architecture</p>
-    <h1>لماذا أستخدم Clean Architecture في مشاريع ASP.NET Core؟</h1>
-    <p>
-      المشكلة في الكود العشوائي أنه يجعل أي تعديل بسيط مكلف. عندما تختلط قواعد العمل مع الوصول للبيانات ومع الـ Controllers، يصبح المشروع صعب الاختبار والصيانة.
-    </p>
-    <h2>يعني إيه Layers؟</h2>
-    <p>
-      تقسيم المشروع إلى طبقات مثل API وBLL وDAL يجعل كل جزء له مسؤولية واضحة. الـ API يستقبل الطلبات، BLL يحتوي منطق العمل، وDAL يتعامل مع قاعدة البيانات.
-    </p>
-    <h2>لماذا هذا أفضل؟</h2>
-    <p>
-      هذا التنظيم يجعل إضافة ميزة جديدة أو تغيير قاعدة البيانات أو تعديل قواعد العمل أسهل، لأن كل طبقة لا تعرف إلا ما تحتاجه فقط.
-    </p>
-    <h2>مثال من مشروع Portfolio</h2>
-    <p>
-      إدارة المشاريع والمقالات يمكن فصلها في Services وRepositories، بينما تظل Controllers خفيفة وواضحة. هذا يساعد على بناء API قابل للتوسع.
-    </p>
-    <a routerLink="/services/backend-api" class="btn btn-primary">اعرف خدمة Backend API</a>
+    <h1>{{ t().article2Title }}</h1>
+    <p>{{ t().article2P1 }}</p>
+    <h2>{{ t().article2H2a }}</h2>
+    <p>{{ t().article2P2 }}</p>
+    <h2>{{ t().article2H2b }}</h2>
+    <p>{{ t().article2P3 }}</p>
+    <h2>{{ t().article2H2c }}</h2>
+    <p>{{ t().article2P4 }}</p>
+    <a routerLink="/services/backend-api" class="btn btn-primary">{{ t().article2Cta }}</a>
   </article>
 
   <section class="page-hero" *ngIf="is('contact')">
-    <p class="eyebrow">Contact</p>
-    <h1>تواصل معي لتنفيذ مشروعك</h1>
-    <p>لو تحتاج Backend API أو Dashboard أو Portfolio أو موقع تعريفي، أرسل تفاصيل المشروع وسأرد عليك بخطة تنفيذ واضحة.</p>
+    <p class="eyebrow">{{ t().contactEyebrow }}</p>
+    <h1>{{ t().contactTitle }}</h1>
+    <p>{{ t().contactText }}</p>
     <div class="contact-links">
       <a [href]="'mailto:' + contactEmail"><i class="fas fa-envelope"></i> {{ contactEmail }}</a>
-      <a routerLink="/portfolio"><i class="fas fa-id-badge"></i> البورتفوليو الكامل</a>
+      <a routerLink="/portfolio"><i class="fas fa-id-badge"></i> {{ t().contactPortfolio }}</a>
     </div>
   </section>
 
-  <section class="page-hero cv-builder-hero" *ngIf="is('cvBuilder')" dir="rtl">
-    <p class="eyebrow">ميزة جديدة</p>
-    <h1>أنشئ سيرتك الذاتية باستخدام <bdi class="nowrap" dir="ltr">CV Builder</bdi></h1>
-    <p>أنشئ سيرة احترافية، حسّن توافقها مع ATS، ثم نزّلها بصيغة PDF. ابدأ من صفحة فارغة أو استورد سيرتك ودع الذكاء الاصطناعي يساعدك في استخراج بياناتها.</p>
+  <section class="page-hero cv-builder-hero" *ngIf="is('cvBuilder')">
+    <p class="eyebrow">{{ t().cvEyebrow }}</p>
+    <h1>{{ t().cvTitle }}<bdi class="nowrap" dir="ltr">CV Builder</bdi></h1>
+    <p>{{ t().cvText }}</p>
     <div class="actions">
-      <a routerLink="/cv/create" class="btn btn-primary">ابدأ إنشاء سيرتك</a>
-      <a routerLink="/cv/my-cvs" class="btn btn-secondary">سيرتي الذاتية</a>
+      <a routerLink="/cv/create" class="btn btn-primary">{{ t().cvCtaStart }}</a>
+      <a routerLink="/cv/my-cvs" class="btn btn-secondary">{{ t().cvCtaMine }}</a>
     </div>
   </section>
 
-  <section class="section cv-builder-steps" *ngIf="is('cvBuilder')" dir="rtl" aria-label="خطوات إنشاء السيرة الذاتية">
+  <section class="section cv-builder-steps" *ngIf="is('cvBuilder')" [attr.aria-label]="t().cvStepsAria">
     <ol class="cv-flow">
-      <li *ngFor="let step of cvSteps">{{ step }}</li>
+      <li *ngFor="let step of cvSteps()">{{ step }}</li>
     </ol>
   </section>
 
-  <footer class="site-footer" aria-label="تذييل الموقع">
+  <footer class="site-footer" [attr.aria-label]="t().footerAria">
     <div class="footer-inner">
       <div class="footer-brand">
         <a class="brand" routerLink="/">
           <img src="/favicon.svg" width="34" height="34" alt="Mohammed Zaghloul logo" />
-          <span>محمد زغلول</span>
+          <span>{{ t().brand }}</span>
         </a>
         <p class="footer-role" dir="ltr">Fullstack .NET Developer</p>
-        <p>
-          أبني تطبيقات ويب كاملة باستخدام <bdi dir="ltr">ASP.NET Core</bdi> و <bdi dir="ltr">Angular</bdi>
-          على <bdi dir="ltr">SQL Server</bdi> — من الـ API حتى الواجهة.
-        </p>
+        <p>{{ t().footerText1 }}<bdi dir="ltr">ASP.NET Core</bdi>{{ t().footerText2 }}<bdi dir="ltr">Angular</bdi>{{ t().footerText3 }}<bdi dir="ltr">SQL Server</bdi>{{ t().footerText4 }}</p>
       </div>
 
-      <nav class="footer-nav" aria-label="روابط التذييل">
-        <h2>الصفحات</h2>
+      <nav class="footer-nav" [attr.aria-label]="t().footerNavAria">
+        <h2>{{ t().footerPages }}</h2>
         <div class="footer-links">
-          <a routerLink="/services">الخدمات</a>
-          <a routerLink="/projects">المشاريع</a>
-          <a routerLink="/blog">المقالات</a>
-          <a routerLink="/cv-builder">السيرة الذاتية</a>
+          <a routerLink="/services">{{ t().navServices }}</a>
+          <a routerLink="/projects">{{ t().navProjects }}</a>
+          <a routerLink="/blog">{{ t().navBlog }}</a>
+          <a routerLink="/cv-builder">{{ t().navCv }}</a>
         </div>
       </nav>
 
       <div class="footer-contact">
-        <h2>تواصل</h2>
+        <h2>{{ t().footerContact }}</h2>
         <a class="footer-mail" [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
         <a class="footer-cta" routerLink="/contact">
-          ابدأ مشروعك
-          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          {{ t().footerCta }}
+          <i [ngClass]="forwardIcon()" aria-hidden="true"></i>
         </a>
       </div>
     </div>
     <div class="footer-bottom">
       <div class="footer-bottom-inner">
-        <p>© 2026 محمد زغلول · جميع الحقوق محفوظة</p>
-        <p class="footer-built">مبني بـ <bdi dir="ltr">Angular</bdi> و <bdi dir="ltr">ASP.NET Core</bdi></p>
+        <p>{{ t().footerRights }}</p>
+        <p class="footer-built">{{ t().footerBuilt1 }}<bdi dir="ltr">Angular</bdi>{{ t().footerBuilt2 }}<bdi dir="ltr">ASP.NET Core</bdi></p>
       </div>
     </div>
   </footer>
