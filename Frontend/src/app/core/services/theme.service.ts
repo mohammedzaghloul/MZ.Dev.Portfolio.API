@@ -83,16 +83,16 @@ export class ThemeService {
   /** Persona labels, descriptions, and icons shown in the appearance editor. */
   readonly themeLabels: { [key: string]: string } = {
     '1': 'Developer',
-    '2': 'Editorial',
-    '3': 'Studio',
-    '5': 'Minimal',
+    '2': 'Designer',
+    '3': 'Cinematic',
+    '5': 'Quiet',
   };
 
   readonly themeDescriptions: { [key: string]: string } = {
-    '1': 'Deep navy surfaces, electric accent, tight geometry.',
-    '2': 'Serif headings, warm neutrals, quiet surfaces.',
-    '3': 'Near-black, monochrome, oversized frames.',
-    '5': 'Light paper, ink text, hairline borders.',
+    '1': 'Deep navy surfaces with an electric blue accent.',
+    '2': 'Expressive violet, softer surfaces, editorial spacing.',
+    '3': 'Cinematic warm contrast with wide project cards.',
+    '5': 'Quiet type, a calm green accent and a focused reading rhythm.',
   };
 
   readonly themeIcons: { [key: string]: string } = {
