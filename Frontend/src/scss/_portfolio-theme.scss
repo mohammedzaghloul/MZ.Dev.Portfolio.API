@@ -1778,3 +1778,15 @@ body .back-to-top {
     color: #FFFFFF !important;
   }
 }
+
+/* Quiet: a disabled send button read as a washed-out blue; give it a clear resting state. */
+.portfolio-container[data-theme="writer"] {
+  form .btn-primary:disabled,
+  .contact-form .btn-primary:disabled {
+    background: #EEF0F4 !important;
+    color: #8A94A6 !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+  }
+}
