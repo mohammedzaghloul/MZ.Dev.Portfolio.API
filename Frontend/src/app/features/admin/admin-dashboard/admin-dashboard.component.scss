@@ -461,9 +461,9 @@
     margin-bottom: 0.95rem;
 
     .metric-label {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      color: var(--text-dim);
+      color: #a9b7c9;
     }
 
     .metric-badge {
@@ -496,7 +496,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
+    color: #a9b7c9;
 
     .status-indicator {
       display: inline-flex;
@@ -508,7 +509,7 @@
     }
 
     .trend-text {
-      color: var(--muted);
+      color: #a9b7c9;
       font-weight: 500;
     }
   }

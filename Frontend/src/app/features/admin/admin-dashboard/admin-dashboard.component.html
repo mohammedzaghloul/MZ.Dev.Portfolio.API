@@ -127,7 +127,7 @@
 
           <!-- Metric Cards Grid (Full width) -->
           <div class="metrics-grid">
-            <div class="metric-card" *ngIf="(stats()?.totalUsers ?? users().length) > 0">
+            <div class="metric-card">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('إجمالي الحسابات', 'Total accounts'), 'Total accounts') }}</span>
                 <div class="metric-badge primary">
@@ -141,7 +141,7 @@
               </div>
             </div>
 
-            <div class="metric-card" *ngIf="(stats()?.activeUsers ?? 0) > 0">
+            <div class="metric-card">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('المحافظ المفعلة', 'Active portfolios'), 'Active portfolios') }}</span>
                 <div class="metric-badge success">
@@ -154,7 +154,7 @@
               </div>
             </div>
 
-            <div class="metric-card" *ngIf="(stats()?.totalProjects ?? projects().length) > 0">
+            <div class="metric-card">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('المشاريع المنشورة', 'Published projects'), 'Published projects') }}</span>
                 <div class="metric-badge info">
@@ -167,7 +167,7 @@
               </div>
             </div>
 
-            <div class="metric-card" *ngIf="(stats()?.totalCvs ?? 0) > 0">
+            <div class="metric-card">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('السير الذاتية (CV)', 'Resumes (CV)'), 'Resumes (CV)') }}</span>
                 <div class="metric-badge amber">
@@ -176,11 +176,11 @@
               </div>
               <div class="metric-value">{{ stats()?.totalCvs ?? 0 }}</div>
               <div class="metric-foot">
-                <span class="trend-text">{{ tr(this.tr('ملفات سيرة ذاتية جاهزة', 'Ready-made resume files'), 'Ready-made resume files') }}</span>
+                <span class="trend-text">{{ (stats()?.totalCvs ?? 0) ? tr(this.tr('ملفات سيرة ذاتية جاهزة', 'Ready-made resume files'), 'Ready-made resume files') : tr(this.tr('مفيش سيرة ذاتية لسه', 'No resume yet'), 'No resume yet') }}</span>
               </div>
             </div>
 
-            <div class="metric-card" *ngIf="(stats()?.totalMessages ?? messages().length) > 0">
+            <div class="metric-card">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</span>
                 <div class="metric-badge rose">
@@ -189,7 +189,7 @@
               </div>
               <div class="metric-value">{{ stats()?.totalMessages ?? messages().length }}</div>
               <div class="metric-foot">
-                <span class="trend-text">{{ tr(this.tr('رسائل تواصل واردة', 'Incoming messages'), 'Incoming messages') }}</span>
+                <span class="trend-text">{{ (stats()?.totalMessages ?? messages().length) ? tr(this.tr('رسائل تواصل واردة', 'Incoming messages'), 'Incoming messages') : tr(this.tr('مفيش رسائل لسه', 'No messages yet'), 'No messages yet') }}</span>
               </div>
             </div>
           </div>
