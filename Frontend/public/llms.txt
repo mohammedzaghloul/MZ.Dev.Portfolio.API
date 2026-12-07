@@ -1,6 +1,6 @@
-# Portfolio Builder
+# Mohammed Zaghloul
 
-Portfolio Builder is a public website for showcasing projects, technical blog articles, developer portfolio pages, and a CV Builder feature.
+Mohammed Zaghloul is a public developer portfolio website for showcasing projects, technical blog articles, developer portfolio pages, and a CV Builder feature.
 
 ## Summary
 
