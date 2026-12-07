@@ -1808,3 +1808,10 @@ body .back-to-top {
     font-size: clamp(1.3rem, 1.8vw, 1.55rem) !important;
   }
 }
+
+/* Quiet: the dark gradient over project covers muddied the light screenshots. */
+.portfolio-container[data-theme="writer"] {
+  .project-img-overlay {
+    background: none !important;
+  }
+}
