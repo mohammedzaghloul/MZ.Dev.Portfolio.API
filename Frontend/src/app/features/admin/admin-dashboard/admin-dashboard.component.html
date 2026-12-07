@@ -8,7 +8,7 @@
       <a routerLink="/admin" class="sidebar-brand" [title]="tr(this.tr('لوحة تحكم النظام', 'System dashboard'), 'System dashboard')">
         <img src="/favicon.svg" alt="Portfolio Builder Logo" class="brand-logo-img" />
         <div class="brand-meta">
-          <span class="brand-title">Mohammed Zaghloul</span>
+          <span class="brand-title">{{ tr('محمد زغلول', 'Mohammed Zaghloul') }}</span>
           <span class="brand-subtitle">{{ tr(this.tr('لوحة تحكم المسؤول', 'Admin dashboard'), 'Admin dashboard') }}</span>
         </div>
       </a>
@@ -69,7 +69,7 @@
         </div>
         <div class="profile-details">
           <span class="profile-name">{{ tr(this.tr('مسؤول النظام', 'System admin'), 'System admin') }}</span>
-          <span class="profile-role">Admin Access</span>
+          <span class="profile-role">{{ tr('صلاحية مسؤول', 'Admin access') }}</span>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
                   <i class="fas fa-users"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ stats()?.totalUsers ?? users().length }}</div>
+              <div class="metric-value">{{ (stats()?.totalUsers ?? users().length) || '—' }}</div>
               <div class="metric-foot">
                 <span class="status-indicator success">{{ stats()?.activeUsers ?? 0 }} {{ tr(tr('نشط', 'active'), 'active') }}</span>
                 <span class="status-indicator muted">· {{ stats()?.inactiveUsers ?? 0 }} {{ tr(tr('معطل', 'Disabled'), 'disabled') }}</span>
@@ -162,7 +162,7 @@
                   <i class="fas fa-globe"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ stats()?.activeUsers ?? 0 }}</div>
+              <div class="metric-value">{{ (stats()?.activeUsers ?? 0) || '—' }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('محافظ عامة معروضة للزوار', 'Public portfolios shown to visitors'), 'Public portfolios shown to visitors') }}</span>
               </div>
@@ -175,7 +175,7 @@
                   <i class="fas fa-diagram-project"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ stats()?.totalProjects ?? projects().length }}</div>
+              <div class="metric-value">{{ (stats()?.totalProjects ?? projects().length) || '—' }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('أعمال ومشاريع مسجلة', 'Registered work and projects'), 'Registered work and projects') }}</span>
               </div>
@@ -188,7 +188,7 @@
                   <i class="fas fa-file-invoice"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ stats()?.totalCvs ?? 0 }}</div>
+              <div class="metric-value">{{ (stats()?.totalCvs ?? 0) || '—' }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('ملفات سيرة ذاتية جاهزة', 'Ready-made resume files'), 'Ready-made resume files') }}</span>
               </div>
@@ -201,7 +201,7 @@
                   <i class="fas fa-paper-plane"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ stats()?.totalMessages ?? messages().length }}</div>
+              <div class="metric-value">{{ (stats()?.totalMessages ?? messages().length) || '—' }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('رسائل تواصل واردة', 'Incoming messages'), 'Incoming messages') }}</span>
               </div>
@@ -257,7 +257,7 @@
                       <div class="account-cell">
                         <div class="avatar-box">{{ getUserInitials(u.userName) }}</div>
                         <div class="account-details">
-                          <span class="account-name">{{ u.userName || tr('مستخدم جديد', 'New user') }}</span>
+                          <span class="account-name">{{ displayName(u) }}</span>
                           <span class="account-tagline">{{ u.title || tr('صاحب محفظة', 'Portfolio owner') }}</span>
                         </div>
                       </div>
@@ -271,7 +271,7 @@
                     <td>
                       <span class="role-pill" [class.admin]="u.roles.includes('Admin')">
                         <i class="fas" [class.fa-shield-halved]="u.roles.includes('Admin')" [class.fa-user]="!u.roles.includes('Admin')"></i>
-                        {{ u.roles.includes('Admin') ? tr('مسؤول (Admin)', 'Admin') : tr('مطور (Developer)', 'Developer') }}
+                        {{ u.roles.includes('Admin') ? tr('مسؤول', 'Admin') : tr('مطور', 'Developer') }}
                       </span>
                     </td>
                     <td>
@@ -332,7 +332,7 @@
                 <label>{{ tr(this.tr('الصلاحية:', 'Role:'), 'Role:') }}</label>
                 <select [ngModel]="userRoleFilter()" (ngModelChange)="userRoleFilter.set($event)">
                   <option value="all">{{ tr(tr('كل الصلاحيات', 'All roles'), 'All roles') }} ({{ users().length }})</option>
-                  <option value="admin">{{ tr(this.tr('مسؤولين (Admin)', 'Admins'), 'Admins') }}</option>
+                  <option value="admin">{{ tr(this.tr('مسؤولين', 'Admins'), 'Admins') }}</option>
                   <option value="user">{{ tr(this.tr('مطورين (Developer)', 'Developers'), 'Developers') }}</option>
                 </select>
               </div>
@@ -387,7 +387,7 @@
                     <td>
                       <span class="role-pill" [class.admin]="u.roles.includes('Admin')">
                         <i class="fas" [class.fa-shield-halved]="u.roles.includes('Admin')" [class.fa-user]="!u.roles.includes('Admin')"></i>
-                        {{ u.roles.includes('Admin') ? tr('مسؤول (Admin)', 'Admin') : tr('مطور (Developer)', 'Developer') }}
+                        {{ u.roles.includes('Admin') ? tr('مسؤول', 'Admin') : tr('مطور', 'Developer') }}
                       </span>
                     </td>
 
