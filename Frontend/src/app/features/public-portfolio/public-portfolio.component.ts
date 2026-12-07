@@ -596,6 +596,21 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     return certUrl.startsWith('/') ? `${this.portfolioService.apiHost}${certUrl}` : certUrl;
   }
 
+  /** Real screenshots shipped with the site, used when the API project has no cover image. */
+  private readonly localCovers: Record<string, string> = {
+    ghazal: 'assets/covers/ghazal-pos.jpg',
+    gazelle: 'assets/covers/ghazal-pos.jpg',
+    'point-of-sale': 'assets/covers/ghazal-pos.jpg',
+    school: 'assets/covers/school-management.jpg',
+  };
+
+  coverFor(project: any): string {
+    if (project?.image) return this.getProfileImageUrl(project.image);
+    const name = `${project?.name || project?.title || ''}`.toLowerCase();
+    const key = Object.keys(this.localCovers).find(k => name.includes(k));
+    return key ? this.localCovers[key] : 'assets/default_project_cover.png';
+  }
+
   getProfileImageUrl(img: string): string {
     if (!img) return '';
     return img.startsWith('/') ? `${this.portfolioService.apiHost}${img}` : img;
