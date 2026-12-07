@@ -1487,3 +1487,28 @@
     gap: 28px;
   }
 }
+
+/* ── Project cards on a phone ───────────────────────────────────
+ * The cover is a designed graphic with the project name baked into it, and the
+ * card cropped it on both sides, so a phone showed a cut-off fragment of the
+ * name. Show the whole cover, put the stack line under the title where it reads
+ * as a label instead of a headline, and keep the description to three lines. */
+@media (max-width: 680px) {
+  .work-media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .work-media img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .work-body {
+    padding: 16px 16px 18px;
+  }
+
+  .work-body h3 { order: 1; }
+  .work-stack { order: 2; margin-top: 2px; }
+  .work-text { order: 3; -webkit-line-clamp: 3; line-clamp: 3; }
+  .work-actions { order: 4; }
+}
