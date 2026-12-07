@@ -13,7 +13,7 @@ export const environment = {
   portfolioPath: '/portfolio',
   // Keep this in sync with Google:ClientId in the local API settings. The OAuth
   // client must also allow the exact local frontend origin in Google Console.
-  googleClientId: '',
+  googleClientId: '128192142211-pk10785og4pcelgn0omf09lpus5vvlao.apps.googleusercontent.com',
   facebookAppId: '',
   contactEmail: 'mohammedzaghlouldev@gmail.com'
 };

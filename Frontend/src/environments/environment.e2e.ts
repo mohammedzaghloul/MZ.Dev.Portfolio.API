@@ -6,7 +6,7 @@ export const environment = {
   // manifest-driven behaviour can be tested end to end.
   fixtureTemplates: true,
   portfolioPath: '/portfolio',
-  googleClientId: '',
+  googleClientId: '128192142211-pk10785og4pcelgn0omf09lpus5vvlao.apps.googleusercontent.com',
   facebookAppId: '',
   contactEmail: 'mohammedzaghlouldev@gmail.com'
 };
