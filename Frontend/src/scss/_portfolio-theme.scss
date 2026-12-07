@@ -55,7 +55,7 @@
   font-size: 1.12rem;
   font-weight: 900;
   letter-spacing: 0;
-  background: linear-gradient(90deg, #fff 0 66%, var(--accent) 66% 100%);
+  background: linear-gradient(90deg, var(--text) 0 66%, var(--accent) 66% 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -507,7 +507,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  color: #fff;
+  color: var(--text);
   font-size: 0.78rem;
   font-weight: 600;
   margin-bottom: 0.24rem;
@@ -542,11 +542,11 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--glass-border);
+  background: var(--surface2);
+  border: 1px solid var(--border);
   padding: 8px 12px;
   border-radius: 10px;
-  color: #fff;
+  color: var(--text);
   font-size: 0.78rem;
   font-weight: 600;
   transition: var(--transition);
