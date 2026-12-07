@@ -1564,3 +1564,15 @@ body .back-to-top {
   .progress-track, .skill-track { background: var(--surface2) !important; }
   .progress-fill, .skill-fill { background: var(--accent) !important; }
 }
+
+/* Quiet (light paper), third pass: the real class names, plus the bare
+   spans inside stat cards and skill pills that carried white text. */
+.portfolio-container[data-theme="writer"] {
+  .logo-text-inline { color: var(--text) !important; }
+  .hero-social-label { color: var(--text-dim) !important; }
+
+  .stat-card, .skill-pill, .tech-pill, .cert-card, .project-card {
+    * { color: var(--text) !important; }
+  }
+  .stat-label, .skill-percent, .cert-issuer { color: var(--text-dim) !important; }
+}
