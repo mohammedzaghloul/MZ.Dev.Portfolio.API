@@ -255,11 +255,11 @@
 /* Quiet — the light paper theme: warm off-white, ink text, one deep teal
    accent reserved for the primary action and the active link. */
 .portfolio-container[data-theme="writer"] {
-  --bg: #FAF9F6; --surface: #FFFFFF; --surface2: #F2F0EA; --surface3: #E9E6DE;
-  --border: #E3E0D8; --border-hi: rgba(47, 111, 94, .38);
-  --accent: #2F6F5E; --accent-rgb: 47, 111, 94; --accent-glow: rgba(47, 111, 94, .12);
-  --accent2: #4A8A78; --accent2-rgb: 74, 138, 120; --accent3: #CFE3DC;
-  --text: #1A1A1A; --text-dim: #55534D; --muted: #6B6862;
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface2: #F6F7F9; --surface3: #EDEFF3;
+  --border: #E3E6EB; --border-hi: rgba(29, 78, 216, .35);
+  --accent: #1D4ED8; --accent-rgb: 29, 78, 216; --accent-glow: rgba(29, 78, 216, .1);
+  --accent2: #3B82F6; --accent2-rgb: 59, 130, 246; --accent3: #BFDBFE;
+  --text: #0F1115; --text-dim: #4B5563; --muted: #6B7280;
   --theme-font: 'Cairo', 'Inter', sans-serif; --radius: 6px; --theme-radius: 6px;
   --shadow-glow: none;
 }

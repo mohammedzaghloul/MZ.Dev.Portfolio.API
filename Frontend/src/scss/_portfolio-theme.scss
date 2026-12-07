@@ -1647,3 +1647,42 @@ body .back-to-top {
 .portfolio-container .experience .timeline-item {
   margin-bottom: 1rem;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Quiet v2 — designed as a light theme, not a flipped dark one:
+   white page, cards separated by a hairline border and a very
+   light shadow, one clean blue accent, high-contrast text.
+   ══════════════════════════════════════════════════════════════ */
+.portfolio-container[data-theme="writer"] {
+  background: #FFFFFF;
+  color: var(--text);
+
+  /* Cards read as objects on paper, not as grey blocks. */
+  .glass-card, .stat-card, .timeline-content, .project-card,
+  .cert-card, .skill-icon-item, .contact-card {
+    background: #FFFFFF !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+    backdrop-filter: none !important;
+  }
+
+  .project-card:hover, .skill-icon-item:hover, .glass-card:hover {
+    border-color: var(--accent) !important;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.08) !important;
+  }
+
+  /* Section rhythm: hairline rules instead of glow separators. */
+  .section-divider, .section-header {
+    border-color: var(--border) !important;
+  }
+
+  /* The photo is monochrome; a ring makes that a choice, not an artefact. */
+  .hero-image img, .hero-photo img, .profile-photo img {
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 0 0 6px #F6F7F9 !important;
+  }
+
+  /* Skill bars: neutral track, one accent fill. */
+  .skill-line, .progress-track { background: #EDEFF3 !important; }
+  .skill-line span, .progress-fill { background: var(--accent) !important; }
+}
