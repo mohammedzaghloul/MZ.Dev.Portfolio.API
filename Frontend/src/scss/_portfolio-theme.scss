@@ -1707,3 +1707,41 @@ body .back-to-top {
     box-shadow: 0 2px 10px rgba(16, 24, 40, 0.08) !important;
   }
 }
+
+/* Quiet: the last four light-theme artefacts. */
+.portfolio-container[data-theme="writer"] {
+  /* Dark covers framed like prints on paper instead of floating slabs. */
+  .project-card {
+    padding: 8px;
+    background: #FFFFFF !important;
+  }
+  .project-img {
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+  }
+
+  /* Certificate previews: hairline, no shadow. */
+  .cert-pdf-preview, .cert-img-preview {
+    box-shadow: none !important;
+    border-color: #EAECF0 !important;
+  }
+
+  /* One filled button per screen; the certificate action becomes outline. */
+  .cert-timeline-card .btn-primary {
+    background: transparent !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: none !important;
+  }
+  .cert-timeline-card .btn-primary:hover {
+    border-color: var(--accent) !important;
+  }
+
+  /* The contact heading was a gradient at display size. */
+  .contact-heading {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem) !important;
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    background: none !important;
+  }
+}
