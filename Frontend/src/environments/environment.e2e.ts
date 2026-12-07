@@ -8,5 +8,5 @@ export const environment = {
   portfolioPath: '/portfolio',
   googleClientId: '',
   facebookAppId: '',
-  contactEmail: ''
+  contactEmail: 'mohammedzaghlouldev@gmail.com'
 };
