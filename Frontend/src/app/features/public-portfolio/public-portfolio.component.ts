@@ -580,6 +580,10 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
       certUrl = match[1];
       text = desc.replace(match[0], '').trim();
     }
+    if (this.activeLang() === 'ar') {
+      const arabic = this.arExperienceDescriptions[text.trim().toLowerCase()];
+      if (arabic) text = arabic;
+    }
     // Only return certUrl if it's not empty
     if (!certUrl || certUrl.trim() === '') {
       certUrl = '';
@@ -625,7 +629,13 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   };
 
   getProfileTitle(): string {
-    return (this.profile()?.title || '').trim();
+    const title = (this.profile()?.title || '').trim();
+    if (this.activeLang() !== 'ar') return title;
+    // The stored title is English; the Arabic page shows its Arabic wording.
+    if (/full[- ]?stack/i.test(title) && /angular/i.test(title)) {
+      return 'مبرمج Full-Stack .NET وAngular';
+    }
+    return title;
   }
 
   /**
@@ -854,35 +864,85 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     return stats;
   }
 
+  /**
+   * The experience entries are stored in English. In Arabic the page shows a
+   * translation of the same text rather than leaving English lines on an Arabic
+   * page; anything without a translation keeps its stored value.
+   */
+  private readonly arExperienceTitles: Record<string, string> = {
+    '.net web developer': 'مطوّر ويب .NET',
+    'web designer trainee': 'متدرّب تصميم مواقع',
+    'business english track': 'مسار اللغة الإنجليزية للأعمال'
+  };
+
+  private readonly arExperienceCompanies: Record<string, string> = {
+    'digital egypt pioneers program (depi), mcit':
+      'برنامج رواد مصر الرقمية (DEPI) — وزارة الاتصالات وتكنولوجيا المعلومات',
+    'itida / nti (national telecommunication institute)':
+      'إيتيدا / المعهد القومي للاتصالات (NTI)',
+    'digital egypt pioneers program (depi), berlitz egypt':
+      'برنامج رواد مصر الرقمية (DEPI) — Berlitz مصر'
+  };
+
+  private readonly arExperienceDescriptions: Record<string, string> = {
+    'trained as a .net web developer in the digital egypt pioneers program sponsored by the ministry of communications and information technology (mcit).':
+      'تدريب كمطوّر ويب .NET في برنامج رواد مصر الرقمية برعاية وزارة الاتصالات وتكنولوجيا المعلومات.',
+    'summer training in web design: 120 hours (90 technical, 30 freelancing), completed with a score of 94%.':
+      'تدريب صيفي في تصميم المواقع: 120 ساعة (90 فنية و30 عمل حر)، بدرجة 94%.',
+    'business english track delivered by berlitz egypt within the digital egypt pioneers program (depi).':
+      'مسار إنجليزي للأعمال مقدَّم من Berlitz مصر داخل برنامج رواد مصر الرقمية (DEPI).'
+  };
+
   getExperienceTitle(title: string): string {
-    return title || '';
+    if (!title) return '';
+    if (this.activeLang() !== 'ar') return title;
+    return this.arExperienceTitles[title.trim().toLowerCase()] || title;
   }
 
   getExperienceCompany(company: string): string {
-    return company || '';
+    if (!company) return '';
+    if (this.activeLang() !== 'ar') return company;
+    return this.arExperienceCompanies[company.trim().toLowerCase()] || company;
+  }
+
+  /** Arabic name and description of each project, keyed by the stored name. */
+  private readonly arProjects: Array<{ match: string; name: string; description: string }> = [
+    {
+      match: 'ghazal',
+      name: 'Ghazal POS — نظام نقاط بيع وإدارة محلات',
+      description: 'نظام نقاط بيع وإدارة محلات للمتاجر المصرية، بواجهة Angular عربية من اليمين لليسار على API بـASP.NET Core بطبقات. يغطي البيع، والمنتجات والمخزون، والمشتريات، والعملاء والموردين، والحسابات والتقارير، والتكامل مع منظومة الفاتورة الإلكترونية المصرية، مع مساعد داخل التطبيق.'
+    },
+    {
+      match: 'e-commerce',
+      name: 'منصة تجارة إلكترونية',
+      description: 'منصة تجارة إلكترونية كاملة: كتالوج منتجات ببحث وفلاتر ومواصفات، سلة بتحقق لحظي من المخزون، دفع بـStripe ودفع عند الاستلام، تتبّع الطلبات، قائمة أمنيات وتقييمات، لوحة تحكم بتحليلات البيع، وبناء صفحات هبوط بالطلب عبر واتساب. واجهة Angular 21 وAPI بـ.NET 10 مع JWT وrefresh tokens.'
+    },
+    {
+      match: 'school',
+      name: 'نظام إدارة المدارس',
+      description: 'نظام إدارة مدرسة يربط الطلاب والمدرسين وأولياء الأمور: محادثة مباشرة، وإشعارات لحظية بـSignalR، ومتابعة الحضور، والواجبات، والامتحانات والدرجات، بواجهة متجاوبة. ASP.NET Core وAngular 19 وEF Core وMediatR وSQL Server.'
+    },
+    {
+      match: 'talabat',
+      name: 'Talabat API — واجهة برمجية',
+      description: 'API بـASP.NET Core مقسّم إلى طبقات: API وDomain وServices وRepository.'
+    },
+    {
+      match: 'real estate',
+      name: 'نظام إدارة العقارات',
+      description: 'نظام إدارة عقارات مبني بـASP.NET، مقسّم إلى طبقات API وBLL وDAL.'
+    }
+  ];
+
+  private arProjectFor(name: string) {
+    const lower = (name || '').toLowerCase();
+    return this.arProjects.find(project => lower.includes(project.match));
   }
 
   getProjectName(name: string): string {
     if (!name) return '';
-    if (this.activeLang() === 'ar') {
-      const lower = name.toLowerCase();
-      if (lower.includes('e-commerce') || lower.includes('ecommerce')) {
-        return 'منصة التجارة الإلكترونية المتكاملة';
-      }
-      if (lower.includes('school')) {
-        return 'نظام إدارة المدارس المتكامل (School ERP)';
-      }
-      if (lower.includes('portfolio') || lower.includes('cv')) {
-        return 'منصة البورتفوليو الذكي واستوديو السيرة الذاتية';
-      }
-      if (lower.includes('aqar')) {
-        return 'منصة عقار للتسويق وإدارة العقارات';
-      }
-      if (lower.includes('library')) {
-        return 'نظام إدارة المكتبات الرقمية';
-      }
-    }
-    return name;
+    if (this.activeLang() !== 'ar') return name;
+    return this.arProjectFor(name)?.name || name;
   }
 
   getHeroBio(): string {
@@ -892,24 +952,12 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   }
 
   getProjectDescription(project: any): string {
-    const name = (project?.name || '').toLowerCase();
+    const name = project?.name || '';
     const desc = (project?.description || '').trim();
     if (this.activeLang() === 'ar') {
-      if (name.includes('e-commerce') || name.includes('ecommerce')) {
-        return 'منصة تجارة إلكترونية متقدمة مبنية بـ ASP.NET Core و Angular، تشمل كتالوج منتجات متقدم، سلة تسوق ذكية، بوابات دفع Stripe، ولوحة تحكم شاملة لإدارة الطلبات والمبيعات.';
-      }
-      if (name.includes('school')) {
-        return 'نظام مدرسي متكامل لإدارة الطلاب، المعلمين، أولياء الأمور، وجداول الحصص والغياب بالبصمة ورمز QR التفاعلي، مع لوحة مؤشرات أداء مالية وإدارية دقيقة.';
-      }
-      if (name.includes('portfolio') || name.includes('cv')) {
-        return 'منصة متكاملة لبناء السير الذاتية المتوافقة مع أنظمة الـ ATS واستعراض الأعمال، تدعم اللغتين العربية والإنجليزية وتوليد ملفات PDF عالية الدقة.';
-      }
-      if (name.includes('aqar')) {
-        return 'منصة عقارية مؤسسية مبنية وفق معايير Clean Architecture و CQRS للبحث المتقدم في العقارات ونظام محادثات فورية SignalR بين الملاك والعملاء.';
-      }
-      if (name.includes('library')) {
-        return 'نظام شامل لإدارة فهرسة وتصنيف الكتب، عمليات الإعارة والاسترجاع، وحسابات المشتركين باستخدام C# و ADO.Net و SQL Server لأعلى سرعة وأداء.';
-      }
+      const arabic = this.arProjectFor(name);
+      if (arabic) return arabic.description;
+      return 'مشروع برمجي عملي بخصائص منظمة ومنطق أعمال واضح وتنفيذ قابل للصيانة.';
     }
     return desc || 'A practical software project with structured features, clear business logic, and maintainable implementation.';
   }

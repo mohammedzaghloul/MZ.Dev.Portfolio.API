@@ -127,7 +127,7 @@
             <p class="about-text" dir="auto">{{ getAboutText() }}</p>
             <div class="about-brand-tag" dir="auto">
               <span class="dot"></span>
-              {{ profile().title || t[activeLang()].titleFallback }}
+              {{ getProfileTitle() || t[activeLang()].titleFallback }}
             </div>
           </div>
         </div>
@@ -438,7 +438,7 @@
             <span class="brand-dot"></span>
             <span class="brand-name">{{ formatUserName(profile().userName) }}</span>
           </div>
-          <span class="brand-tagline" *ngIf="profile()?.title">{{ profile().title }}</span>
+          <span class="brand-tagline" *ngIf="getProfileTitle()">{{ getProfileTitle() }}</span>
         </div>
         <div class="footer-social" *ngIf="contact()">
           <a *ngIf="contact()?.github" [href]="formatSocialLink(contact()!.github, 'github')" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
