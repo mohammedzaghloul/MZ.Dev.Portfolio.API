@@ -96,7 +96,7 @@
         </button>
         <div class="breadcrumb-trail">
           <span class="breadcrumb-root">{{ tr(this.tr('لوحة الإدارة', 'Admin panel'), 'Admin panel') }}</span>
-          <i class="fas fa-chevron-left breadcrumb-separator"></i>
+          <i class="fas fa-chevron-left breadcrumb-separator" aria-hidden="true"></i>
           <span class="breadcrumb-current">
             <ng-container [ngSwitch]="activeTab()">
               <span *ngSwitchCase="'overview'">{{ tr(this.tr('نظرة عامة على النظام', 'System overview'), 'System overview') }}</span>

@@ -274,12 +274,14 @@
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      padding: 0.45rem 0.65rem;
+      padding: 0.45rem 0.5rem;
       border-radius: 7px;
+      white-space: nowrap;
+      min-width: 0;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
@@ -376,6 +378,14 @@
 }
 
 /* Main Viewport Body */
+/* The marketing site pads every <section> by 100px (styles.css) and gives it a
+   100px bottom margin. The admin panes are <section> elements too, so they were
+   inheriting that gap above every screen. Reset it here. */
+.tab-pane {
+  padding: 0;
+  margin-bottom: 0;
+}
+
 .main-content-viewport {
   flex: 1;
   width: 100%;
@@ -1616,4 +1626,9 @@
     align-items: stretch;
     gap: 1rem;
   }
+}
+
+/* Chevron points along the reading direction: left in Arabic, right in English. */
+:host-context(html[dir='ltr']) .breadcrumb-separator {
+  transform: rotate(180deg);
 }
