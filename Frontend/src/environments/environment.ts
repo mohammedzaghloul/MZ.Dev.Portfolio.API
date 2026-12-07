@@ -15,5 +15,5 @@ export const environment = {
   // client must also allow the exact local frontend origin in Google Console.
   googleClientId: '',
   facebookAppId: '',
-  contactEmail: ''
+  contactEmail: 'mohammedzaghlouldev@gmail.com'
 };

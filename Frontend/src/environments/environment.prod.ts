@@ -12,5 +12,5 @@ export const environment = {
   // this site's origin in Google Cloud Console.
   googleClientId: '',
   facebookAppId: '',
-  contactEmail: ''
+  contactEmail: 'mohammedzaghlouldev@gmail.com'
 };
