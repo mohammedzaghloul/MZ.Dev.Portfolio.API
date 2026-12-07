@@ -22,3 +22,5 @@ Allow: /
 
 User-agent: Google-Extended
 Allow: /
+
+Sitemap: https://mohammedzaghloul.vercel.app/sitemap.xml
