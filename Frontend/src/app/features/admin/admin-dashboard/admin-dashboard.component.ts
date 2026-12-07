@@ -26,9 +26,11 @@ export interface UserProjectRepository {
   styleUrl: './admin-dashboard.component.scss'
 })
 export class AdminDashboardComponent implements OnInit {
-  private readonly langSvc = inject(LanguageService);
+  readonly langSvc = inject(LanguageService);
   /** Arabic text or its English twin, following the interface language. */
   readonly tr = (ar: string, en: string) => this.langSvc.pick(ar, en);
+  /** Interface is Arabic, so the admin shell mirrors with it. */
+  readonly isArabic = () => this.langSvc.lang() === 'ar';
 
   private readonly adminService = inject(AdminService);
   private readonly siteSettingsService = inject(SiteSettingsService);

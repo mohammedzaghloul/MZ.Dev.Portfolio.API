@@ -23,11 +23,36 @@
   --accent3:     #c4b5fd;
 
   --text:        #e2e8f0;
+  --text-strong: #ffffff;
   --text-dim:    #94a3b8;
-  --muted:       #64748b;
+  /* 5.7:1 on --surface. The old #64748b measured 3.8:1 and failed WCAG AA. */
+  --muted:       #8592a6;
+
+  /* Solid fills carry white text: 5.4:1 here versus 4.3:1 on --accent. */
+  --accent-fill:   #5b52f0;
+  /* Accent-coloured text on dark surfaces: 7.0:1. */
+  --accent-ink:    #a5a0ff;
+  --accent-strong: #4a3fd8;
 
   --success:     #22d3a5;
+  --success-rgb: 34, 211, 165;
+  --warning:     #fbbf24;
+  --warning-rgb: 251, 191, 36;
   --danger:      #f43f5e;
+  --danger-rgb:  244, 63, 94;
+  --info:        #60a5fa;
+  --info-rgb:    96, 165, 250;
+  --border-strong: #3a4152;
+
+  /* One spacing scale: every pad, gap and margin picks a step from here. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
 
   --radius:      22px;
   --radius-sm:   12px;
@@ -35,6 +60,7 @@
   --transition:  all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-card: 0 8px 40px rgba(0,0,0,0.35);
   --shadow-glow: 0 0 30px rgba(108,99,255,0.2);
+  --focus-ring:  0 0 0 3px rgba(108, 99, 255, 0.55);
 }
 
 /* ── Theme: Purple (Nebula) ── */
