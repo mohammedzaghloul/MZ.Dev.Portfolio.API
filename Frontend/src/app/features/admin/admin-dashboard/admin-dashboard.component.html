@@ -1,4 +1,4 @@
-<div class="admin-shell" dir="rtl">
+<div class="admin-shell" [attr.dir]="isArabic() ? 'rtl' : 'ltr'">
   <!-- Mobile Sidebar Backdrop -->
   <div class="sidebar-backdrop" *ngIf="mobileSidebarOpen()" (click)="closeMobileSidebar()"></div>
 
