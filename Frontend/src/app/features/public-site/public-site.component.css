@@ -1512,3 +1512,80 @@
   .work-text { order: 3; -webkit-line-clamp: 3; line-clamp: 3; }
   .work-actions { order: 4; }
 }
+
+/* ── Navigation on narrow screens ───────────────────────────────
+ * Between 680px and 900px the logo, seven links and the language switch used to
+ * squeeze into one row and wrap onto a second line. Below 900px the links now
+ * collapse into a menu behind a button, and the header stays one line. */
+.nav-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink, #0b1220);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.nav-menu-btn:hover {
+  border-color: rgba(15, 118, 110, 0.4);
+}
+
+@media (max-width: 900px) {
+  .site-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
+  .nav-menu-btn {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 2px;
+    width: 100%;
+    padding: 8px 16px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow: 0 20px 34px -26px rgba(11, 18, 32, 0.55);
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links a {
+    padding: 11px 6px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .nav-links .lang-toggle {
+    align-self: flex-start;
+    margin-top: 6px;
+  }
+}
+
+/* The shell lifts every direct child to z-index 1, which put the open menu panel
+ * behind the hero. The header has to sit above the page for the menu to work. */
+.site-shell > .site-nav {
+  z-index: 40;
+}

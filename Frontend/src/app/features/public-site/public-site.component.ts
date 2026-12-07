@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription, catchError, of, switchMap } from 'rxjs';
@@ -63,6 +63,8 @@ interface SiteCopy {
   navAdminTitle: string;
   navDashboard: string;
   langAria: string;
+  menuOpenLabel: string;
+  menuCloseLabel: string;
 
   statusPill: string;
   heroName: string;
@@ -222,6 +224,8 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     navAdminTitle: 'Admin dashboard',
     navDashboard: 'Dashboard',
     langAria: 'Switch to Arabic',
+    menuOpenLabel: 'Open menu',
+    menuCloseLabel: 'Close menu',
 
     statusPill: 'Available for new projects',
     heroName: 'Mohammed Zaghloul',
@@ -476,6 +480,8 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     navAdminTitle: 'لوحة تحكم الأدمن',
     navDashboard: 'لوحة التحكم',
     langAria: 'التبديل إلى الإنجليزية',
+    menuOpenLabel: 'فتح القائمة',
+    menuCloseLabel: 'إغلاق القائمة',
 
     statusPill: 'متاح لمشاريع جديدة',
     heroName: 'محمد زغلول',
@@ -740,6 +746,22 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
   readonly t = computed(() => COPY[this.lang()]);
 
   readonly services = computed(() => this.t().services);
+
+  /** Phone navigation: the link row collapses behind a button on narrow screens. */
+  readonly menuOpen = signal(false);
+
+  toggleMenu(): void {
+    this.menuOpen.update(open => !open);
+  }
+
+  closeMenu(): void {
+    if (this.menuOpen()) this.menuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.closeMenu();
+  }
   readonly steps = computed(() => this.t().steps);
   readonly articles = computed(() => this.t().articles);
   readonly backendFits = computed(() => this.t().backendFits);
