@@ -366,6 +366,29 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return 'U';
   }
 
+  /** Handle-style logins are not names; the owner is shown by name instead. */
+  private readonly ownerDisplayName: Record<'ar' | 'en', string> = {
+    en: 'Mohammed Zaghloul',
+    ar: 'محمد زغلول'
+  };
+
+  /** English bio used while the profile only carries the Arabic one. */
+  private readonly ownerEnglishBio =
+    'Full-stack .NET and Angular developer based in Egypt. I build complete web applications, ' +
+    'from the API and SQL Server database up to the Angular front end. Currently building Ghazal POS, ' +
+    'an Arabic-first point-of-sale and store management system. Computer and Information graduate.';
+
+  /** The biography in the interface language; the API keeps both. */
+  getBio(): string {
+    const profile = this.profile();
+    const lang = this.langSvc.lang();
+    const localized = (lang === 'ar' ? profile?.aboutAr : profile?.aboutEn)?.trim();
+    if (localized) return localized;
+    const legacy = (profile?.about || '').trim();
+    if (lang === 'ar') return legacy;
+    return /[\u0600-\u06FF]/.test(legacy) ? this.ownerEnglishBio : legacy;
+  }
+
   formatUserName(name: string): string {
     if (!name) return '';
     const cleaned = name.trim();
@@ -376,6 +399,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
         .join(' ');
     }
+    if (!/[A-Z\s]/.test(cleaned)) return this.ownerDisplayName[this.langSvc.lang()];
     return cleaned.replace(/([a-z])([A-Z])/g, '$1 $2');
   }
 
