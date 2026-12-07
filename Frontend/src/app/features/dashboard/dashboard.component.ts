@@ -35,7 +35,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly themeService = inject(ThemeService);
 
   /** Template numbers offered in the appearance editor. */
-  readonly themeOptions: string[] = ['1', '2', '3', '4', '5', '6', '7', '8'];
+  readonly themeOptions: string[] = ['1', '2', '3', '5'];
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {}

@@ -409,7 +409,13 @@
 .swatch-designer     { background: linear-gradient(115deg, #100D1C 0 46%, #AE91FF 46% 64%, #EF9DEB 64%); }
 .swatch-video        { background: linear-gradient(115deg, #160C0B 0 48%, #FF694A 48% 66%, #FFB45B 66%); }
 .swatch-photographer { background: linear-gradient(115deg, #12130F 0 48%, #C6BE84 48% 66%, #E8DFA9 66%); }
-.swatch-writer       { background: linear-gradient(115deg, #0C1717 0 52%, #5CD3B4 52% 68%, #254040 68%); }
+.swatch-writer {
+  background: linear-gradient(115deg, #FFFFFF 0 52%, #1D4ED8 52% 70%, #E8ECF3 70%);
+  border-color: rgba(16, 24, 40, 0.12);
+  .mockup-dot { background: rgba(16, 24, 40, 0.25); }
+  .mockup-hero-line { background: rgba(16, 24, 40, 0.35); }
+  .mockup-card { background: rgba(16, 24, 40, 0.06); border-color: rgba(16, 24, 40, 0.12); }
+}
 .swatch-consultant   { background: linear-gradient(115deg, #091421 0 52%, #62B0DC 52% 68%, #9BC7E8 68%); }
 .swatch-product      { background: linear-gradient(115deg, #17130A 0 48%, #F4C246 48% 66%, #F38A4C 66%); }
 .swatch-creative     { background: linear-gradient(115deg, #180E19 0 48%, #F474B4 48% 66%, #C69AFF 66%); }
@@ -418,7 +424,7 @@
 .theme-icon-designer     { color: #AE91FF !important; background: rgba(174, 145, 255, 0.15) !important; }
 .theme-icon-video        { color: #FF694A !important; background: rgba(255, 105, 74, 0.15) !important; }
 .theme-icon-photographer { color: #C6BE84 !important; background: rgba(198, 190, 132, 0.15) !important; }
-.theme-icon-writer       { color: #5CD3B4 !important; background: rgba(92, 211, 180, 0.15) !important; }
+.theme-icon-writer       { color: #1D4ED8 !important; background: rgba(29, 78, 216, 0.15) !important; }
 .theme-icon-consultant   { color: #62B0DC !important; background: rgba(98, 176, 220, 0.15) !important; }
 .theme-icon-product      { color: #F4C246 !important; background: rgba(244, 194, 70, 0.15) !important; }
 .theme-icon-creative     { color: #F474B4 !important; background: rgba(244, 116, 180, 0.15) !important; }
