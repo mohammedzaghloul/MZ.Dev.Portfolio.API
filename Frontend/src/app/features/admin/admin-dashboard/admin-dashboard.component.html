@@ -137,7 +137,7 @@
               <div class="metric-value">{{ stats()?.totalUsers ?? users().length }}</div>
               <div class="metric-foot">
                 <span class="status-indicator success">{{ stats()?.activeUsers ?? 0 }} {{ tr(tr('نشط', 'active'), 'active') }}</span>
-                <span class="status-indicator muted">· {{ stats()?.inactiveUsers ?? 0 }} {{ tr(tr('معطل', 'Disabled'), 'disabled') }}</span>
+                <span class="status-indicator muted" *ngIf="(stats()?.inactiveUsers ?? 0) > 0">· {{ stats()?.inactiveUsers }} {{ tr(tr('معطل', 'Disabled'), 'disabled') }}</span>
               </div>
             </div>
 
