@@ -296,6 +296,28 @@ app.<span class="c-fn">Run</span>();</code></pre>
     </div>
   </section>
 
+  <section class="page-hero" *ngIf="is('dashboardDev')">
+    <p class="eyebrow">{{ t().dashEyebrow }}</p>
+    <h1>{{ t().dashTitle }}</h1>
+    <p>{{ t().dashText }}</p>
+    <a routerLink="/contact" class="btn btn-primary">{{ t().dashCta }}</a>
+  </section>
+
+  <section class="split-section" *ngIf="is('dashboardDev')">
+    <div>
+      <h2>{{ t().dashFitsTitle }}</h2>
+      <ul>
+        <li *ngFor="let item of dashFits()">{{ item }}</li>
+      </ul>
+    </div>
+    <div>
+      <h2>{{ t().dashIncludesTitle }}</h2>
+      <ul>
+        <li *ngFor="let item of dashIncludes()">{{ item }}</li>
+      </ul>
+    </div>
+  </section>
+
   <section class="page-hero" *ngIf="is('businessWebsite')">
     <p class="eyebrow">{{ t().bizEyebrow }}</p>
     <h1>{{ t().bizTitle }}</h1>
