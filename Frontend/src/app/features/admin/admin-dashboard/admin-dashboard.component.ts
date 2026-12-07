@@ -32,6 +32,19 @@ export class AdminDashboardComponent implements OnInit {
   /** Interface is Arabic, so the admin shell mirrors with it. */
   readonly isArabic = () => this.langSvc.lang() === 'ar';
 
+  /** The owner's handle is a slug, so show the name that belongs to it. */
+  private readonly ownerNames: { [handle: string]: string } = {
+    mohammedzaghloul: 'Mohammed Zaghloul',
+    mohammedzaghlouldev: 'Mohammed Zaghloul',
+  };
+
+  displayName(user: any): string {
+    const handle = String(user?.userName || '').toLowerCase();
+    const known = this.ownerNames[handle];
+    if (known) return this.tr('محمد زغلول', known);
+    return user?.userName || this.tr('مستخدم جديد', 'New user');
+  }
+
   private readonly adminService = inject(AdminService);
   private readonly siteSettingsService = inject(SiteSettingsService);
   readonly authService = inject(AuthService);
