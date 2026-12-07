@@ -605,10 +605,11 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   };
 
   coverFor(project: any): string {
-    if (project?.image) return this.getProfileImageUrl(project.image);
     const name = `${project?.name || project?.title || ''}`.toLowerCase();
     const key = Object.keys(this.localCovers).find(k => name.includes(k));
-    return key ? this.localCovers[key] : 'assets/default_project_cover.png';
+    if (key) return this.localCovers[key];
+    if (project?.image) return this.getProfileImageUrl(project.image);
+    return 'assets/default_project_cover.png';
   }
 
   getProfileImageUrl(img: string): string {
