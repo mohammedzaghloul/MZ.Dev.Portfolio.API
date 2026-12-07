@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SiteSettingsService, VerificationMethod } from '../../../core/services/site-settings.service';
+import { LanguageService } from '../../../core/services/language.service';
 
 interface MethodOption {
   value: VerificationMethod;
@@ -19,6 +20,10 @@ interface MethodOption {
   styleUrl: './auth-settings.component.scss'
 })
 export class AuthSettingsComponent implements OnInit {
+  private readonly langSvc = inject(LanguageService);
+  /** Arabic text or its English twin, following the interface language. */
+  readonly tr = (ar: string, en: string) => this.langSvc.pick(ar, en);
+
   private readonly settingsService = inject(SiteSettingsService);
 
   readonly methods: MethodOption[] = [

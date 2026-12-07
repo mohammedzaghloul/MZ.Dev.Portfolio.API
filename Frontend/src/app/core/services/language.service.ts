@@ -47,6 +47,11 @@ export class LanguageService {
     this.apply(lang);
   }
 
+  /** Inline pair: the Arabic text, or its English twin when the UI is English. */
+  pick(ar: string, en: string): string {
+    return this.lang() === 'ar' ? ar : en;
+  }
+
   toggle(): void {
     this.set(this.lang() === 'en' ? 'ar' : 'en');
   }

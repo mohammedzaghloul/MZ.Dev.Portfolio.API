@@ -14,6 +14,7 @@ import { SkillAutocompleteComponent } from '../../shared/components/skill-autoco
 import { getSkillIconBySuggestion } from '../../core/constants/skills-data';
 import { getSiteUrl } from '../../core/constants/api-url';
 import { AiTokenService, GeneratedAiTokenResponse, AiTokenItem } from '../../core/services/ai-token.service';
+import { LanguageService } from '../../core/services/language.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -23,6 +24,10 @@ import { AiTokenService, GeneratedAiTokenResponse, AiTokenItem } from '../../cor
   styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private readonly langSvc = inject(LanguageService);
+  /** Arabic text or its English twin, following the interface language. */
+  readonly tr = (ar: string, en: string) => this.langSvc.pick(ar, en);
+
   private readonly fb = inject(FormBuilder);
   private readonly portfolioService = inject(PortfolioService);
   private readonly aiTokenService = inject(AiTokenService);
@@ -961,7 +966,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.showToast('حدث خطأ أثناء تعديل الحساب: ' + (err.error?.message || 'يرجى المحاولة مجدداً'), 'error');
+        this.showToast(this.tr('حدث خطأ أثناء تعديل الحساب: ', 'Something went wrong while updating the account: ') + (err.error?.message || this.tr('يرجى المحاولة مجدداً', 'Please try again')), 'error');
       }
     });
   }
@@ -1337,7 +1342,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const company = this.experienceForm.get('company')?.value?.trim();
 
     if (!title) {
-      this.showToast('يرجى كتابة المسمى الوظيفي أولاً ليتمكن الذكاء الاصطناعي من اقتراح المهام والمسؤوليات.', 'error');
+      this.showToast(this.tr('يرجى كتابة المسمى الوظيفي أولاً ليتمكن الذكاء الاصطناعي من اقتراح المهام والمسؤوليات.', 'Add the job title first, so the AI can suggest duties and responsibilities.'), 'error');
       return;
     }
 
@@ -1352,12 +1357,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
           } else {
             this.experienceForm.patchValue({ description: res.description });
           }
-          this.showToast('تم توليد واقتراح المهام والإنجازات بنجاح بالذكاء الاصطناعي!', 'success');
+          this.showToast(this.tr('تم توليد واقتراح المهام والإنجازات بنجاح بالذكاء الاصطناعي!', 'Duties and achievements were suggested by AI.'), 'success');
         }
       },
       error: () => {
         this.isGeneratingAiExp.set(false);
-        this.showToast('تعذر توليد المهام بالذكاء الاصطناعي حالياً.', 'error');
+        this.showToast(this.tr('تعذر توليد المهام بالذكاء الاصطناعي حالياً.', 'Could not generate the duties with AI right now.'), 'error');
       }
     });
   }
@@ -1385,7 +1390,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.isSubmitting.set(false);
           console.error('Certificate upload error:', err);
           const errorMsg = err?.error?.message || err?.message || 'Unknown error';
-          this.showToast(`فشل رفع شهادة الخبرة. Error: ${errorMsg}`, 'error');
+          this.showToast(this.tr(`فشل رفع شهادة الخبرة. Error: ${errorMsg}`, `Could not upload the experience certificate. Error: ${errorMsg}`), 'error');
         }
       });
     } else {
@@ -1911,7 +1916,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         error: () => {
           this.showDeleteModal.set(false);
           this.pendingDelete = null;
-          this.showToast('فشلت عملية الحذف.', 'error');
+          this.showToast(this.tr('فشلت عملية الحذف.', 'Delete failed.'), 'error');
         }
       });
     }
@@ -1953,7 +1958,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.loadingAiTokens.set(false);
         console.error('Failed to load AI tokens:', err);
-        this.showToast('تعذر تحميل مفاتيح الذكاء الاصطناعي', 'error');
+        this.showToast(this.tr('تعذر تحميل مفاتيح الذكاء الاصطناعي', 'Could not load the AI keys'), 'error');
       }
     });
   }
@@ -1991,12 +1996,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.generatedAiToken.set(res);
         this.generatingAiToken.set(false);
         this.loadAiTokens();
-        this.showToast('تم إنشاء مفتاح الربط والبرومبت بنجاح!', 'success');
+        this.showToast(this.tr('تم إنشاء مفتاح الربط والبرومبت بنجاح!', 'Connection key and prompt created.'), 'success');
       },
       error: (err) => {
         this.generatingAiToken.set(false);
         console.error('Failed to generate AI token:', err);
-        this.showToast(err?.error?.message || 'فشل توليد المفتاح. يرجى المحاولة لاحقاً', 'error');
+        this.showToast(err?.error?.message || this.tr('فشل توليد المفتاح. يرجى المحاولة لاحقاً', 'Could not generate the key. Please try again later.'), 'error');
       }
     });
   }
@@ -2017,12 +2022,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.showAiTokenModal.set(false);
         this.showGeneratedTokenModal.set(true);
         this.loadAiTokens();
-        this.showToast('تم توليد مفتاح وصول الذكاء الاصطناعي بنجاح!', 'success');
+        this.showToast(this.tr('تم توليد مفتاح وصول الذكاء الاصطناعي بنجاح!', 'AI access token generated.'), 'success');
       },
       error: (err) => {
         this.generatingAiToken.set(false);
         console.error('Failed to generate AI token:', err);
-        this.showToast(err?.error?.message || 'فشل توليد المفتاح. يرجى المحاولة لاحقاً', 'error');
+        this.showToast(err?.error?.message || this.tr('فشل توليد المفتاح. يرجى المحاولة لاحقاً', 'Could not generate the key. Please try again later.'), 'error');
       }
     });
   }
@@ -2034,11 +2039,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
         if (this.generatedAiToken()?.id === id) {
           this.generatedAiToken.set(null);
         }
-        this.showToast('تم إلغاء وحذف مفتاح الذكاء الاصطناعي بنجاح', 'success');
+        this.showToast(this.tr('تم إلغاء وحذف مفتاح الذكاء الاصطناعي بنجاح', 'AI key revoked and deleted.'), 'success');
       },
       error: (err) => {
         console.error('Failed to delete AI token:', err);
-        this.showToast('فشل حذف المفتاح', 'error');
+        this.showToast(this.tr('فشل حذف المفتاح', 'Could not delete the key'), 'error');
       }
     });
   }
@@ -2048,10 +2053,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.copyText(token).then((copied) => {
       if (copied) {
         this.copiedAiToken.set(true);
-        this.showToast('تم نسخ مفتاح API للحافظة بنجاح', 'success');
+        this.showToast(this.tr('تم نسخ مفتاح API للحافظة بنجاح', 'API key copied to the clipboard'), 'success');
         setTimeout(() => this.copiedAiToken.set(false), 2500);
       } else {
-        this.showToast('فشل نسخ المفتاح', 'error');
+        this.showToast(this.tr('فشل نسخ المفتاح', 'Could not copy the key'), 'error');
       }
     });
   }
@@ -2061,10 +2066,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.copyText(promptText).then((copied) => {
       if (copied) {
         this.copiedAiPrompt.set(true);
-        this.showToast('تم نسخ برومبت الذكاء الاصطناعي (AI Prompt) كاملاً!', 'success');
+        this.showToast(this.tr('تم نسخ برومبت الذكاء الاصطناعي (AI Prompt) كاملاً!', 'AI prompt copied in full.'), 'success');
         setTimeout(() => this.copiedAiPrompt.set(false), 2500);
       } else {
-        this.showToast('فشل نسخ البرومبت', 'error');
+        this.showToast(this.tr('فشل نسخ البرومبت', 'Could not copy the prompt'), 'error');
       }
     });
   }
