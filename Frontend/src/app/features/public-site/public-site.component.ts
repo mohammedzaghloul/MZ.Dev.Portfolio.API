@@ -1,9 +1,10 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription, catchError, of, switchMap } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { PortfolioService } from '../../core/services/portfolio.service';
+import { LanguageService } from '../../core/services/language.service';
 import { environment } from '../../../environments/environment';
 
 type PageKey =
@@ -26,6 +27,17 @@ interface ServiceItem {
   icon: string;
 }
 
+interface StepItem {
+  title: string;
+  text: string;
+}
+
+interface ArticleCard {
+  title: string;
+  summary: string;
+  link: string;
+}
+
 /** A project as rendered on the marketing pages, mapped from the public API. */
 interface ProjectCard {
   id: number;
@@ -37,11 +49,630 @@ interface ProjectCard {
   github: string | null;
 }
 
-interface ArticleCard {
-  title: string;
-  summary: string;
-  link: string;
+/** Every string the marketing pages render, in both languages. */
+interface SiteCopy {
+  navAria: string;
+  brand: string;
+  navServices: string;
+  navProjects: string;
+  navBlog: string;
+  navCv: string;
+  navLogin: string;
+  navAdmin: string;
+  navAdminTitle: string;
+  navDashboard: string;
+  langAria: string;
+
+  statusPill: string;
+  heroName: string;
+  heroDesc1: string;
+  heroDesc2: string;
+  heroDesc3: string;
+  heroDesc4: string;
+  heroDesc5: string;
+  heroCtaWork: string;
+  heroCtaContact: string;
+  statProjects: string;
+  statServices: string;
+  statArticles: string;
+
+  techAria: string;
+  techLabel: string;
+
+  projectsEyebrow: string;
+  projectsTitle1: string;
+  projectsTitle2: string;
+  projectsIntro1: string;
+  projectsIntro2: string;
+  projectsIntro3: string;
+  projectsCtaStart: string;
+  projectsCtaServices: string;
+
+  workEyebrow: string;
+  workTitle: string;
+  workAll: string;
+  workVisit: string;
+  workCode: string;
+  workLoading: string;
+  workEmpty: string;
+  projectsEmpty: string;
+
+  servicesEyebrow: string;
+  servicesTitle: string;
+  servicesAll: string;
+  serviceDetails: string;
+  services: ServiceItem[];
+
+  stepsEyebrow: string;
+  stepsTitle: string;
+  steps: StepItem[];
+
+  articlesEyebrow: string;
+  articlesTitle: string;
+  articlesAll: string;
+  articleRead: string;
+  articles: ArticleCard[];
+
+  ctaEyebrow: string;
+  ctaTitle: string;
+  ctaText: string;
+  ctaButton: string;
+
+  servicesHeroEyebrow: string;
+  servicesHeroTitle: string;
+  servicesHeroText1: string;
+  servicesHeroText2: string;
+  servicesHeroText3: string;
+  servicesHeroText4: string;
+  servicesHeroText5: string;
+  servicesHeroText6: string;
+  servicesHeroText7: string;
+  servicesHeroCta: string;
+
+  backendEyebrow: string;
+  backendTitle: string;
+  backendText: string;
+  backendCta: string;
+  backendFitsTitle: string;
+  backendIncludesTitle: string;
+  backendFits: string[];
+  backendIncludes: string[];
+
+  bizEyebrow: string;
+  bizTitle: string;
+  bizText: string;
+  bizCta: string;
+
+  portfolioEyebrow: string;
+  portfolioTitle: string;
+  portfolioText: string;
+  portfolioCta: string;
+
+  blogEyebrow: string;
+  blogTitle: string;
+  blogText: string;
+
+  article1Title: string;
+  article1P1: string;
+  article1H2a: string;
+  article1P2: string;
+  article1H2b: string;
+  article1P3: string;
+  article1H2c: string;
+  article1P4: string;
+  article1Cta: string;
+
+  article2Title: string;
+  article2P1: string;
+  article2H2a: string;
+  article2P2: string;
+  article2H2b: string;
+  article2P3: string;
+  article2H2c: string;
+  article2P4: string;
+  article2Cta: string;
+
+  contactEyebrow: string;
+  contactTitle: string;
+  contactText: string;
+  contactPortfolio: string;
+
+  cvEyebrow: string;
+  cvTitle: string;
+  cvText: string;
+  cvCtaStart: string;
+  cvCtaMine: string;
+  cvStepsAria: string;
+  cvSteps: string[];
+
+  footerAria: string;
+  footerText1: string;
+  footerText2: string;
+  footerText3: string;
+  footerText4: string;
+  footerText5: string;
+  footerPages: string;
+  footerNavAria: string;
+  footerContact: string;
+  footerCta: string;
+  footerRights: string;
+  footerBuilt1: string;
+  footerBuilt2: string;
 }
+
+const COPY: Record<'en' | 'ar', SiteCopy> = {
+  en: {
+    navAria: 'Main navigation',
+    brand: 'Mohammed Zaghloul',
+    navServices: 'Services',
+    navProjects: 'Projects',
+    navBlog: 'Articles',
+    navCv: 'Resume',
+    navLogin: 'Sign in',
+    navAdmin: 'Admin panel',
+    navAdminTitle: 'Admin dashboard',
+    navDashboard: 'Dashboard',
+    langAria: 'Switch to Arabic',
+
+    statusPill: 'Available for new projects',
+    heroName: 'Mohammed Zaghloul',
+    heroDesc1: 'I build complete web applications — from the ',
+    heroDesc2: ' and the database up to the interface — using ',
+    heroDesc3: ' and ',
+    heroDesc4: ' on ',
+    heroDesc5: ', with clean code that stays maintainable and easy to grow.',
+    heroCtaWork: 'View my work',
+    heroCtaContact: 'Contact me',
+    statProjects: 'Published projects',
+    statServices: 'Services',
+    statArticles: 'Articles',
+
+    techAria: 'Technologies I work with',
+    techLabel: 'Technologies',
+
+    projectsEyebrow: 'Projects',
+    projectsTitle1: 'End-to-end projects, from the ',
+    projectsTitle2: ' to the interface',
+    projectsIntro1: 'Work built end to end — ',
+    projectsIntro2: ', database, dashboard and interface — using ',
+    projectsIntro3:
+      ', with a focus on clean code, permissions and a practical admin experience.',
+    projectsCtaStart: 'Start your project with me',
+    projectsCtaServices: 'Browse the services',
+
+    workEyebrow: 'Selected work',
+    workTitle: 'Projects actually published',
+    workAll: 'All projects',
+    workVisit: 'Visit project',
+    workCode: 'Code',
+    workLoading: 'Loading projects…',
+    workEmpty: 'Published projects will appear here automatically.',
+    projectsEmpty: 'No published projects yet.',
+
+    servicesEyebrow: 'Services',
+    servicesTitle: 'What I can build for your project',
+    servicesAll: 'All services',
+    serviceDetails: 'Details',
+    services: [
+      {
+        title: 'Backend API development',
+        text: 'RESTful APIs built with ASP.NET Core, JWT authentication, Entity Framework Core and SQL Server.',
+        link: '/services/backend-api',
+        icon: 'fas fa-server'
+      },
+      {
+        title: 'Dashboard development',
+        text: 'Admin dashboards for products, users, orders, articles and messages, with clear permissions.',
+        link: '/services/backend-api',
+        icon: 'fas fa-gauge-high'
+      },
+      {
+        title: 'Business website design',
+        text: 'A fast, responsive site for companies and individuals, with basic SEO and a clear contact form.',
+        link: '/services/business-website',
+        icon: 'fas fa-globe'
+      },
+      {
+        title: 'Portfolio website design',
+        text: 'A professional portfolio for developers and designers that presents skills and projects in an organised way.',
+        link: '/services/portfolio-website',
+        icon: 'fas fa-id-badge'
+      }
+    ],
+
+    stepsEyebrow: 'How I work',
+    stepsTitle: 'From idea to launch in three steps',
+    steps: [
+      {
+        title: 'We agree on the scope',
+        text: 'A short session to settle the goal, the users and what the first version covers, instead of building everything at once.'
+      },
+      {
+        title: 'I build and share progress',
+        text: 'API, interface and dashboard delivered in stages, with a running preview you can try and steer early.'
+      },
+      {
+        title: 'We ship and launch',
+        text: 'Testing, documentation and deployment to the agreed hosting, with support after handover.'
+      }
+    ],
+
+    articlesEyebrow: 'Articles',
+    articlesTitle: 'What I write about the backend',
+    articlesAll: 'All articles',
+    articleRead: 'Read the article',
+    articles: [
+      {
+        title: 'What is an ASP.NET Core Web API and why modern projects need one?',
+        summary: 'A plain explanation of what an API is and the backend role in modern sites and apps.',
+        link: '/blog/aspnet-core-api'
+      },
+      {
+        title: 'Why I use Clean Architecture in ASP.NET Core projects?',
+        summary: 'How organised layers help you build a project that is easy to change and maintain.',
+        link: '/blog/clean-architecture-aspnet-core'
+      }
+    ],
+
+    ctaEyebrow: 'Ready to start',
+    ctaTitle: 'Got a project idea?',
+    ctaText: 'Send me a short brief and I will reply with a clear plan and an estimate.',
+    ctaButton: 'Start the conversation',
+
+    servicesHeroEyebrow: 'My services',
+    servicesHeroTitle: 'Full web development services',
+    servicesHeroText1: 'I build the whole project — an ',
+    servicesHeroText2: ' interface, a dashboard, and an ',
+    servicesHeroText3: ' organised with ',
+    servicesHeroText4: ' on ',
+    servicesHeroText5: ' — from idea to launch,',
+    servicesHeroText6: ' from one place.',
+    servicesHeroText7: '',
+    servicesHeroCta: 'Request a service',
+
+    backendEyebrow: 'Specialist service',
+    backendTitle: 'Backend API development with ASP.NET Core',
+    backendText:
+      'I build organised, secure web APIs with ASP.NET Core, SQL Server and Entity Framework Core.',
+    backendCta: 'Contact me to build an API for your project',
+    backendFitsTitle: 'A good fit for',
+    backendIncludesTitle: 'What you get',
+    backendFits: [
+      'Mobile apps',
+      'Dashboards',
+      'Online stores',
+      'Internal management systems',
+      'Sites that need sign-in and permissions'
+    ],
+    backendIncludes: [
+      'RESTful API',
+      'JWT Authentication',
+      'Roles & Permissions',
+      'SQL Server Database',
+      'Swagger Documentation',
+      'Clean Code',
+      'Deployment Support'
+    ],
+
+    bizEyebrow: 'Business website',
+    bizTitle: 'Fast, responsive business websites',
+    bizText:
+      'A clear site that shows your services and leads visitors to get in touch, with indexable pages and basic SEO.',
+    bizCta: 'Request a business website',
+
+    portfolioEyebrow: 'Portfolio',
+    portfolioTitle: 'Professional portfolio websites for developers and designers',
+    portfolioText:
+      'An organised personal page that presents skills, projects, experience and contact links in a way that builds trust and helps you show up in search.',
+    portfolioCta: 'Request a portfolio',
+
+    blogEyebrow: 'Blog',
+    blogTitle: 'Articles on ASP.NET Core and Clean Architecture',
+    blogText:
+      'Practical articles that help clients and developers see the value of an organised backend in modern projects.',
+
+    article1Title: 'What is an ASP.NET Core Web API and why modern projects need one?',
+    article1P1:
+      'An API is the layer that lets applications and interfaces talk to data and business rules in an organised way. Instead of putting all the project logic inside the interface, it lives in a clear backend that can be tested, secured and extended.',
+    article1H2a: 'Why does any site or app need a backend?',
+    article1P2:
+      'The backend handles sign-in, permissions, storing data, sending notifications, managing orders, and connecting the system to other services. A good API lets a project grow instead of staying a set of static pages.',
+    article1H2b: 'What ASP.NET Core gives you',
+    article1P3:
+      'ASP.NET Core suits real projects: it is fast, strong at dependency management, supports Entity Framework Core, and ships excellent documentation tooling such as Swagger.',
+    article1H2c: 'A practical example',
+    article1P4:
+      'In a dynamic portfolio project, the API can manage projects, skills, articles and contact messages, while Angular renders that data on public pages and a dashboard.',
+    article1Cta: 'Contact me if you need an API',
+
+    article2Title: 'Why I use Clean Architecture in ASP.NET Core projects?',
+    article2P1:
+      'The trouble with ad-hoc code is that even a small change becomes expensive. When business rules mix with data access and controllers, the project becomes hard to test and maintain.',
+    article2H2a: 'What layers mean',
+    article2P2:
+      'Splitting the project into layers such as API, BLL and DAL gives every part a clear responsibility. The API receives requests, the BLL holds business logic, and the DAL talks to the database.',
+    article2H2b: 'Why that is better',
+    article2P3:
+      'This structure makes adding a feature, changing the database or editing business rules easier, because each layer only knows what it needs.',
+    article2H2c: 'An example from this portfolio',
+    article2P4:
+      'Project and article management can be split into services and repositories while the controllers stay thin and readable. That is how you build an API that can scale.',
+    article2Cta: 'See the backend API service',
+
+    contactEyebrow: 'Contact',
+    contactTitle: 'Get in touch about your project',
+    contactText:
+      'If you need a backend API, a dashboard, a portfolio or a business website, send me the project details and I will reply with a clear plan.',
+    contactPortfolio: 'Full portfolio',
+
+    cvEyebrow: 'New feature',
+    cvTitle: 'Build your resume with ',
+    cvText:
+      'Create a professional resume, improve how it reads for ATS, then download it as a PDF. Start from a blank page or import your existing resume and let AI help pull the data out.',
+    cvCtaStart: 'Start building',
+    cvCtaMine: 'My resumes',
+    cvStepsAria: 'Steps to build your resume',
+    cvSteps: [
+      'Create an account or sign in',
+      'Create a new resume',
+      'Add your basic details',
+      'Add experience and education',
+      'Add skills and projects',
+      'Pick a template and style it',
+      'Review the preview and the ATS fit',
+      'Download your resume as a PDF'
+    ],
+
+    footerAria: 'Site footer',
+    footerText1: 'I build complete web applications with ',
+    footerText2: ' and ',
+    footerText3: ' on ',
+    footerText4: ' — from the API to the interface.',
+    footerText5: '',
+    footerPages: 'Pages',
+    footerNavAria: 'Footer links',
+    footerContact: 'Contact',
+    footerCta: 'Start your project',
+    footerRights: '© 2026 Mohammed Zaghloul · All rights reserved',
+    footerBuilt1: 'Built with ',
+    footerBuilt2: ' and '
+  },
+  ar: {
+    navAria: 'التنقل الرئيسي',
+    brand: 'محمد زغلول',
+    navServices: 'الخدمات',
+    navProjects: 'المشاريع',
+    navBlog: 'المقالات',
+    navCv: 'السيرة الذاتية',
+    navLogin: 'تسجيل الدخول',
+    navAdmin: 'لوحة الإدارة',
+    navAdminTitle: 'لوحة تحكم الأدمن',
+    navDashboard: 'لوحة التحكم',
+    langAria: 'التبديل إلى الإنجليزية',
+
+    statusPill: 'متاح لمشاريع جديدة',
+    heroName: 'محمد زغلول',
+    heroDesc1: 'أبني تطبيقات ويب كاملة — من الـ',
+    heroDesc2: ' وقاعدة البيانات حتى الواجهة — باستخدام ',
+    heroDesc3: ' و ',
+    heroDesc4: ' على ',
+    heroDesc5: '، بكود منظم قابل للصيانة والتوسّع.',
+    heroCtaWork: 'شاهد أعمالي',
+    heroCtaContact: 'تواصل معي',
+    statProjects: 'مشاريع منشورة',
+    statServices: 'خدمات',
+    statArticles: 'مقالات',
+
+    techAria: 'التقنيات التي أعمل بها',
+    techLabel: 'التقنيات',
+
+    projectsEyebrow: 'المشاريع',
+    projectsTitle1: 'مشاريع كاملة من الـ',
+    projectsTitle2: ' حتى الواجهة',
+    projectsIntro1: 'أعمال مبنية من الطرف للطرف — ',
+    projectsIntro2: ' وقاعدة بيانات ولوحة تحكم وواجهة — باستخدام ',
+    projectsIntro3: '، مع تركيز على الكود النظيف والصلاحيات وتجربة إدارة عملية.',
+    projectsCtaStart: 'ابدأ مشروعك معي',
+    projectsCtaServices: 'استعرض الخدمات',
+
+    workEyebrow: 'أعمال مختارة',
+    workTitle: 'مشاريع منشورة فعليًا',
+    workAll: 'كل المشاريع',
+    workVisit: 'زيارة المشروع',
+    workCode: 'الكود',
+    workLoading: 'جارٍ تحميل المشاريع…',
+    workEmpty: 'المشاريع المنشورة ستظهر هنا تلقائيًا.',
+    projectsEmpty: 'لا توجد مشاريع منشورة بعد.',
+
+    servicesEyebrow: 'الخدمات',
+    servicesTitle: 'ما الذي يمكنني تنفيذه لمشروعك؟',
+    servicesAll: 'كل الخدمات',
+    serviceDetails: 'التفاصيل',
+    services: [
+      {
+        title: 'تطوير Backend API',
+        text: 'بناء RESTful APIs باستخدام ASP.NET Core مع JWT Authentication و Entity Framework Core و SQL Server.',
+        link: '/services/backend-api',
+        icon: 'fas fa-server'
+      },
+      {
+        title: 'تطوير Dashboard',
+        text: 'لوحات تحكم لإدارة المنتجات والمستخدمين والطلبات والمقالات والرسائل بصلاحيات واضحة.',
+        link: '/services/backend-api',
+        icon: 'fas fa-gauge-high'
+      },
+      {
+        title: 'تصميم موقع تعريفي',
+        text: 'موقع سريع ومتجاوب للشركات والأفراد مع SEO أساسي ونموذج تواصل واضح.',
+        link: '/services/business-website',
+        icon: 'fas fa-globe'
+      },
+      {
+        title: 'تصميم Portfolio',
+        text: 'بورتفوليو احترافي للمطورين والمصممين لعرض المهارات والمشاريع بطريقة منظمة.',
+        link: '/services/portfolio-website',
+        icon: 'fas fa-id-badge'
+      }
+    ],
+
+    stepsEyebrow: 'طريقة العمل',
+    stepsTitle: 'من الفكرة إلى النشر في ثلاث خطوات',
+    steps: [
+      {
+        title: 'نفهم المطلوب',
+        text: 'جلسة قصيرة نحدد فيها الهدف، المستخدمين، ونطاق النسخة الأولى بدل بناء كل شيء مرة واحدة.'
+      },
+      {
+        title: 'أبني وأشارك التقدم',
+        text: 'API وواجهة ولوحة تحكم على مراحل، مع معاينة مستمرة تقدر تجربها وتعدّل عليها مبكرًا.'
+      },
+      {
+        title: 'نسلّم وننشر',
+        text: 'اختبار، توثيق، ونشر على الاستضافة المتفق عليها — مع دعم بعد التسليم.'
+      }
+    ],
+
+    articlesEyebrow: 'المقالات',
+    articlesTitle: 'ما أكتبه عن الباك إند',
+    articlesAll: 'كل المقالات',
+    articleRead: 'اقرأ المقال',
+    articles: [
+      {
+        title: 'ما هو ASP.NET Core Web API ولماذا تحتاجه المشاريع الحديثة؟',
+        summary: 'شرح مبسط لفكرة API ودور Backend في المواقع والتطبيقات الحديثة.',
+        link: '/blog/aspnet-core-api'
+      },
+      {
+        title: 'لماذا أستخدم Clean Architecture في مشاريع ASP.NET Core؟',
+        summary: 'كيف تساعد الطبقات المنظمة على بناء مشروع قابل للتعديل والصيانة.',
+        link: '/blog/clean-architecture-aspnet-core'
+      }
+    ],
+
+    ctaEyebrow: 'جاهز للبدء',
+    ctaTitle: 'عندك فكرة مشروع؟',
+    ctaText: 'أرسل تفاصيل مختصرة وأرد عليك بخطة تنفيذ واضحة ومدة تقديرية.',
+    ctaButton: 'ابدأ الحديث',
+
+    servicesHeroEyebrow: 'خدماتي',
+    servicesHeroTitle: 'خدمات تطوير ويب كاملة',
+    servicesHeroText1: 'أبني لك المشروع كاملًا — واجهة ',
+    servicesHeroText2: '، لوحة تحكم، و ',
+    servicesHeroText3: ' منظّم بـ ',
+    servicesHeroText4: ' على ',
+    servicesHeroText5: ' — من الفكرة حتى النشر،',
+    servicesHeroText6: ' ومن جهة واحدة.',
+    servicesHeroText7: '',
+    servicesHeroCta: 'اطلب خدمة',
+
+    backendEyebrow: 'خدمة متخصصة',
+    backendTitle: 'تطوير Backend API باستخدام ASP.NET Core',
+    backendText:
+      'أقدم خدمة تطوير Web APIs منظمة وآمنة باستخدام ASP.NET Core وSQL Server وEntity Framework Core.',
+    backendCta: 'تواصل معي لتنفيذ API لمشروعك',
+    backendFitsTitle: 'مناسب لـ',
+    backendIncludesTitle: 'ما الذي ستحصل عليه؟',
+    backendFits: [
+      'تطبيقات الموبايل',
+      'Dashboards',
+      'متاجر إلكترونية',
+      'أنظمة إدارة داخلية',
+      'مواقع تحتاج تسجيل دخول وصلاحيات'
+    ],
+    backendIncludes: [
+      'RESTful API',
+      'JWT Authentication',
+      'Roles & Permissions',
+      'SQL Server Database',
+      'Swagger Documentation',
+      'Clean Code',
+      'Deployment Support'
+    ],
+
+    bizEyebrow: 'موقع تعريفي',
+    bizTitle: 'تصميم موقع تعريفي سريع ومتجاوب',
+    bizText:
+      'موقع واضح يعرض خدماتك ويقود العميل للتواصل، مع صفحات عامة قابلة للفهرسة وتحسين SEO أساسي.',
+    bizCta: 'اطلب موقع تعريفي',
+
+    portfolioEyebrow: 'Portfolio',
+    portfolioTitle: 'تصميم Portfolio احترافي للمطورين والمصممين',
+    portfolioText:
+      'صفحة شخصية منظمة تعرض المهارات والمشاريع والخبرات وروابط التواصل بطريقة تساعد على الثقة والظهور في البحث.',
+    portfolioCta: 'اطلب Portfolio',
+
+    blogEyebrow: 'Blog',
+    blogTitle: 'مقالات عن ASP.NET Core و Clean Architecture',
+    blogText:
+      'مقالات عملية تساعد العميل والمطور على فهم قيمة Backend المنظم في المشاريع الحديثة.',
+
+    article1Title: 'ما هو ASP.NET Core Web API ولماذا تحتاجه المشاريع الحديثة؟',
+    article1P1:
+      'API هو طبقة تسمح للتطبيقات والواجهات بالتواصل مع البيانات وقواعد العمل بشكل منظم. بدل ما تكون كل منطق المشروع داخل الواجهة، يتم وضعه في Backend واضح يمكن اختباره وتأمينه وتطويره.',
+    article1H2a: 'لماذا يحتاج أي موقع أو تطبيق إلى Backend؟',
+    article1P2:
+      'Backend مسؤول عن تسجيل الدخول، الصلاحيات، حفظ البيانات، إرسال الإشعارات، إدارة الطلبات، وربط النظام بخدمات أخرى. وجود API جيد يجعل المشروع قابل للنمو بدل أن يبقى مجرد صفحات ثابتة.',
+    article1H2b: 'مميزات ASP.NET Core',
+    article1P3:
+      'ASP.NET Core مناسب للمشاريع العملية لأنه سريع، قوي في إدارة الاعتمادية، يدعم Entity Framework Core، ويوفر أدوات ممتازة للتوثيق مثل Swagger.',
+    article1H2c: 'مثال عملي',
+    article1P4:
+      'في مشروع Portfolio ديناميكي، يمكن للـ API إدارة المشاريع والمهارات والمقالات ورسائل التواصل، بينما تعرض Angular البيانات في صفحات عامة ولوحة تحكم.',
+    article1Cta: 'تواصل معي لو محتاج API',
+
+    article2Title: 'لماذا أستخدم Clean Architecture في مشاريع ASP.NET Core؟',
+    article2P1:
+      'المشكلة في الكود العشوائي أنه يجعل أي تعديل بسيط مكلف. عندما تختلط قواعد العمل مع الوصول للبيانات ومع الـ Controllers، يصبح المشروع صعب الاختبار والصيانة.',
+    article2H2a: 'يعني إيه Layers؟',
+    article2P2:
+      'تقسيم المشروع إلى طبقات مثل API وBLL وDAL يجعل كل جزء له مسؤولية واضحة. الـ API يستقبل الطلبات، BLL يحتوي منطق العمل، وDAL يتعامل مع قاعدة البيانات.',
+    article2H2b: 'لماذا هذا أفضل؟',
+    article2P3:
+      'هذا التنظيم يجعل إضافة ميزة جديدة أو تغيير قاعدة البيانات أو تعديل قواعد العمل أسهل، لأن كل طبقة لا تعرف إلا ما تحتاجه فقط.',
+    article2H2c: 'مثال من مشروع Portfolio',
+    article2P4:
+      'إدارة المشاريع والمقالات يمكن فصلها في Services وRepositories، بينما تظل Controllers خفيفة وواضحة. هذا يساعد على بناء API قابل للتوسع.',
+    article2Cta: 'اعرف خدمة Backend API',
+
+    contactEyebrow: 'Contact',
+    contactTitle: 'تواصل معي لتنفيذ مشروعك',
+    contactText:
+      'لو تحتاج Backend API أو Dashboard أو Portfolio أو موقع تعريفي، أرسل تفاصيل المشروع وسأرد عليك بخطة تنفيذ واضحة.',
+    contactPortfolio: 'البورتفوليو الكامل',
+
+    cvEyebrow: 'ميزة جديدة',
+    cvTitle: 'أنشئ سيرتك الذاتية باستخدام ',
+    cvText:
+      'أنشئ سيرة احترافية، حسّن توافقها مع ATS، ثم نزّلها بصيغة PDF. ابدأ من صفحة فارغة أو استورد سيرتك ودع الذكاء الاصطناعي يساعدك في استخراج بياناتها.',
+    cvCtaStart: 'ابدأ إنشاء سيرتك',
+    cvCtaMine: 'سيرتي الذاتية',
+    cvStepsAria: 'خطوات إنشاء السيرة الذاتية',
+    cvSteps: [
+      'أنشئ حسابًا أو سجّل الدخول',
+      'أنشئ سيرة ذاتية جديدة',
+      'أضف بياناتك الأساسية',
+      'أدخل الخبرات والتعليم',
+      'أضف المهارات والمشاريع',
+      'اختر القالب ونسّق سيرتك',
+      'راجع المعاينة وتوافق ATS',
+      'نزّل سيرتك بصيغة PDF'
+    ],
+
+    footerAria: 'تذييل الموقع',
+    footerText1: 'أبني تطبيقات ويب كاملة باستخدام ',
+    footerText2: ' و ',
+    footerText3: ' على ',
+    footerText4: ' — من الـ API حتى الواجهة.',
+    footerText5: '',
+    footerPages: 'الصفحات',
+    footerNavAria: 'روابط التذييل',
+    footerContact: 'تواصل',
+    footerCta: 'ابدأ مشروعك',
+    footerRights: '© 2026 محمد زغلول · جميع الحقوق محفوظة',
+    footerBuilt1: 'مبني بـ ',
+    footerBuilt2: ' و '
+  }
+};
 
 @Component({
   selector: 'app-public-site',
@@ -52,12 +683,28 @@ interface ArticleCard {
 })
 export class PublicSiteComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
-  private readonly document = inject(DOCUMENT);
   private readonly portfolioService = inject(PortfolioService);
   readonly authService = inject(AuthService);
+  readonly language = inject(LanguageService);
   private readonly subscriptions = new Subscription();
 
   page: PageKey = 'home';
+
+  /** Active interface language and its full copy for this page. */
+  readonly lang = this.language.lang;
+  readonly t = computed(() => COPY[this.lang()]);
+
+  readonly services = computed(() => this.t().services);
+  readonly steps = computed(() => this.t().steps);
+  readonly articles = computed(() => this.t().articles);
+  readonly backendFits = computed(() => this.t().backendFits);
+  readonly backendIncludes = computed(() => this.t().backendIncludes);
+  readonly cvSteps = computed(() => this.t().cvSteps);
+
+  /** Arrow icons point with the reading direction. */
+  readonly forwardIcon = computed(() =>
+    this.lang() === 'ar' ? 'fas fa-arrow-left' : 'fas fa-arrow-right'
+  );
 
   /**
    * The projects shown on the home and projects pages come from the owner's
@@ -71,7 +718,6 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
   /** The home page shows a selection; /projects lists everything. */
   readonly homeProjects = computed(() => this.liveProjects().slice(0, 3));
 
-  /** Published work count used for the hero strip; never claims more than exists. */
   readonly technologies = [
     'ASP.NET Core',
     'C#',
@@ -83,97 +729,10 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
     'Clean Architecture'
   ];
 
-  readonly steps = [
-    {
-      title: 'نفهم المطلوب',
-      text: 'جلسة قصيرة نحدد فيها الهدف، المستخدمين، ونطاق النسخة الأولى بدل بناء كل شيء مرة واحدة.'
-    },
-    {
-      title: 'أبني وأشارك التقدم',
-      text: 'API وواجهة ولوحة تحكم على مراحل، مع معاينة مستمرة تقدر تجربها وتعدّل عليها مبكرًا.'
-    },
-    {
-      title: 'نسلّم وننشر',
-      text: 'اختبار، توثيق، ونشر على الاستضافة المتفق عليها — مع دعم بعد التسليم.'
-    }
-  ];
-
-  readonly services: ServiceItem[] = [
-    {
-      title: 'تطوير Backend API',
-      text: 'بناء RESTful APIs باستخدام ASP.NET Core مع JWT Authentication و Entity Framework Core و SQL Server.',
-      link: '/services/backend-api',
-      icon: 'fas fa-server'
-    },
-    {
-      title: 'تطوير Dashboard',
-      text: 'لوحات تحكم لإدارة المنتجات والمستخدمين والطلبات والمقالات والرسائل بصلاحيات واضحة.',
-      link: '/services/backend-api',
-      icon: 'fas fa-gauge-high'
-    },
-    {
-      title: 'تصميم موقع تعريفي',
-      text: 'موقع سريع ومتجاوب للشركات والأفراد مع SEO أساسي ونموذج تواصل واضح.',
-      link: '/services/business-website',
-      icon: 'fas fa-globe'
-    },
-    {
-      title: 'تصميم Portfolio',
-      text: 'بورتفوليو احترافي للمطورين والمصممين لعرض المهارات والمشاريع بطريقة منظمة.',
-      link: '/services/portfolio-website',
-      icon: 'fas fa-id-badge'
-    }
-  ];
-
-  readonly articles: ArticleCard[] = [
-    {
-      title: 'ما هو ASP.NET Core Web API ولماذا تحتاجه المشاريع الحديثة؟',
-      summary: 'شرح مبسط لفكرة API ودور Backend في المواقع والتطبيقات الحديثة.',
-      link: '/blog/aspnet-core-api'
-    },
-    {
-      title: 'لماذا أستخدم Clean Architecture في مشاريع ASP.NET Core؟',
-      summary: 'كيف تساعد الطبقات المنظمة على بناء مشروع قابل للتعديل والصيانة.',
-      link: '/blog/clean-architecture-aspnet-core'
-    }
-  ];
-
-  readonly backendIncludes = [
-    'RESTful API',
-    'JWT Authentication',
-    'Roles & Permissions',
-    'SQL Server Database',
-    'Swagger Documentation',
-    'Clean Code',
-    'Deployment Support'
-  ];
-
-  readonly backendFits = [
-    'تطبيقات الموبايل',
-    'Dashboards',
-    'متاجر إلكترونية',
-    'أنظمة إدارة داخلية',
-    'مواقع تحتاج تسجيل دخول وصلاحيات'
-  ];
-
-  readonly cvSteps = [
-    'أنشئ حسابًا أو سجّل الدخول',
-    'أنشئ سيرة ذاتية جديدة',
-    'أضف بياناتك الأساسية',
-    'أدخل الخبرات والتعليم',
-    'أضف المهارات والمشاريع',
-    'اختر القالب ونسّق سيرتك',
-    'راجع المعاينة وتوافق ATS',
-    'نزّل سيرتك بصيغة PDF'
-  ];
-
   /** Shown in the contact section instead of the removed placeholder numbers. */
   readonly contactEmail = environment.contactEmail;
 
   ngOnInit(): void {
-    this.document.documentElement.dir = 'rtl';
-    this.document.documentElement.lang = 'ar';
-
     this.subscriptions.add(
       this.route.data.subscribe((data) => {
         this.page = (data['page'] || 'home') as PageKey;
@@ -185,10 +744,11 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
-    // The marketing pages are Arabic, but the rest of the app is not. Restore
-    // the document defaults so navigating to /login or /dashboard is unaffected.
-    this.document.documentElement.removeAttribute('dir');
-    this.document.documentElement.removeAttribute('lang');
+  }
+
+  /** Switches the whole interface; the choice is remembered across visits. */
+  switchLanguage(): void {
+    this.language.toggle();
   }
 
   is(page: PageKey): boolean {
@@ -227,7 +787,7 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
   private toCard(p: any): ProjectCard {
     return {
       id: p?.id ?? 0,
-      name: p?.name ?? 'مشروع',
+      name: p?.name ?? '',
       description: p?.description ?? '',
       stack: p?.techStack ?? '',
       image: this.resolveMediaUrl(p?.image),

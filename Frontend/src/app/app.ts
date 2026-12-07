@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastContainerComponent } from './shared/components/toast-container/toast-container.component';
 import { LoadingBarComponent } from './shared/components/loading-bar/loading-bar.component';
 import { ThemeService } from './core/services/theme.service';
+import { LanguageService } from './core/services/language.service';
 
 @Component({
   selector: 'app-root',
@@ -15,4 +16,11 @@ export class App {
   // pages that never inject ThemeService themselves (login, register) would
   // otherwise fall back to the blue :root accent instead of the user's theme.
   private readonly themeService = inject(ThemeService);
+
+  // The skip link is the first thing a keyboard user meets, so it follows the
+  // interface language like the rest of the copy.
+  readonly language = inject(LanguageService);
+  readonly skipLabel = computed(() =>
+    this.language.lang() === 'ar' ? 'تخطَّ إلى المحتوى الرئيسي' : 'Skip to main content'
+  );
 }
