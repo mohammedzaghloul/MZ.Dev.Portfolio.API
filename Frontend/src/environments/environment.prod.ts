@@ -10,7 +10,7 @@ export const environment = {
   portfolioPath: '/portfolio',
   // Must match Google:ClientId in the API's appsettings.json and be issued for
   // this site's origin in Google Cloud Console.
-  googleClientId: '',
+  googleClientId: '128192142211-pk10785og4pcelgn0omf09lpus5vvlao.apps.googleusercontent.com',
   facebookAppId: '',
   contactEmail: 'mohammedzaghlouldev@gmail.com'
 };
