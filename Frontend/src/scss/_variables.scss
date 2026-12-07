@@ -252,14 +252,16 @@
   --shadow-glow: 0 0 34px rgba(198, 190, 132, .16);
 }
 
+/* Quiet — the light paper theme: warm off-white, ink text, one deep teal
+   accent reserved for the primary action and the active link. */
 .portfolio-container[data-theme="writer"] {
-  --bg: #0C1717; --surface: #132222; --surface2: #1B3030; --surface3: #254040;
-  --border: #315554; --border-hi: rgba(92, 211, 180, .46);
-  --accent: #5CD3B4; --accent-rgb: 92, 211, 180; --accent-glow: rgba(92, 211, 180, .2);
-  --accent2: #A4E8D3; --accent2-rgb: 164, 232, 211; --accent3: #D5F5EA;
-  --text: #EFFAF6; --text-dim: #B2D2C8; --muted: #819F96;
-  --theme-font: 'Cairo', 'Inter', sans-serif; --radius: 14px; --theme-radius: 14px;
-  --shadow-glow: 0 0 32px rgba(92, 211, 180, .15);
+  --bg: #FAF9F6; --surface: #FFFFFF; --surface2: #F2F0EA; --surface3: #E9E6DE;
+  --border: #E3E0D8; --border-hi: rgba(47, 111, 94, .38);
+  --accent: #2F6F5E; --accent-rgb: 47, 111, 94; --accent-glow: rgba(47, 111, 94, .12);
+  --accent2: #4A8A78; --accent2-rgb: 74, 138, 120; --accent3: #CFE3DC;
+  --text: #1A1A1A; --text-dim: #55534D; --muted: #6B6862;
+  --theme-font: 'Cairo', 'Inter', sans-serif; --radius: 6px; --theme-radius: 6px;
+  --shadow-glow: none;
 }
 
 .portfolio-container[data-theme="consultant"] {
