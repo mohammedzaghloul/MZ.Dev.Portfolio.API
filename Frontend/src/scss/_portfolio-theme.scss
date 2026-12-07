@@ -1686,3 +1686,12 @@ body .back-to-top {
   .skill-line, .progress-track { background: #EDEFF3 !important; }
   .skill-line span, .progress-fill { background: var(--accent) !important; }
 }
+
+/* Quiet: certificate previews were a black 25% wash; on paper they read
+   as grey blocks. */
+.portfolio-container[data-theme="writer"] {
+  .cert-img-preview, .cert-pdf-preview, .cert-placeholder {
+    background: #F6F7F9 !important;
+    border: 1px solid var(--border) !important;
+  }
+}
