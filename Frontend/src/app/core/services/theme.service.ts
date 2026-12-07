@@ -85,14 +85,14 @@ export class ThemeService {
     '1': 'Developer',
     '2': 'Designer',
     '3': 'Cinematic',
-    '5': 'Quiet',
+    '5': 'Writer',
   };
 
   readonly themeDescriptions: { [key: string]: string } = {
     '1': 'Deep navy surfaces with an electric blue accent.',
     '2': 'Expressive violet, softer surfaces, editorial spacing.',
     '3': 'Cinematic warm contrast with wide project cards.',
-    '5': 'Quiet type, a calm green accent and a focused reading rhythm.',
+    '5': 'Light paper surfaces, one navy-blue accent, a calm reading rhythm.',
   };
 
   readonly themeIcons: { [key: string]: string } = {
