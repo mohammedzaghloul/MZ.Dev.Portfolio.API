@@ -47,6 +47,15 @@ using (var scope = app.Services.CreateScope())
             "IF COL_LENGTH('SiteSettings','AllowRegistration') IS NULL " +
             "ALTER TABLE SiteSettings ADD AllowRegistration bit NOT NULL " +
             "CONSTRAINT DF_SiteSettings_AllowRegistration DEFAULT 1;");
+
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        foreach (var roleName in new[] { "Admin", "User" })
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                await roleManager.CreateAsync(new IdentityRole(roleName));
+            }
+        }
     }
     catch (Exception ex)
     {
