@@ -39,7 +39,7 @@
 
       <button class="menu-item" [class.active]="activeTab() === 'messages'" (click)="setTab('messages')">
         <span class="item-icon"><i class="fas fa-envelope"></i></span>
-        <span class="item-label">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</span>
+        <span class="item-label">{{ tr(this.tr('الرسائل', 'Messages'), 'Messages') }}</span>
         <span class="item-badge" *ngIf="messages().length">{{ messages().length }}</span>
       </button>
 
