@@ -1617,3 +1617,33 @@ body .back-to-top {
   -webkit-text-fill-color: transparent !important;
   color: #1a1a1a !important;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Experience cards: a real two-column card. The text takes the
+   full left of the card and the certificate sits on the far edge,
+   so the card width is actually used instead of leaving a gap.
+   ══════════════════════════════════════════════════════════════ */
+.portfolio-container .experience .timeline-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.5rem;
+  align-items: center;
+}
+
+.portfolio-container .experience .timeline-content > *:not(.cert-timeline-card) {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.portfolio-container .experience .timeline-content > .cert-timeline-card {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin-top: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.portfolio-container .experience .timeline-item {
+  margin-bottom: 1rem;
+}
