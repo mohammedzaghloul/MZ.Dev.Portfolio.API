@@ -1546,3 +1546,21 @@ body .back-to-top {
   /* Grid overlays and glows were dark-surface decoration. */
   &::before, &::after { display: none !important; }
 }
+
+/* Quiet (light paper), second pass: brand name, skill rows and pill text
+   still carried the dark-surface white. */
+.portfolio-container[data-theme="writer"] {
+  .logo-text, .brand-name, .site-logo-text, .nav-brand,
+  .skill-name, .skill-label, .skill-title, .skill-percent,
+  .section-label, .eyebrow, .kicker, .project-index {
+    color: var(--text) !important;
+  }
+
+  .skill-pill, .tech-pill, .tag, .badge, .pill {
+    color: var(--text-dim) !important;
+    * { color: inherit !important; }
+  }
+
+  .progress-track, .skill-track { background: var(--surface2) !important; }
+  .progress-fill, .skill-fill { background: var(--accent) !important; }
+}
