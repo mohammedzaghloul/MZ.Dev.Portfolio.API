@@ -11,6 +11,7 @@ type PageKey =
   | 'home'
   | 'services'
   | 'backendApi'
+  | 'dashboardDev'
   | 'businessWebsite'
   | 'portfolioWebsite'
   | 'projects'
@@ -137,6 +138,14 @@ interface SiteCopy {
   backendIncludesTitle: string;
   backendFits: string[];
   backendIncludes: string[];
+  dashEyebrow: string;
+  dashTitle: string;
+  dashText: string;
+  dashCta: string;
+  dashFitsTitle: string;
+  dashIncludesTitle: string;
+  dashFits: string[];
+  dashIncludes: string[];
 
   bizEyebrow: string;
   bizTitle: string;
@@ -263,7 +272,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       {
         title: 'Dashboard development',
         text: 'Admin dashboards for products, users, orders, articles and messages, with clear permissions.',
-        link: '/services/backend-api',
+        link: '/services/dashboard-development',
         icon: 'fas fa-gauge-high'
       },
       {
@@ -352,6 +361,24 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'Swagger Documentation',
       'Clean Code',
       'Deployment Support'
+    ],
+    dashEyebrow: 'Specialist service',
+    dashTitle: 'Dashboard development',
+    dashText: 'Admin dashboards for products, users, orders, articles and messages, built on the same API as your site, with clear permissions for every role.',
+    dashCta: 'Discuss your dashboard',
+    dashFitsTitle: 'A good fit for',
+    dashIncludesTitle: 'What you get',
+    dashFits: [
+      'Teams that manage content, orders or users by hand today',
+      'Products that need roles: admin, editor, support',
+      'Businesses replacing spreadsheets with one screen'
+    ],
+    dashIncludes: [
+      'Sign-in with roles and permissions',
+      'Add and edit screens for every table, with search and filters',
+      'Tables, charts and counters for the numbers that matter',
+      'Arabic and English interface with full RTL support',
+      'A clean REST API behind every screen'
     ],
 
     bizEyebrow: 'Business website',
@@ -498,7 +525,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       {
         title: 'تطوير Dashboard',
         text: 'لوحات تحكم لإدارة المنتجات والمستخدمين والطلبات والمقالات والرسائل بصلاحيات واضحة.',
-        link: '/services/backend-api',
+        link: '/services/dashboard-development',
         icon: 'fas fa-gauge-high'
       },
       {
@@ -587,6 +614,24 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'Swagger Documentation',
       'Clean Code',
       'Deployment Support'
+    ],
+    dashEyebrow: 'خدمة متخصصة',
+    dashTitle: 'تطوير Dashboard',
+    dashText: 'لوحات تحكم لإدارة المنتجات والمستخدمين والطلبات والمقالات والرسائل، مبنية على نفس الـAPI بتاع موقعك، وبصلاحيات واضحة لكل دور.',
+    dashCta: 'اتكلم معايا عن الداشبورد',
+    dashFitsTitle: 'مناسب لـ',
+    dashIncludesTitle: 'اللي هتاخده',
+    dashFits: [
+      'فرق بتدير المحتوى أو الطلبات أو المستخدمين بإيدها دلوقتي',
+      'منتجات محتاجة أدوار: أدمن، محرر، دعم',
+      'شركات عايزة تستغنى عن الشيتات بشاشة واحدة'
+    ],
+    dashIncludes: [
+      'تسجيل دخول بأدوار وصلاحيات',
+      'شاشات إضافة وتعديل لكل جدول، مع بحث وفلاتر',
+      'جداول ورسوم وعدادات للأرقام المهمة',
+      'واجهة عربي وإنجليزي بدعم كامل للاتجاهين',
+      'REST API نظيف ورا كل شاشة'
     ],
 
     bizEyebrow: 'موقع تعريفي',
@@ -698,6 +743,8 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
   readonly steps = computed(() => this.t().steps);
   readonly articles = computed(() => this.t().articles);
   readonly backendFits = computed(() => this.t().backendFits);
+  readonly dashFits = computed(() => this.t().dashFits);
+  readonly dashIncludes = computed(() => this.t().dashIncludes);
   readonly backendIncludes = computed(() => this.t().backendIncludes);
   readonly cvSteps = computed(() => this.t().cvSteps);
 

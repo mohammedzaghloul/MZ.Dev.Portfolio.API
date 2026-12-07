@@ -15,6 +15,7 @@ const publicSite = (page: string) => ({
 export const routes: Routes = [
   { path: '', ...publicSite('home') },
   { path: 'services/backend-api', ...publicSite('backendApi') },
+  { path: 'services/dashboard-development', ...publicSite('dashboardDev') },
   { path: 'services/business-website', ...publicSite('businessWebsite') },
   { path: 'services/portfolio-website', ...publicSite('portfolioWebsite') },
   { path: 'services', ...publicSite('services') },
