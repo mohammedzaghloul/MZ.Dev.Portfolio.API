@@ -1815,3 +1815,40 @@ body .back-to-top {
     background: none !important;
   }
 }
+
+/* Quiet: covers as a light device frame, badges moved into the card body. */
+.portfolio-container[data-theme="writer"] {
+  .project-img-wrap {
+    background: #F4F5F7 !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+  }
+  .project-img {
+    background-color: #F4F5F7 !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    padding: 14px !important;
+    border-radius: 12px !important;
+  }
+  .project-img-badges {
+    position: static !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    inset: auto !important;
+    margin: 0 0 12px !important;
+  }
+  .project-status-badge {
+    background: #EAF7EF !important;
+    color: #0F7B3F !important;
+    border: 1px solid #CDEBDA !important;
+    font-weight: 600 !important;
+  }
+  .project-date-chip {
+    background: #F1F3F7 !important;
+    color: #5A6473 !important;
+    border: 1px solid #E3E6EC !important;
+  }
+}
