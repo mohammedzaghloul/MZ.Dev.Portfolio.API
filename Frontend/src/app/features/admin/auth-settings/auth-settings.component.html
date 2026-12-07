@@ -66,14 +66,8 @@
       <p>
         New users register with
         <strong>{{ currentOption.label }}</strong>.
-        <ng-container *ngIf="selectedMethod === 'PhoneOtp'">
-          A 6-digit code is emailed and no confirmation link is sent.
-        </ng-container>
         <ng-container *ngIf="selectedMethod === 'EmailLink'">
           A confirmation link is emailed and no verification code is sent.
-        </ng-container>
-        <ng-container *ngIf="selectedMethod === 'Both'">
-          Both the emailed 6-digit code and the email link are required.
         </ng-container>
       </p>
     </div>

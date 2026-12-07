@@ -6,9 +6,9 @@
   <aside class="admin-sidebar" [class.mobile-open]="mobileSidebarOpen()">
     <div class="sidebar-header">
       <a routerLink="/admin" class="sidebar-brand" title="لوحة تحكم النظام">
-        <img src="/mz_brand_logo.png" alt="MZ Portfolio Logo" class="brand-logo-img" />
+        <img src="/favicon.svg" alt="Portfolio Builder Logo" class="brand-logo-img" />
         <div class="brand-meta">
-          <span class="brand-title">MZ Portfolio</span>
+          <span class="brand-title">Portfolio</span>
           <span class="brand-subtitle">لوحة تحكم المسؤول</span>
         </div>
       </a>
@@ -733,41 +733,6 @@
                   <div class="strategy-check"><i class="fas fa-check"></i></div>
                 </label>
 
-                <label class="strategy-card" [class.selected]="selectedVerificationMethod() === 'PhoneOtp'">
-                  <input
-                    type="radio"
-                    name="verifMethod"
-                    value="PhoneOtp"
-                    [ngModel]="selectedVerificationMethod()"
-                    (ngModelChange)="selectedVerificationMethod.set($event)"
-                  />
-                  <div class="strategy-icon">
-                    <i class="fas fa-envelope-open-text"></i>
-                  </div>
-                  <div class="strategy-info">
-                    <span class="strategy-title">رمز تحقق عبر البريد الإلكتروني (Email OTP)</span>
-                    <span class="strategy-desc">إرسال رمز تحقق سري من 6 أرقام إلى بريد المستخدم الإلكتروني.</span>
-                  </div>
-                  <div class="strategy-check"><i class="fas fa-check"></i></div>
-                </label>
-
-                <label class="strategy-card" [class.selected]="selectedVerificationMethod() === 'Both'">
-                  <input
-                    type="radio"
-                    name="verifMethod"
-                    value="Both"
-                    [ngModel]="selectedVerificationMethod()"
-                    (ngModelChange)="selectedVerificationMethod.set($event)"
-                  />
-                  <div class="strategy-icon">
-                    <i class="fas fa-lock"></i>
-                  </div>
-                  <div class="strategy-info">
-                    <span class="strategy-title">التحقق المزدوج (رمز + رابط عبر البريد الإلكتروني)</span>
-                    <span class="strategy-desc">إلزام المستخدم بتأكيد رمز التحقق ورابط التفعيل المرسلين إلى بريده الإلكتروني.</span>
-                  </div>
-                  <div class="strategy-check"><i class="fas fa-check"></i></div>
-                </label>
               </div>
             </div>
 

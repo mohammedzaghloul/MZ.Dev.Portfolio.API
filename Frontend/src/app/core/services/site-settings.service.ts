@@ -3,18 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map, tap } from 'rxjs';
 import { getApiBaseUrl } from '../constants/api-url';
 
-export type VerificationMethod = 'PhoneOtp' | 'EmailLink' | 'Both';
+/**
+ * Verification is the emailed confirmation link and nothing else: the 6-digit code
+ * channel was removed, so PhoneOtp (0) and Both (2) no longer describe a real flow.
+ */
+export type VerificationMethod = 'EmailLink';
 
 const METHOD_TO_NUM: Record<VerificationMethod, number> = {
-  PhoneOtp: 0,
-  EmailLink: 1,
-  Both: 2
-};
-
-const NUM_TO_METHOD: Record<number, VerificationMethod> = {
-  0: 'PhoneOtp',
-  1: 'EmailLink',
-  2: 'Both'
+  EmailLink: 1
 };
 
 export interface SiteSetting {
@@ -39,12 +35,8 @@ export class SiteSettingsService {
 
   private normalize(raw: any): SiteSetting {
     if (!raw) return raw;
-    let method: VerificationMethod = 'PhoneOtp';
-    if (typeof raw.verificationMethod === 'number') {
-      method = NUM_TO_METHOD[raw.verificationMethod] ?? 'PhoneOtp';
-    } else if (typeof raw.verificationMethod === 'string') {
-      method = (raw.verificationMethod as VerificationMethod) || 'PhoneOtp';
-    }
+    // Any stored value (0 PhoneOtp, 1 EmailLink, 2 Both) resolves to the only flow left.
+    const method: VerificationMethod = 'EmailLink';
     return {
       ...raw,
       verificationMethod: method,

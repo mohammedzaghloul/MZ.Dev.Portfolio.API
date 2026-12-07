@@ -1,6 +1,6 @@
 using System.Text;
 using Link.Dev.Profolie.BLL.Dto.CvDto;
-using Link.Dev.Profolie.BLL.Helpers;
+using Link.Dev.Portfolio.BLL.Helper;
 using Link.Dev.Profolie.BLL.interfaces;
 using Link.Dev.Profolie.BLL.Services;
 using Microsoft.Extensions.DependencyInjection;

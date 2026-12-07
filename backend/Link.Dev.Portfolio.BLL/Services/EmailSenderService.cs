@@ -36,9 +36,9 @@ namespace Link.Dev.Profolie.BLL.Services
             // An admin can override the sender from the admin settings page; fall back
             // to the configured mailbox when they have not chosen one.
             var adminDefault = await _siteSettings.GetDefaultEmailAsync();
-            var configuredFrom = _configuration["EmailSettings:From"] ?? "mohammedzaghlouldev@gmail.com";
+            var configuredFrom = _configuration["EmailSettings:From"] ?? string.Empty;
             var fromEmail = string.IsNullOrWhiteSpace(adminDefault) ? configuredFrom : adminDefault;
-            var fromName = displayName ?? _configuration["EmailSettings:FromName"] ?? "MZ Portfolio";
+            var fromName = displayName ?? _configuration["EmailSettings:FromName"] ?? "Portfolio";
             var host = _configuration["EmailSettings:Host"] ?? "smtp.gmail.com";
             var port = _configuration.GetValue("EmailSettings:Port", 587);
             // The SMTP login stays on the configured account even when the admin changes
@@ -90,7 +90,7 @@ namespace Link.Dev.Profolie.BLL.Services
                   </body>
                 </html>";
 
-            return SendEmailAsync(email, "Verify your email", html, _configuration["EmailSettings:FromName"] ?? "MZ Portfolio");
+            return SendEmailAsync(email, "Verify your email", html, _configuration["EmailSettings:FromName"] ?? "Portfolio");
         }
 
         public Task SendOtpAsync(string email, string otp)
@@ -107,7 +107,7 @@ namespace Link.Dev.Profolie.BLL.Services
                   </body>
                 </html>";
 
-            return SendEmailAsync(email, "Your verification code", html, _configuration["EmailSettings:FromName"] ?? "MZ Portfolio");
+            return SendEmailAsync(email, "Your verification code", html, _configuration["EmailSettings:FromName"] ?? "Portfolio");
         }
 
         public Task SendPasswordResetAsync(string email, string token)
@@ -129,7 +129,7 @@ namespace Link.Dev.Profolie.BLL.Services
                   </body>
                 </html>";
 
-            return SendEmailAsync(email, "Reset your password", html, _configuration["EmailSettings:FromName"] ?? "MZ Portfolio");
+            return SendEmailAsync(email, "Reset your password", html, _configuration["EmailSettings:FromName"] ?? "Portfolio");
         }
     }
 }

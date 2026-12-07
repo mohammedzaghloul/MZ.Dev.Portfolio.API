@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,16 +7,15 @@ import { ToastService } from '../../../core/services/toast.service';
 import { GoogleSigninComponent } from '../google-signin/google-signin.component';
 import { FacebookSigninComponent } from '../facebook-signin/facebook-signin.component';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
-import { OtpInputComponent } from '../otp-input/otp-input.component';
 import { extractApiError } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, GoogleSigninComponent, FacebookSigninComponent, SpinnerComponent, OtpInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, GoogleSigninComponent, FacebookSigninComponent, SpinnerComponent],
   templateUrl: './login.component.html'
 })
-export class LoginComponent implements OnInit, OnDestroy {
+export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -24,8 +23,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly toast = inject(ToastService);
 
-  /** Which panel is visible: credentials, emailed code, or forgot-password. */
-  readonly view = signal<'login' | 'otp' | 'forgot'>('login');
+  /** Which panel is visible: credentials or forgot-password. */
+  readonly view = signal<'login' | 'forgot'>('login');
 
   ngOnInit(): void {
     // Language and direction are a global, app-wide decision: src/index.html
@@ -43,10 +42,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     password: ['', [Validators.required]]
   });
 
-  readonly otpForm = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
-  });
-
   readonly forgotForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]]
   });
@@ -55,10 +50,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   readonly isResending = signal<boolean>(false);
   readonly showPassword = signal<boolean>(false);
   readonly rememberMe = signal<boolean>(true);
-
-  /** Seconds left before "Resend code" becomes clickable again. */
-  readonly resendCooldown = signal<number>(0);
-  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   /** True when the API rejected the login because the email is unconfirmed. */
   readonly needsEmailVerification = signal<boolean>(false);
@@ -76,27 +67,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   backToLogin(): void {
     this.needsEmailVerification.set(false);
     this.view.set('login');
-  }
-
-  private startResendCooldown(seconds = 60): void {
-    this.resendCooldown.set(seconds);
-    if (this.cooldownTimer) {
-      clearInterval(this.cooldownTimer);
-    }
-    this.cooldownTimer = setInterval(() => {
-      const next = this.resendCooldown() - 1;
-      this.resendCooldown.set(Math.max(0, next));
-      if (next <= 0 && this.cooldownTimer) {
-        clearInterval(this.cooldownTimer);
-        this.cooldownTimer = null;
-      }
-    }, 1000);
-  }
-
-  ngOnDestroy(): void {
-    if (this.cooldownTimer) {
-      clearInterval(this.cooldownTimer);
-    }
   }
 
   /** After signing in, return the user to the page the guard redirected from. */
@@ -124,8 +94,8 @@ export class LoginComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.isLoading.set(false);
 
-        // The server returns a token directly when email delivery is not
-        // configured (degraded single-step sign-in).
+        // Sign-in is a single step: the API returns the JWT with the login
+        // response, so there is no emailed code to wait for.
         if (res && res.token) {
           this.authService.saveToken(res.token, this.rememberMe());
           this.toast.success(res.message || 'Signed in successfully. Welcome back!');
@@ -133,10 +103,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.view.set('otp');
-        this.otpForm.controls.code.reset();
-        this.toast.info(res.message || 'Verification code sent to your email.');
-        this.startResendCooldown();
+        this.toast.error('Sign-in failed. Please try again.');
       },
       error: (err) => {
         this.isLoading.set(false);
@@ -149,58 +116,6 @@ export class LoginComponent implements OnInit, OnDestroy {
         if (/temporarily locked/i.test(message)) {
           this.toast.warning('Wait a few minutes before trying again.');
         }
-      }
-    });
-  }
-
-  onResendOtp(): void {
-    if (this.isResending() || this.resendCooldown() > 0) {
-      return;
-    }
-
-    this.isResending.set(true);
-
-    this.authService.resendLoginOtp(this.loginForm.controls.email.value).subscribe({
-      next: (res) => {
-        this.isResending.set(false);
-        this.toast.success(res?.message || 'A new code has been sent.');
-        this.startResendCooldown();
-      },
-      error: (err) => {
-        this.isResending.set(false);
-        const message = extractApiError(err, 'Could not resend the code. Please try again.');
-        this.toast.error(message);
-        if (err?.status !== 429) {
-          this.startResendCooldown(30);
-        }
-      }
-    });
-  }
-
-  onVerifyOtp(): void {
-    if (this.otpForm.invalid) {
-      this.otpForm.markAllAsTouched();
-      return;
-    }
-
-    this.isLoading.set(true);
-
-    const email = this.loginForm.controls.email.value;
-    const code = this.otpForm.controls.code.value;
-
-    this.authService.verifyLoginOtp({ email, code }).subscribe({
-      next: (res) => {
-        this.isLoading.set(false);
-        if (res?.token) {
-          this.authService.saveToken(res.token, this.rememberMe());
-        }
-        this.toast.success(res?.message || 'Login successful. Welcome back!');
-        this.navigateAfterLogin();
-      },
-      error: (err) => {
-        this.isLoading.set(false);
-        const message = extractApiError(err, 'That code is invalid or expired. Request a new one.');
-        this.toast.error(message);
       }
     });
   }

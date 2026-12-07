@@ -3,7 +3,7 @@ import { environment } from '../../../../environments/environment';
 /**
  * Resolves a photo URL stored in the CV into a browser-loadable image source.
  * Handles data URLs, full URLs (http/https), blob URLs, relative backend uploads (/uploads/...),
- * and relative frontend assets (/assets/..., /walaa_photo.jpeg).
+ * and relative frontend assets (/assets/..., /sample-photo.jpeg).
  */
 export function resolvePhotoUrl(url?: string | null): string {
   if (!url) return '';

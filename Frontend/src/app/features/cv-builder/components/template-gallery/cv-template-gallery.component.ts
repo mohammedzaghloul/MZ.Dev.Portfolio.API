@@ -27,8 +27,8 @@ type GalleryTemplate = {
     <div class="template-gallery">
       <header class="gallery-header">
         <a routerLink="/cv/my-cvs" class="gallery-brand" aria-label="Back to My CVs">
-          <img src="/mz_favicon.png" width="40" height="40" alt="" />
-          <span>MZ <small>RESUME BUILDER</small></span>
+          <img src="/favicon.svg" width="40" height="40" alt="" />
+          <span>CV <small>RESUME BUILDER</small></span>
         </a>
         <a routerLink="/cv/my-cvs" class="gallery-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> My CVs</a>
       </header>

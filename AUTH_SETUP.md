@@ -65,9 +65,11 @@ delivery is unavailable:
 
 Two things to be aware of:
 
-- The OTP channel sends a 6-digit code by **email** to the address on the account;
-  the Twilio/WhatsApp service has been removed, so no phone number is needed to
-  verify. `PhoneOtp` (the stored enum value) now means "email code only".
+- Verification is the **emailed confirmation link and nothing else**. The 6-digit
+  code channel was removed from login and registration, so `/admin/auth-settings`
+  and the admin dashboard offer only `EmailLink`; `PUT /api/AdminSettings` rejects
+  `PhoneOtp` and `Both`, and a row stored with either value is reported as
+  `EmailLink`.
 - When email delivery is not configured, the code cannot be sent at all, so the
   flow degrades instead of gating the account: login signs the user in directly and
   registration marks the address confirmed. Set `EmailSettings:Password` (a Gmail

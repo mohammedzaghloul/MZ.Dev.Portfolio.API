@@ -5,7 +5,11 @@ namespace Link.Dev.Profolie.DAL.Model
     /// </summary>
     public enum VerificationMethod
     {
-        /// <summary>6-digit code emailed to the account address only.</summary>
+        /// <summary>
+        /// Retired: the emailed 6-digit code was removed from login and registration.
+        /// Kept so rows that stored 0 still bind; it is rejected on write and reported
+        /// as <see cref="EmailLink"/> on read.
+        /// </summary>
         PhoneOtp = 0,
 
         /// <summary>Confirmation link sent to the email address only.</summary>
@@ -21,7 +25,7 @@ namespace Link.Dev.Profolie.DAL.Model
     public class SiteSetting : ModelBase
     {
         /// <summary>How new accounts verify themselves on registration.</summary>
-        public VerificationMethod VerificationMethod { get; set; } = VerificationMethod.PhoneOtp;
+        public VerificationMethod VerificationMethod { get; set; } = VerificationMethod.EmailLink;
 
         /// <summary>
         /// The mailbox verification and password-reset emails are sent from.

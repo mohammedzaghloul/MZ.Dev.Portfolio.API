@@ -52,7 +52,21 @@ namespace Link.Dev.Profolie.BLL.Services
                 {
                     IsSuccess = false,
                     Message   = "Unknown verification method.",
-                    Errors    = new List<string> { "VerificationMethod must be PhoneOtp (0), EmailLink (1) or Both (2)." }
+                    Errors    = new List<string> { "VerificationMethod must be EmailLink (1)." }
+                };
+            }
+
+            //  Verification is the emailed confirmation link and nothing else: the code
+            //  channel was removed from login and registration, so PhoneOtp and Both both
+            //  describe steps that no longer happen. Rows persisted before that removal
+            //  still hold those values, and GetAsync reports them as EmailLink.
+            if (dto.VerificationMethod != VerificationMethod.EmailLink)
+            {
+                return new Response<SiteSettingResponse>
+                {
+                    IsSuccess = false,
+                    Message   = "Only email-link verification is supported.",
+                    Errors    = new List<string> { "VerificationMethod must be EmailLink (1)." }
                 };
             }
 
@@ -76,7 +90,7 @@ namespace Link.Dev.Profolie.BLL.Services
             {
                 setting = new SiteSetting
                 {
-                    VerificationMethod = VerificationMethod.PhoneOtp,
+                    VerificationMethod = VerificationMethod.EmailLink,
                     DefaultEmail       = _configuration["EmailSettings:From"]
                 };
 
@@ -153,7 +167,7 @@ namespace Link.Dev.Profolie.BLL.Services
                 //  setting it explicitly fails with an IDENTITY_INSERT error.
                 setting = new SiteSetting
                 {
-                    VerificationMethod = VerificationMethod.PhoneOtp,
+                    VerificationMethod = VerificationMethod.EmailLink,
                     DefaultEmail       = _configuration["EmailSettings:From"]
                 };
 
@@ -162,7 +176,7 @@ namespace Link.Dev.Profolie.BLL.Services
             }
 
             var snapshot = setting is null
-                ? new SiteSettingSnapshot(0, VerificationMethod.PhoneOtp, _configuration["EmailSettings:From"], true, null)
+                ? new SiteSettingSnapshot(0, VerificationMethod.EmailLink, _configuration["EmailSettings:From"], true, null)
                 : new SiteSettingSnapshot(setting.Id, setting.VerificationMethod, setting.DefaultEmail, setting.AllowRegistration, setting.UpdatedOn);
 
             _cache.Set(CacheKey, snapshot, CacheDuration);
@@ -176,14 +190,16 @@ namespace Link.Dev.Profolie.BLL.Services
             return new SiteSettingResponse
             {
                 Id                        = setting.Id,
-                VerificationMethod        = setting.VerificationMethod,
+                //  Legacy PhoneOtp/Both rows are reported as EmailLink: the link is the only
+                //  verification step left, so the admin page always shows the actual flow.
+                VerificationMethod        = VerificationMethod.EmailLink,
                 DefaultEmail              = setting.DefaultEmail,
                 AllowRegistration         = setting.AllowRegistration,
                 SenderEmail               = string.IsNullOrWhiteSpace(setting.DefaultEmail)
                                                 ? configuredFrom
                                                 : setting.DefaultEmail,
-                PhoneOtpEnabled           = setting.VerificationMethod != VerificationMethod.EmailLink,
-                EmailVerificationEnabled  = setting.VerificationMethod != VerificationMethod.PhoneOtp,
+                PhoneOtpEnabled           = false,
+                EmailVerificationEnabled  = true,
                 UpdatedOn                 = setting.UpdatedOn
             };
         }

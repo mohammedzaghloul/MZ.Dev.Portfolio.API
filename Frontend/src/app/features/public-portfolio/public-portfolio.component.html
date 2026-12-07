@@ -22,7 +22,7 @@
   <nav class="navbar">
     <div class="container nav-content">
       <a href="#" class="logo logo-link" (click)="scrollToTop()">
-        <img [src]="profile().image ? getProfileImageUrl(profile().image) : '/mz_favicon.png'" [alt]="formatUserName(profile().userName)" class="nav-logo-img" />
+        <img [src]="profile().image ? getProfileImageUrl(profile().image) : '/favicon.svg'" [alt]="formatUserName(profile().userName)" class="nav-logo-img" />
         <span class="logo-text-inline">{{ formatUserName(profile().userName) }}</span>
       </a>
       <ul class="nav-links">

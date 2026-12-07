@@ -23,22 +23,10 @@ export class AuthSettingsComponent implements OnInit {
 
   readonly methods: MethodOption[] = [
     {
-      value: 'PhoneOtp',
-      label: 'Email code only',
-      description: 'A 6-digit code is emailed to the account address. No confirmation link is required.',
-      icon: 'fas fa-envelope-open-text'
-    },
-    {
       value: 'EmailLink',
       label: 'Email link only',
       description: 'A verification link is sent to the email address. No phone number is needed.',
       icon: 'fas fa-envelope'
-    },
-    {
-      value: 'Both',
-      label: 'Email code and link',
-      description: 'Both the emailed code and the verification link are required.',
-      icon: 'fas fa-shield-halved'
     }
   ];
 
@@ -47,7 +35,7 @@ export class AuthSettingsComponent implements OnInit {
   readonly errorMsg = signal<string | null>(null);
   readonly successMsg = signal<string | null>(null);
 
-  selectedMethod: VerificationMethod = 'PhoneOtp';
+  selectedMethod: VerificationMethod = 'EmailLink';
   defaultEmail = '';
   /** Preserved as-is: this page does not change the registration switch. */
   allowRegistration = true;

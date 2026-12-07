@@ -48,7 +48,6 @@ import {
   documentFromStored,
   emptyCvDocument
 } from './models/cv-document.model';
-import { WALAA_CV } from './models/cv-data.model';
 import { CvSavePolicy } from './models/cv-save-policy';
 import { GHOST_CV } from './models/cv-ghost.model';
 import { CvPreviewComponent } from './components/cv-preview/cv-preview.component';
@@ -1024,7 +1023,7 @@ export class CvWorkspaceComponent implements OnInit {
       clearTimeout(this.autosaveTimer);
       this.autosaveTimer = null;
     }
-    const sample = this.doc().template === 'template4' ? { ...WALAA_CV } : demoCvData();
+    const sample = demoCvData();
     this.doc.update((current) => ({ ...current, data: sample }));
 
     // Demo content is meant to show the layout at its fullest, so every section
@@ -1042,7 +1041,7 @@ export class CvWorkspaceComponent implements OnInit {
     this.doc.update((current) => ({
       ...current,
       template: 'template4',
-      data: { ...WALAA_CV }
+      data: demoCvData()
     }));
     this.setDesign({ hiddenSections: [] });
     this.notify('Executive template and sample loaded.');

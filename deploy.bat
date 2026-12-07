@@ -14,8 +14,8 @@ set "BACKEND_PUBLISH=%PUBLISH_DIR%\Backend"
 set "FRONTEND_PUBLISH=%PUBLISH_DIR%\Frontend"
 set "FRONTEND_BROWSER=%FRONTEND_DIR%\dist\Frontend\browser"
 
-set "FTP_HOST=site112657.siteasp.net"
-set "FTP_USER=site112657"
+if not defined FTP_HOST set "FTP_HOST=your-ftp-host"
+if not defined FTP_USER set "FTP_USER=your-ftp-username"
 set "FTP_BACKEND_URI=ftp://%FTP_HOST%/wwwroot"
 
 echo Cleaning previous publish folders...

@@ -20,7 +20,7 @@
       <div *ngIf="!registrationOpen()" class="auth-form">
         <div class="auth-header">
           <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+            <img src="/favicon.svg" alt="Portfolio Builder" />
           </div>
           <h1 class="auth-title">Registration is closed</h1>
           <p class="auth-subtitle">New accounts are not being accepted right now.</p>
@@ -36,12 +36,12 @@
         </p>
       </div>
 
-      <form *ngIf="registrationOpen() && !showOtpVerification && !showEmailNotice" [formGroup]="registerForm"
+      <form *ngIf="registrationOpen() && !showEmailNotice" [formGroup]="registerForm"
             (ngSubmit)="onSubmit()" class="auth-form" novalidate>
 
         <div class="auth-header">
           <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+            <img src="/favicon.svg" alt="Portfolio Builder" />
           </div>
           <h1 class="auth-title">Create your account</h1>
           <p class="auth-subtitle">Free, and your portfolio is live in minutes.</p>
@@ -67,7 +67,7 @@
              [class.invalid]="registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid">
           <label for="reg-phone">Phone number (optional)</label>
           <div class="input-wrapper">
-            <input type="tel" id="reg-phone" formControlName="phoneNumber" placeholder="+20 10 990 1702"
+            <input type="tel" id="reg-phone" formControlName="phoneNumber" placeholder="+00 000 000 0000"
                    autocomplete="tel" />
             <i class="fas fa-phone field-icon" aria-hidden="true"></i>
           </div>
@@ -75,7 +75,7 @@
         <p class="field-error" role="alert"
            *ngIf="registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid">
           <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-          <span *ngIf="registerForm.get('phoneNumber')?.errors?.['pattern']">Include your country code, e.g. +201009901702.</span>
+          <span *ngIf="registerForm.get('phoneNumber')?.errors?.['pattern']">Include your country code, e.g. +201000000000.</span>
         </p>
 
         <div class="form-group"
@@ -151,59 +151,11 @@
         </p>
       </form>
 
-      <!-- ─────────────── EMAILED VERIFICATION CODE ─────────────── -->
-      <form *ngIf="showOtpVerification" [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="auth-form" novalidate>
-
-        <div class="auth-header">
-          <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
-          </div>
-          <h1 class="auth-title">Verify your email</h1>
-          <p class="auth-subtitle">Enter the 6-digit code we emailed to <strong>{{ registerForm.get('email')?.value }}</strong>.</p>
-        </div>
-
-        <div class="form-success" role="status" *ngIf="showEmailNotice" style="margin-top: 0.75rem;">
-          <i class="fas fa-envelope-open" aria-hidden="true"></i>
-          <span>We also emailed a confirmation link to <strong>{{ registerForm.get('email')?.value }}</strong>.</span>
-        </div>
-
-        <div class="otp-group" style="margin-top: 1.25rem;">
-          <label for="reg-otp">Verification code</label>
-          <app-otp-input formControlName="code"></app-otp-input>
-          <p class="field-error" role="alert" style="justify-content: center;"
-             *ngIf="otpForm.get('code')?.touched && otpForm.get('code')?.invalid">
-            <span *ngIf="otpForm.get('code')?.errors?.['required']">Enter the 6-digit code.</span>
-            <span *ngIf="otpForm.get('code')?.errors?.['pattern']">The code must be 6 digits.</span>
-          </p>
-        </div>
-
-        <button type="submit" class="btn-auth btn-primary btn-block" [disabled]="isLoading()">
-          <ng-container *ngIf="!isLoading(); else verifySpinner">
-            <span class="btn-label">Verify &amp; register <i class="fas fa-check" aria-hidden="true"></i></span>
-          </ng-container>
-          <ng-template #verifySpinner>
-            <app-spinner [size]="18" />
-            <span>Verifying…</span>
-          </ng-template>
-        </button>
-
-        <div class="auth-row" style="margin-bottom: 0;">
-          <button type="button" class="auth-link" (click)="backToForm()">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back
-          </button>
-          <button type="button" class="auth-link" (click)="onResendOtp()"
-                  [disabled]="isResending() || resendCooldown() > 0">
-            <i class="fas fa-rotate-right" [class.fa-spin]="isResending()" aria-hidden="true"></i>
-            {{ isResending() ? 'Resending…' : resendCooldown() > 0 ? 'Resend (' + resendCooldown() + 's)' : 'Resend code' }}
-          </button>
-        </div>
-      </form>
-
       <!-- ─────────────── EMAIL-LINK NOTICE ─────────────── -->
-      <div *ngIf="!showOtpVerification && showEmailNotice" class="auth-form">
+      <div *ngIf="showEmailNotice" class="auth-form">
         <div class="auth-header">
           <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+            <img src="/favicon.svg" alt="Portfolio Builder" />
           </div>
           <h1 class="auth-title">Check your inbox</h1>
           <p class="auth-subtitle">One click and your account is active.</p>

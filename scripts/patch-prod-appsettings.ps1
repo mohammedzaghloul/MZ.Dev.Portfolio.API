@@ -1,4 +1,4 @@
-# Patches the PUBLISHED appsettings.json (deploy/Backend) for the MonsterASP
+﻿# Patches the PUBLISHED appsettings.json (deploy/Backend) for the MonsterASP
 # production site. The repo copy is never touched.
 #
 # What it does:
@@ -15,7 +15,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$PublishDir,
     [string]$ConnectionString = $env:DB_CONNECTION_STRING,
-    [string]$SiteUrl = "https://mohammedzaghloul.runasp.net"
+    [string]$SiteUrl = $env:SITE_URL
 )
 
 $ErrorActionPreference = "Stop"
@@ -61,22 +61,26 @@ if ($ConnectionString) {
 }
 
 # --- 3. CORS origin ------------------------------------------------------
-if (-not $config.Cors -or -not $config.Cors.Origins) {
-    Write-Warning "Cors:Origins section missing in appsettings.json; CORS not patched."
+if ([string]::IsNullOrWhiteSpace($SiteUrl)) {
+    Write-Warning "SITE_URL is not set; skipping Cors:Origins and Frontend base URL patching."
 } else {
-    $origins = @($config.Cors.Origins | Where-Object { $_ })
-    if ($origins -notcontains $SiteUrl) {
-        $origins = @($origins + $SiteUrl)
+    if (-not $config.Cors -or -not $config.Cors.Origins) {
+        Write-Warning "Cors:Origins section missing in appsettings.json; CORS not patched."
+    } else {
+        $origins = @($config.Cors.Origins | Where-Object { $_ })
+        if ($origins -notcontains $SiteUrl) {
+            $origins = @($origins + $SiteUrl)
+        }
+        $config.Cors.Origins = $origins
+        Write-Host "  Cors:Origins now includes $SiteUrl"
     }
-    $config.Cors.Origins = $origins
-    Write-Host "  Cors:Origins now includes $SiteUrl"
-}
 
-# --- 4. Frontend base URLs ------------------------------------------------
-if ($config.Seo) { $config.Seo.FrontendBaseUrl = $SiteUrl }
-if ($config.Frontend) { $config.Frontend.BaseUrl = $SiteUrl }
-if ($config.EmailSettings) { $config.EmailSettings.FrontendBaseUrl = $SiteUrl }
-Write-Host "  Frontend base URLs pointed at $SiteUrl"
+    # --- 4. Frontend base URLs ------------------------------------------------
+    if ($config.Seo) { $config.Seo.FrontendBaseUrl = $SiteUrl }
+    if ($config.Frontend) { $config.Frontend.BaseUrl = $SiteUrl }
+    if ($config.EmailSettings) { $config.EmailSettings.FrontendBaseUrl = $SiteUrl }
+    Write-Host "  Frontend base URLs pointed at $SiteUrl"
+}
 
 # --- Write back (UTF-8 without BOM, 2-space indent like the source file) ---
 $json = $config | ConvertTo-Json -Depth 64
