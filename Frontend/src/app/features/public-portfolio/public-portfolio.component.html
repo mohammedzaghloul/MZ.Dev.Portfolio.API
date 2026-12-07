@@ -298,7 +298,7 @@
 
               <!-- Top: Image Stage with browser frame overlay and status badges -->
               <div class="project-img-wrap">
-                <div class="project-img" [style.background-image]="project.image ? 'url(' + getProfileImageUrl(project.image) + ')' : 'url(assets/default_project_cover.png)'" [class.has-image]="project.image">
+                <div class="project-img" [style.background-image]="'url(' + coverFor(project) + ')'" [class.has-image]="project.image">
                   <div class="project-img-overlay"></div>
                   <div class="project-img-badges">
                     <span class="project-status-badge">
