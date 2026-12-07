@@ -9,7 +9,12 @@ namespace Link.Dev.Profolie.DAL.Model
     {
         
         public string? Title { get; set; }
+        /// <summary>Legacy single-language bio, kept so older rows and clients keep working.</summary>
         public string? About { get; set; }
+        /// <summary>English bio shown when the visitor reads the site in English.</summary>
+        public string? AboutEn { get; set; }
+        /// <summary>Arabic bio shown when the visitor reads the site in Arabic.</summary>
+        public string? AboutAr { get; set; }
         public bool IsActive { get; set; }
         public string? Image { get; set; }
         public string? ResumeUrl { get; set; }

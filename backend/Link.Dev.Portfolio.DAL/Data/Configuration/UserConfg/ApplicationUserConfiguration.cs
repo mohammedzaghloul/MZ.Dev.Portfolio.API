@@ -14,6 +14,12 @@ namespace Link.Dev.Profolie.DAL.Data.Configuration.UserConfg
             builder.Property(u => u.About)
                 .HasMaxLength(2000);
 
+            builder.Property(u => u.AboutEn)
+                .HasMaxLength(2000);
+
+            builder.Property(u => u.AboutAr)
+                .HasMaxLength(2000);
+
             builder.Property(u => u.ResumeUrl)
                 .HasMaxLength(500);
 
