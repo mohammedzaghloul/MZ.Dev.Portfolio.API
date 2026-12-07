@@ -6,7 +6,7 @@ export const environment = {
   // API's origin. An empty value means "use the current origin at runtime",
   // which keeps share links and QR codes correct on any host.
   siteUrl: '',
-  apiUrl: '/api',
+  apiUrl: 'https://mohammedzaghloul.runasp.net/api',
   portfolioPath: '/portfolio',
   // Must match Google:ClientId in the API's appsettings.json and be issued for
   // this site's origin in Google Cloud Console.
