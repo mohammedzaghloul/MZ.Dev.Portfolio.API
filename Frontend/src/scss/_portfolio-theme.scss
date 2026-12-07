@@ -1576,3 +1576,34 @@ body .back-to-top {
   }
   .stat-label, .skill-percent, .cert-issuer { color: var(--text-dim) !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Quiet (light paper) — final block. Every element the browser
+   reported as light-on-light at this theme, in one place. Text that
+   sits on the accent fill (.btn-primary span, .btn-lang.active) is
+   deliberately left white.
+   ══════════════════════════════════════════════════════════════ */
+.portfolio-container[data-theme="writer"] {
+  .nav-links .nav-link-click,
+  .mobile-nav-links .nav-link-click,
+  .hero-actions .btn-secondary,
+  .skill-progress-head span,
+  .skill-icon-item span,
+  .project-info h3 a,
+  .contact-lines a span {
+    color: var(--text) !important;
+  }
+
+  .nav-links .nav-link-click:hover,
+  .nav-links .nav-link-click.active,
+  .footer-bottom .highlight {
+    color: var(--accent) !important;
+  }
+
+  .lang-divider { color: var(--border) !important; }
+
+  .hero-actions .btn-secondary {
+    border-color: var(--border) !important;
+    background: transparent !important;
+  }
+}
