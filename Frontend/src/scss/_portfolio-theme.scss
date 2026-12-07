@@ -1491,3 +1491,58 @@ body .back-to-top {
     display: flex;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Quiet (light paper) — the rules above were written for dark
+   surfaces and hardcode light-on-dark colours. Tie them back to
+   the theme tokens so the theme stays readable on paper.
+   ══════════════════════════════════════════════════════════════ */
+.portfolio-container[data-theme="writer"] {
+  background: var(--bg);
+  color: var(--text);
+
+  h1, h2, h3, h4, h5, h6,
+  .hero-name, .hero-title, .hero-role, .section-header h2, .section-title,
+  .project-title, .project-name, .exp-title, .cert-title,
+  .stat-number, .stat-value, .about-heading {
+    color: var(--text) !important;
+  }
+
+  p, li, .about-text, .hero-subtitle, .hero-bio, .project-desc,
+  .project-description, .experience-desc, .cert-issuer, .section-subtitle,
+  .stat-label, .follow-me, .muted {
+    color: var(--text-dim) !important;
+  }
+
+  .site-nav a, .nav-links a, .footer, .footer a, .social-links a {
+    color: var(--text-dim) !important;
+  }
+  .site-nav a:hover, .nav-links a:hover, .nav-links a.active {
+    color: var(--accent) !important;
+  }
+
+  .badge, .pill, .skill-pill, .tech-pill, .tag {
+    color: var(--text-dim) !important;
+    background: var(--surface2) !important;
+    border-color: var(--border) !important;
+  }
+
+  .stat-card, .glass-card, .project-card, .cert-card, .experience-card {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  }
+
+  .btn-secondary, .btn-ghost {
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+    background: transparent !important;
+  }
+  .btn-primary {
+    background: var(--accent) !important;
+    color: #ffffff !important;
+  }
+
+  /* Grid overlays and glows were dark-surface decoration. */
+  &::before, &::after { display: none !important; }
+}
