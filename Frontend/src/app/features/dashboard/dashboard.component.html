@@ -99,9 +99,9 @@
       <!-- Section: Admin Control (Admins only) -->
       <ng-container *ngIf="authService.isAdmin()">
         <div class="nav-group-label" *ngIf="!sidebarCollapsed()">Administration</div>
-        <a routerLink="/admin" class="nav-item admin-nav-item" aria-label="Admin Dashboard" title="لوحة تحكم الأدمن">
+        <a routerLink="/admin" class="nav-item admin-nav-item" aria-label="Admin Dashboard" [title]="tr(this.tr('لوحة تحكم الأدمن', 'Admin dashboard'), 'Admin dashboard')">
           <span class="nav-icon"><i class="fas fa-shield-halved" style="color: #f59e0b;"></i></span>
-          <span class="nav-label" *ngIf="!sidebarCollapsed()" style="color: #f59e0b; font-weight: 700;">لوحة الإدارة</span>
+          <span class="nav-label" *ngIf="!sidebarCollapsed()" style="color: #f59e0b; font-weight: 700;">{{ tr(this.tr('لوحة الإدارة', 'Admin panel'), 'Admin panel') }}</span>
           <span class="nav-badge" *ngIf="!sidebarCollapsed()" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;">ADMIN</span>
         </a>
       </ng-container>
@@ -160,9 +160,9 @@
         <div class="breadcrumb">{{ activeSection() === 'ai-tokens' ? 'AI Connect' : (activeSection() | titlecase) }}</div>
       </div>
       <div class="topbar-right">
-        <a routerLink="/admin" class="admin-topbar-pill" *ngIf="authService.isAdmin()" title="الانتقال إلى لوحة تحكم الأدمن">
+        <a routerLink="/admin" class="admin-topbar-pill" *ngIf="authService.isAdmin()" [title]="tr(this.tr('الانتقال إلى لوحة تحكم الأدمن', 'Go to the admin dashboard'), 'Go to the admin dashboard')">
           <i class="fas fa-shield-halved"></i>
-          <span>لوحة تحكم الإدارة</span>
+          <span>{{ tr(this.tr('لوحة تحكم الإدارة', 'Admin dashboard'), 'Admin dashboard') }}</span>
         </a>
         <div class="api-status" *ngIf="!isProduction()">
           <span class="status-text">Development mode</span>
@@ -1150,7 +1150,7 @@
       <div class="section-header pf-header">
         <div>
           <h2 class="section-title">AI Assistant Connect</h2>
-          <p class="pf-subtitle">اربط حسابك مع ChatGPT أو Claude ليقوم بإدخال بياناتك، خبراتك، مهاراتك، ومشاريعك في الموقع تلقائياً.</p>
+          <p class="pf-subtitle">{{ tr(this.tr('اربط حسابك مع ChatGPT أو Claude ليقوم بإدخال بياناتك، خبراتك، مهاراتك، ومشاريعك في الموقع تلقائياً.', 'Connect your account to ChatGPT or Claude so it can add your details, experience, skills and projects to the site automatically.'), 'Connect your account to ChatGPT or Claude so it can add your details, experience, skills and projects to the site automatically.') }}</p>
         </div>
       </div>
 
@@ -1161,11 +1161,11 @@
         <div class="ai-connect-header">
           <div class="ai-connect-badge">
             <i class="fas fa-wand-magic-sparkles"></i>
-            <span>تكامل فوري ومباشر</span>
+            <span>{{ tr(this.tr('تكامل فوري ومباشر', 'Instant, direct integration'), 'Instant, direct integration') }}</span>
           </div>
-          <h3 class="ai-connect-title">املأ سيرتك، خبراتك ومشاريعك بضغطة زر واحدة</h3>
+          <h3 class="ai-connect-title">{{ tr(this.tr('املأ سيرتك، خبراتك ومشاريعك بضغطة زر واحدة', 'Fill your CV, experience and projects in one click'), 'Fill your CV, experience and projects in one click') }}</h3>
           <p class="ai-connect-desc">
-            أنشئ رمز ربط آمن (AI Token) وانسخ البرومبت الجاهز إلى ChatGPT أو Claude، وسيتولى الذكاء الاصطناعي بناء سيرتك الذاتية وإضافة خبراتك العملية، مهاراتك، ومشاريعك بدقة واحترافية.
+            {{ tr(this.tr('أنشئ رمز ربط آمن (AI Token) وانسخ البرومبت الجاهز إلى ChatGPT أو Claude، وسيتولى الذكاء الاصطناعي بناء سيرتك الذاتية وإضافة خبراتك العملية، مهاراتك، ومشاريعك بدقة واحترافية.', 'Create a secure AI token, copy the ready prompt into ChatGPT or Claude, and the AI builds your CV for you.'), 'Create a secure AI token, copy the ready prompt into ChatGPT or Claude, and the AI builds your CV for you.') }}
           </p>
         </div>
 
@@ -1174,22 +1174,22 @@
           <div class="ai-step-box">
             <div class="ai-step-index">1</div>
             <div class="ai-step-body">
-              <h4>أنشئ مفتاح الربط</h4>
-              <p>اضغط زر التوليد السريع للحصول على رمز وصول مشفر خاص بحسابك.</p>
+              <h4>{{ tr(this.tr('أنشئ مفتاح الربط', 'Create the connection key'), 'Create the connection key') }}</h4>
+              <p>{{ tr(this.tr('اضغط زر التوليد السريع للحصول على رمز وصول مشفر خاص بحسابك.', 'Use quick generate to get an encrypted access token for your account.'), 'Use quick generate to get an encrypted access token for your account.') }}</p>
             </div>
           </div>
           <div class="ai-step-box">
             <div class="ai-step-index">2</div>
             <div class="ai-step-body">
-              <h4>انسخ الأمر الجاهز</h4>
-              <p>انسخ البرومبت المنسق بالكامل والمجهز بجميع تعليمات الربط وروابط الـ API.</p>
+              <h4>{{ tr(this.tr('انسخ الأمر الجاهز', 'Copy the ready-made command'), 'Copy the ready-made command') }}</h4>
+              <p>{{ tr(this.tr('انسخ البرومبت المنسق بالكامل والمجهز بجميع تعليمات الربط وروابط الـ API.', 'Copy the full formatted prompt, with every connection instruction and API link.'), 'Copy the full formatted prompt, with every connection instruction and API link.') }}</p>
             </div>
           </div>
           <div class="ai-step-box">
             <div class="ai-step-index">3</div>
             <div class="ai-step-body">
-              <h4>الصقه في الذكاء الاصطناعي</h4>
-              <p>ضعه في ChatGPT أو Claude، وسيقوم بإنشاء وتحديث سيرتك الذاتية فوراً.</p>
+              <h4>{{ tr(this.tr('الصقه في الذكاء الاصطناعي', 'Paste it into the AI assistant'), 'Paste it into the AI assistant') }}</h4>
+              <p>{{ tr(this.tr('ضعه في ChatGPT أو Claude، وسيقوم بإنشاء وتحديث سيرتك الذاتية فوراً.', 'Paste it into ChatGPT or Claude and it creates and updates your CV right away.'), 'Paste it into ChatGPT or Claude and it creates and updates your CV right away.') }}</p>
             </div>
           </div>
         </div>
@@ -1201,9 +1201,9 @@
           <div *ngIf="!generatedAiToken()" class="ai-generate-action">
             <button class="btn-ai-generate" (click)="quickGenerateAiToken()" [disabled]="generatingAiToken()">
               <i class="fas" [class.fa-bolt]="!generatingAiToken()" [class.fa-spinner]="generatingAiToken()" [class.fa-spin]="generatingAiToken()"></i>
-              <span>{{ generatingAiToken() ? 'جاري إنشاء المفتاح...' : 'إنشاء مفتاح وبرومبت الربط الآن' }}</span>
+              <span>{{ generatingAiToken() ? tr('جاري إنشاء المفتاح...', 'Generating the key...') : tr('إنشاء مفتاح وبرومبت الربط الآن', 'Create the connection key and prompt now') }}</span>
             </button>
-            <span class="ai-action-hint">مفتاح مشفر وآمن، صالح لمدة 90 يوماً مع إمكانية الإلغاء في أي وقت.</span>
+            <span class="ai-action-hint">{{ tr(this.tr('مفتاح مشفر وآمن، صالح لمدة 90 يوماً مع إمكانية الإلغاء في أي وقت.', 'An encrypted, secure key, valid for 90 days, that you can revoke at any time.'), 'An encrypted, secure key, valid for 90 days, that you can revoke at any time.') }}</span>
           </div>
 
           <!-- When Token is Generated & Ready! -->
@@ -1211,23 +1211,23 @@
             <div class="ai-result-header">
               <div class="ai-result-status">
                 <span class="pulse-dot"></span>
-                <strong>المفتاح جاهز للاستخدام!</strong>
+                <strong>{{ tr(this.tr('المفتاح جاهز للاستخدام!', 'Your key is ready!'), 'Your key is ready!') }}</strong>
               </div>
-              <button class="btn-revoke-inline" (click)="deleteAiToken(newTok.id)" title="إلغاء هذا المفتاح">
-                <i class="fas fa-trash-can"></i> إلغاء المفتاح
+              <button class="btn-revoke-inline" (click)="deleteAiToken(newTok.id)" [title]="tr(this.tr('إلغاء هذا المفتاح', 'Revoke this key'), 'Revoke this key')">
+                <i class="fas fa-trash-can"></i> {{ tr(this.tr('إلغاء المفتاح', 'Revoke key'), 'Revoke key') }}
               </button>
             </div>
 
             <!-- Token Copy Row -->
             <div class="ai-field-block">
-              <label class="ai-field-label">رمز الوصول الخاص بك (Bearer Token):</label>
+              <label class="ai-field-label">{{ tr(this.tr('رمز الوصول الخاص بك (Bearer Token):', 'Your access token (Bearer Token):'), 'Your access token (Bearer Token):') }}</label>
               <div class="ai-token-copy-box">
                 <div class="ai-token-string">
                   <code>{{ newTok.token }}</code>
                 </div>
                 <button class="btn btn-secondary btn-copy-token" (click)="copyAiToken(newTok.token)">
                   <i class="fas" [class.fa-check]="copiedAiToken()" [class.fa-copy]="!copiedAiToken()"></i>
-                  <span>{{ copiedAiToken() ? 'تم النسخ' : 'نسخ الرمز' }}</span>
+                  <span>{{ copiedAiToken() ? tr('تم النسخ', 'Copied') : tr('نسخ الرمز', 'Copy token') }}</span>
                 </button>
               </div>
             </div>
@@ -1235,10 +1235,10 @@
             <!-- Prompt Copy Box -->
             <div class="ai-field-block">
               <div class="ai-prompt-header-row">
-                <label class="ai-field-label">البرومبت الجاهز (الصقه في ChatGPT أو Claude):</label>
+                <label class="ai-field-label">{{ tr(this.tr('البرومبت الجاهز (الصقه في ChatGPT أو Claude):', 'Ready-made prompt (paste it into ChatGPT or Claude):'), 'Ready-made prompt (paste it into ChatGPT or Claude):') }}</label>
                 <button class="btn btn-primary btn-copy-prompt-main" (click)="copyAiPrompt(newTok.promptTemplate)">
                   <i class="fas" [class.fa-check]="copiedAiPrompt()" [class.fa-clipboard]="!copiedAiPrompt()"></i>
-                  <span>{{ copiedAiPrompt() ? 'تم نسخ البرومبت بنجاح!' : 'نسخ البرومبت بالكامل' }}</span>
+                  <span>{{ copiedAiPrompt() ? tr('تم نسخ البرومبت بنجاح!', 'Prompt copied!') : tr('نسخ البرومبت بالكامل', 'Copy the full prompt') }}</span>
                 </button>
               </div>
               <div class="ai-prompt-code-wrap">
@@ -1248,7 +1248,7 @@
 
             <div class="ai-result-footer">
               <button class="btn-create-another" (click)="quickGenerateAiToken()" [disabled]="generatingAiToken()">
-                <i class="fas fa-rotate-right"></i> توليد مفتاح جديد
+                <i class="fas fa-rotate-right"></i> {{ tr(this.tr('توليد مفتاح جديد', 'Generate a new key'), 'Generate a new key') }}
               </button>
             </div>
           </div>
@@ -1260,8 +1260,8 @@
       <!-- Active Tokens Management (Clean compact list) -->
       <div class="glass-card ai-tokens-history-card" *ngIf="aiTokens().length > 0 && !generatedAiToken()">
         <div class="ai-history-header">
-          <span class="ai-history-title">المفاتيح النشطة حالياً ({{ aiTokens().length }})</span>
-          <button class="btn-refresh-history" (click)="loadAiTokens()" [disabled]="loadingAiTokens()" title="تحديث">
+          <span class="ai-history-title">{{ tr(tr('المفاتيح النشطة حالياً', 'Active keys'), 'Active keys') }} ({{ aiTokens().length }})</span>
+          <button class="btn-refresh-history" (click)="loadAiTokens()" [disabled]="loadingAiTokens()" [title]="tr(this.tr('تحديث', 'Update'), 'Update')">
             <i class="fas fa-rotate" [class.fa-spin]="loadingAiTokens()"></i>
           </button>
         </div>
@@ -1270,9 +1270,9 @@
             <div class="ai-history-info">
               <span class="ai-history-name">{{ tok.name }}</span>
               <span class="ai-history-preview"><code>{{ tok.tokenPreview || 'tok_••••••••' }}</code></span>
-              <span class="ai-history-date">صالح حتى: {{ tok.expiresOn | date:'mediumDate' }}</span>
+              <span class="ai-history-date">{{ tr(tr('صالح حتى:', 'Valid until:'), 'Valid until:') }} {{ tok.expiresOn | date:'mediumDate' }}</span>
             </div>
-            <button class="btn-history-del" (click)="deleteAiToken(tok.id)" title="إلغاء هذا المفتاح">
+            <button class="btn-history-del" (click)="deleteAiToken(tok.id)" [title]="tr(this.tr('إلغاء هذا المفتاح', 'Revoke this key'), 'Revoke this key')">
               <i class="fas fa-trash-can"></i>
             </button>
           </div>
@@ -1345,7 +1345,7 @@
 
         <!-- Resume / CV Upload -->
         <div class="field-group" style="grid-column: span 2; margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px;">
-          <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px; display:block;">Resume / CV (السيرة الذاتية)</label>
+          <label style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px; display:block;">{{ tr(this.tr('Resume / CV (السيرة الذاتية)', 'Resume / CV'), 'Resume / CV') }}</label>
           
           <!-- Existing Resume Info -->
           <div *ngIf="(getResumeUrl() || selectedResumeFile) && !removeResumeRequested" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:rgba(var(--accent-rgb), 0.05); border:1px solid rgba(var(--accent-rgb), 0.15); border-radius:8px; margin-bottom:10px;">

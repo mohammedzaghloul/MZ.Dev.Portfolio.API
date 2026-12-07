@@ -5,14 +5,14 @@
   <!-- ══════════ DOCKED SIDEBAR (RTL) ══════════ -->
   <aside class="admin-sidebar" [class.mobile-open]="mobileSidebarOpen()">
     <div class="sidebar-header">
-      <a routerLink="/admin" class="sidebar-brand" title="لوحة تحكم النظام">
+      <a routerLink="/admin" class="sidebar-brand" [title]="tr(this.tr('لوحة تحكم النظام', 'System dashboard'), 'System dashboard')">
         <img src="/favicon.svg" alt="Portfolio Builder Logo" class="brand-logo-img" />
         <div class="brand-meta">
           <span class="brand-title">Mohammed Zaghloul</span>
-          <span class="brand-subtitle">لوحة تحكم المسؤول</span>
+          <span class="brand-subtitle">{{ tr(this.tr('لوحة تحكم المسؤول', 'Admin dashboard'), 'Admin dashboard') }}</span>
         </div>
       </a>
-      <button class="mobile-close-btn" (click)="closeMobileSidebar()" title="إغلاق القائمة">
+      <button class="mobile-close-btn" (click)="closeMobileSidebar()" [title]="tr(this.tr('إغلاق القائمة', 'Close menu'), 'Close menu')">
         <i class="fas fa-times"></i>
       </button>
     </div>
@@ -20,44 +20,44 @@
     <div class="sidebar-status-wrap">
       <div class="status-indicator-pill">
         <span class="status-pulse-dot"></span>
-        <span class="status-text">النظام متصل ونشط</span>
+        <span class="status-text">{{ tr(this.tr('النظام متصل ونشط', 'System online'), 'System online') }}</span>
       </div>
     </div>
 
     <!-- Navigation Menu -->
     <nav class="sidebar-menu">
-      <div class="menu-group-label">لوحة القيادة والمتابعة</div>
+      <div class="menu-group-label">{{ tr(this.tr('لوحة القيادة والمتابعة', 'Control and tracking'), 'Control and tracking') }}</div>
 
       <button class="menu-item" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">
         <span class="item-icon"><i class="fas fa-chart-pie"></i></span>
-        <span class="item-label">نظرة عامة</span>
+        <span class="item-label">{{ tr(this.tr('نظرة عامة', 'Overview'), 'Overview') }}</span>
       </button>
 
-      <div class="menu-group-label">إدارة المنصة والبيانات</div>
+      <div class="menu-group-label">{{ tr(this.tr('إدارة المنصة والبيانات', 'Platform and data management'), 'Platform and data management') }}</div>
 
       <button class="menu-item" [class.active]="activeTab() === 'users'" (click)="setTab('users')">
         <span class="item-icon"><i class="fas fa-users"></i></span>
-        <span class="item-label">دليل المستخدمين</span>
+        <span class="item-label">{{ tr(this.tr('دليل المستخدمين', 'User directory'), 'User directory') }}</span>
         <span class="item-badge" *ngIf="users().length">{{ users().length }}</span>
       </button>
 
       <button class="menu-item" [class.active]="activeTab() === 'projects'" (click)="setTab('projects')">
         <span class="item-icon"><i class="fas fa-folder-tree"></i></span>
-        <span class="item-label">مستودع المشاريع</span>
+        <span class="item-label">{{ tr(this.tr('مستودع المشاريع', 'Project repository'), 'Project repository') }}</span>
         <span class="item-badge" *ngIf="projects().length">{{ projects().length }}</span>
       </button>
 
       <button class="menu-item" [class.active]="activeTab() === 'messages'" (click)="setTab('messages')">
         <span class="item-icon"><i class="fas fa-envelope"></i></span>
-        <span class="item-label">رسائل واستفسارات الزوار</span>
+        <span class="item-label">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</span>
         <span class="item-badge" *ngIf="messages().length">{{ messages().length }}</span>
       </button>
 
-      <div class="menu-group-label">النظام والحماية</div>
+      <div class="menu-group-label">{{ tr(this.tr('النظام والحماية', 'System and security'), 'System and security') }}</div>
 
       <button class="menu-item" [class.active]="activeTab() === 'settings'" (click)="setTab('settings')">
         <span class="item-icon"><i class="fas fa-shield-alt"></i></span>
-        <span class="item-label">سياسات الأمان والتسجيل</span>
+        <span class="item-label">{{ tr(this.tr('سياسات الأمان والتسجيل', 'Security and sign-up policy'), 'Security and sign-up policy') }}</span>
       </button>
     </nav>
 
@@ -68,19 +68,19 @@
           <i class="fas fa-user-shield"></i>
         </div>
         <div class="profile-details">
-          <span class="profile-name">مسؤول النظام</span>
+          <span class="profile-name">{{ tr(this.tr('مسؤول النظام', 'System admin'), 'System admin') }}</span>
           <span class="profile-role">Admin Access</span>
         </div>
       </div>
 
       <div class="footer-actions">
-        <a routerLink="/dashboard" class="footer-action-btn" title="الذهاب إلى محفظتي الشخصية">
+        <a routerLink="/dashboard" class="footer-action-btn" [title]="tr(this.tr('الذهاب إلى محفظتي الشخصية', 'Go to my portfolio'), 'Go to my portfolio')">
           <i class="fas fa-user-circle"></i>
-          <span>محفظتي الشخصية</span>
+          <span>{{ tr(this.tr('محفظتي الشخصية', 'My portfolio'), 'My portfolio') }}</span>
         </a>
-        <button class="footer-action-btn logout" (click)="logout()" title="تسجيل الخروج">
+        <button class="footer-action-btn logout" (click)="logout()" [title]="tr(this.tr('تسجيل الخروج', 'Sign out'), 'Sign out')">
           <i class="fas fa-sign-out-alt"></i>
-          <span>خروج</span>
+          <span>{{ tr(this.tr('خروج', 'Exit'), 'Exit') }}</span>
         </button>
       </div>
     </div>
@@ -91,28 +91,28 @@
     <!-- Top Sub-Header Bar -->
     <header class="main-topbar">
       <div class="topbar-left">
-        <button class="mobile-toggle-btn" (click)="toggleMobileSidebar()" title="فتح القائمة">
+        <button class="mobile-toggle-btn" (click)="toggleMobileSidebar()" [title]="tr(this.tr('فتح القائمة', 'Open menu'), 'Open menu')">
           <i class="fas fa-bars"></i>
         </button>
         <div class="breadcrumb-trail">
-          <span class="breadcrumb-root">لوحة الإدارة</span>
+          <span class="breadcrumb-root">{{ tr(this.tr('لوحة الإدارة', 'Admin panel'), 'Admin panel') }}</span>
           <i class="fas fa-chevron-left breadcrumb-separator"></i>
           <span class="breadcrumb-current">
             <ng-container [ngSwitch]="activeTab()">
-              <span *ngSwitchCase="'overview'">نظرة عامة على النظام</span>
-              <span *ngSwitchCase="'users'">دليل المستخدمين والصلاحيات</span>
-              <span *ngSwitchCase="'projects'">مستودعات المشاريع للمطورين</span>
-              <span *ngSwitchCase="'messages'">رسائل واستفسارات الزوار</span>
-              <span *ngSwitchCase="'settings'">سياسات الأمان والتسجيل</span>
+              <span *ngSwitchCase="'overview'">{{ tr(this.tr('نظرة عامة على النظام', 'System overview'), 'System overview') }}</span>
+              <span *ngSwitchCase="'users'">{{ tr(this.tr('دليل المستخدمين والصلاحيات', 'Users and permissions'), 'Users and permissions') }}</span>
+              <span *ngSwitchCase="'projects'">{{ tr(this.tr('مستودعات المشاريع للمطورين', 'Developer project repositories'), 'Developer project repositories') }}</span>
+              <span *ngSwitchCase="'messages'">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</span>
+              <span *ngSwitchCase="'settings'">{{ tr(this.tr('سياسات الأمان والتسجيل', 'Security and sign-up policy'), 'Security and sign-up policy') }}</span>
             </ng-container>
           </span>
         </div>
       </div>
 
       <div class="topbar-right">
-        <button class="btn btn-sm btn-secondary" (click)="loadData()" title="تحديث البيانات">
+        <button class="btn btn-sm btn-secondary" (click)="loadData()" [title]="tr(this.tr('تحديث البيانات', 'Refresh data'), 'Refresh data')">
           <i class="fas fa-arrows-rotate"></i>
-          <span>تحديث فوري</span>
+          <span>{{ tr(this.tr('تحديث فوري', 'Live updates'), 'Live updates') }}</span>
         </button>
       </div>
     </header>
@@ -123,7 +123,7 @@
       <div *ngIf="loading()" class="state-container">
         <div class="shimmer-loader">
           <div class="loader-spinner"></div>
-          <span>جاري مزامنة بيانات النظام...</span>
+          <span>{{ tr(this.tr('جاري مزامنة بيانات النظام...', 'Syncing system data...'), 'Syncing system data...') }}</span>
         </div>
       </div>
 
@@ -134,8 +134,8 @@
           <!-- Pane Header -->
           <div class="pane-header">
             <div>
-              <h1 class="pane-title">لوحة المتابعة الشاملة</h1>
-              <p class="pane-subtitle">متابعة دقيقة لنشاط المنصة، الحسابات المسجلة، المشاريع المنشورة، ورسائل التواصل الواردة في الوقت الفعلي.</p>
+              <h1 class="pane-title">{{ tr(this.tr('لوحة المتابعة الشاملة', 'Full tracking dashboard'), 'Full tracking dashboard') }}</h1>
+              <p class="pane-subtitle">{{ tr(this.tr('متابعة دقيقة لنشاط المنصة، الحسابات المسجلة، المشاريع المنشورة، ورسائل التواصل الواردة في الوقت الفعلي.', 'A close look at platform activity, registered accounts, published projects and incoming messages, in real time.'), 'A close look at platform activity, registered accounts, published projects and incoming messages, in real time.') }}</p>
             </div>
           </div>
 
@@ -143,67 +143,67 @@
           <div class="metrics-grid">
             <div class="metric-card">
               <div class="metric-head">
-                <span class="metric-label">إجمالي الحسابات</span>
+                <span class="metric-label">{{ tr(this.tr('إجمالي الحسابات', 'Total accounts'), 'Total accounts') }}</span>
                 <div class="metric-badge primary">
                   <i class="fas fa-users"></i>
                 </div>
               </div>
               <div class="metric-value">{{ stats()?.totalUsers ?? users().length }}</div>
               <div class="metric-foot">
-                <span class="status-indicator success">{{ stats()?.activeUsers ?? 0 }} نشط</span>
-                <span class="status-indicator muted">· {{ stats()?.inactiveUsers ?? 0 }} معطل</span>
+                <span class="status-indicator success">{{ stats()?.activeUsers ?? 0 }} {{ tr(tr('نشط', 'active'), 'active') }}</span>
+                <span class="status-indicator muted">· {{ stats()?.inactiveUsers ?? 0 }} {{ tr(tr('معطل', 'Disabled'), 'disabled') }}</span>
               </div>
             </div>
 
             <div class="metric-card">
               <div class="metric-head">
-                <span class="metric-label">المحافظ المفعلة</span>
+                <span class="metric-label">{{ tr(this.tr('المحافظ المفعلة', 'Active portfolios'), 'Active portfolios') }}</span>
                 <div class="metric-badge success">
                   <i class="fas fa-globe"></i>
                 </div>
               </div>
               <div class="metric-value">{{ stats()?.activeUsers ?? 0 }}</div>
               <div class="metric-foot">
-                <span class="trend-text">محافظ عامة معروضة للزوار</span>
+                <span class="trend-text">{{ tr(this.tr('محافظ عامة معروضة للزوار', 'Public portfolios shown to visitors'), 'Public portfolios shown to visitors') }}</span>
               </div>
             </div>
 
             <div class="metric-card">
               <div class="metric-head">
-                <span class="metric-label">المشاريع المنشورة</span>
+                <span class="metric-label">{{ tr(this.tr('المشاريع المنشورة', 'Published projects'), 'Published projects') }}</span>
                 <div class="metric-badge info">
                   <i class="fas fa-diagram-project"></i>
                 </div>
               </div>
               <div class="metric-value">{{ stats()?.totalProjects ?? projects().length }}</div>
               <div class="metric-foot">
-                <span class="trend-text">أعمال ومشاريع مسجلة</span>
+                <span class="trend-text">{{ tr(this.tr('أعمال ومشاريع مسجلة', 'Registered work and projects'), 'Registered work and projects') }}</span>
               </div>
             </div>
 
             <div class="metric-card">
               <div class="metric-head">
-                <span class="metric-label">السير الذاتية (CV)</span>
+                <span class="metric-label">{{ tr(this.tr('السير الذاتية (CV)', 'Resumes (CV)'), 'Resumes (CV)') }}</span>
                 <div class="metric-badge amber">
                   <i class="fas fa-file-invoice"></i>
                 </div>
               </div>
               <div class="metric-value">{{ stats()?.totalCvs ?? 0 }}</div>
               <div class="metric-foot">
-                <span class="trend-text">ملفات سيرة ذاتية جاهزة</span>
+                <span class="trend-text">{{ tr(this.tr('ملفات سيرة ذاتية جاهزة', 'Ready-made resume files'), 'Ready-made resume files') }}</span>
               </div>
             </div>
 
             <div class="metric-card">
               <div class="metric-head">
-                <span class="metric-label">رسائل واستفسارات الزوار</span>
+                <span class="metric-label">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</span>
                 <div class="metric-badge rose">
                   <i class="fas fa-paper-plane"></i>
                 </div>
               </div>
               <div class="metric-value">{{ stats()?.totalMessages ?? messages().length }}</div>
               <div class="metric-foot">
-                <span class="trend-text">رسائل تواصل واردة</span>
+                <span class="trend-text">{{ tr(this.tr('رسائل تواصل واردة', 'Incoming messages'), 'Incoming messages') }}</span>
               </div>
             </div>
           </div>
@@ -213,18 +213,18 @@
             <div class="command-info">
               <div class="command-icon"><i class="fas fa-sliders"></i></div>
               <div>
-                <h3>التحكم وإدارة المنصة الشاملة</h3>
-                <p>يمكنك بصفتك مسؤول النظام مراجعة حسابات المطورين، ترقية الصلاحيات، تفعيل أو تعليق الحسابات، وإدارة سياسات التحقق وتأكيد التسجيل.</p>
+                <h3>{{ tr(this.tr('التحكم وإدارة المنصة الشاملة', 'Full platform control'), 'Full platform control') }}</h3>
+                <p>{{ tr(this.tr('يمكنك بصفتك مسؤول النظام مراجعة حسابات المطورين، ترقية الصلاحيات، تفعيل أو تعليق الحسابات، وإدارة سياسات التحقق وتأكيد التسجيل.', 'As the system admin you can review developer accounts, change roles, activate or suspend accounts, and manage the sign-up and verification policy.'), 'As the system admin you can review developer accounts, change roles, activate or suspend accounts, and manage the sign-up and verification policy.') }}</p>
               </div>
             </div>
             <div class="command-actions">
               <button class="btn btn-primary" (click)="setTab('users')">
                 <i class="fas fa-user-cog"></i>
-                <span>إدارة المستخدمين</span>
+                <span>{{ tr(this.tr('إدارة المستخدمين', 'Manage users'), 'Manage users') }}</span>
               </button>
               <button class="btn btn-secondary" (click)="setTab('settings')">
                 <i class="fas fa-shield-alt"></i>
-                <span>إعدادات الأمان</span>
+                <span>{{ tr(this.tr('إعدادات الأمان', 'Security settings'), 'Security settings') }}</span>
               </button>
             </div>
           </div>
@@ -233,22 +233,22 @@
           <div class="data-panel">
             <div class="panel-header">
               <div>
-                <h2 class="panel-title">أحدث الحسابات المسجلة</h2>
-                <span class="panel-subtitle">المطورين المسجلين حديثاً في المنصة</span>
+                <h2 class="panel-title">{{ tr(this.tr('أحدث الحسابات المسجلة', 'Latest registered accounts'), 'Latest registered accounts') }}</h2>
+                <span class="panel-subtitle">{{ tr(this.tr('المطورين المسجلين حديثاً في المنصة', 'Developers who joined recently'), 'Developers who joined recently') }}</span>
               </div>
-              <button class="btn btn-sm btn-secondary" (click)="setTab('users')">عرض الكل ({{ users().length }}) ←</button>
+              <button class="btn btn-sm btn-secondary" (click)="setTab('users')">{{ tr('عرض الكل', 'View all') }} ({{ users().length }}) ←</button>
             </div>
 
             <div class="table-frame">
               <table class="saas-table">
                 <thead>
                   <tr>
-                    <th>المستخدم</th>
-                    <th>بيانات التواصل</th>
-                    <th>الصلاحية</th>
-                    <th>الحالة</th>
-                    <th>المشاريع</th>
-                    <th>الإجراءات</th>
+                    <th>{{ tr(this.tr('المستخدم', 'User'), 'User') }}</th>
+                    <th>{{ tr(this.tr('بيانات التواصل', 'Contact details'), 'Contact details') }}</th>
+                    <th>{{ tr(this.tr('الصلاحية', 'Role'), 'Role') }}</th>
+                    <th>{{ tr(this.tr('الحالة', 'Status'), 'Status') }}</th>
+                    <th>{{ tr(this.tr('المشاريع', 'Projects'), 'Projects') }}</th>
+                    <th>{{ tr(this.tr('الإجراءات', 'Actions'), 'Actions') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -257,8 +257,8 @@
                       <div class="account-cell">
                         <div class="avatar-box">{{ getUserInitials(u.userName) }}</div>
                         <div class="account-details">
-                          <span class="account-name">{{ u.userName || 'مستخدم جديد' }}</span>
-                          <span class="account-tagline">{{ u.title || 'صاحب محفظة' }}</span>
+                          <span class="account-name">{{ u.userName || tr('مستخدم جديد', 'New user') }}</span>
+                          <span class="account-tagline">{{ u.title || tr('صاحب محفظة', 'Portfolio owner') }}</span>
                         </div>
                       </div>
                     </td>
@@ -271,13 +271,13 @@
                     <td>
                       <span class="role-pill" [class.admin]="u.roles.includes('Admin')">
                         <i class="fas" [class.fa-shield-halved]="u.roles.includes('Admin')" [class.fa-user]="!u.roles.includes('Admin')"></i>
-                        {{ u.roles.includes('Admin') ? 'مسؤول (Admin)' : 'مطور (Developer)' }}
+                        {{ u.roles.includes('Admin') ? tr('مسؤول (Admin)', 'Admin') : tr('مطور (Developer)', 'Developer') }}
                       </span>
                     </td>
                     <td>
                       <span class="state-badge" [class.active]="u.isActive" [class.inactive]="!u.isActive">
                         <span class="state-dot"></span>
-                        {{ u.isActive ? 'مفعل' : 'معطل' }}
+                        {{ u.isActive ? tr('مفعل', 'Active') : tr('معطل', 'Disabled') }}
                       </span>
                     </td>
                     <td>
@@ -285,10 +285,10 @@
                     </td>
                     <td>
                       <div class="actions-row">
-                        <button class="icon-action" (click)="toggleUserStatus(u)" [title]="u.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'">
+                        <button class="icon-action" (click)="toggleUserStatus(u)" [title]="u.isActive ? tr('تعطيل الحساب', 'Deactivate account') : tr('تفعيل الحساب', 'Activate account')">
                           <i class="fas" [class.fa-ban]="u.isActive" [class.fa-check]="!u.isActive"></i>
                         </button>
-                        <a [routerLink]="['/portfolio', u.id]" target="_blank" class="icon-action" title="معاينة المحفظة العامة">
+                        <a [routerLink]="['/portfolio', u.id]" target="_blank" class="icon-action" [title]="tr(this.tr('معاينة المحفظة العامة', 'Preview public portfolio'), 'Preview public portfolio')">
                           <i class="fas fa-arrow-up-right-from-square"></i>
                         </a>
                       </div>
@@ -304,11 +304,11 @@
         <section *ngIf="activeTab() === 'users'" class="tab-pane">
           <div class="pane-header">
             <div>
-              <h1 class="pane-title">دليل حسابات المستخدمين</h1>
-              <p class="pane-subtitle">البحث، الفلترة، إدارة الصلاحيات وتفعيل أو إيقاف حسابات المطورين المسجلين في المنصة.</p>
+              <h1 class="pane-title">{{ tr(this.tr('دليل حسابات المستخدمين', 'User accounts directory'), 'User accounts directory') }}</h1>
+              <p class="pane-subtitle">{{ tr(this.tr('البحث، الفلترة، إدارة الصلاحيات وتفعيل أو إيقاف حسابات المطورين المسجلين في المنصة.', 'Search, filter, manage roles, and activate or deactivate developer accounts on the platform.'), 'Search, filter, manage roles, and activate or deactivate developer accounts on the platform.') }}</p>
             </div>
             <div class="pane-actions">
-              <span class="total-tag">الإجمالي: {{ users().length }} مستخدم</span>
+              <span class="total-tag">{{ tr(tr('الإجمالي:', 'Total:'), 'Total:') }} {{ users().length }} {{ tr(tr('مستخدم', 'User'), 'users') }}</span>
             </div>
           </div>
 
@@ -318,31 +318,31 @@
               <i class="fas fa-search search-ico"></i>
               <input
                 type="text"
-                placeholder="ابحث بالاسم، البريد الإلكتروني، رقم الهاتف، أو المسمى الوظيفي..."
+                [placeholder]="tr(this.tr('ابحث بالاسم، البريد الإلكتروني، رقم الهاتف، أو المسمى الوظيفي...', 'Search by name, email, phone number, or job title...'), 'Search by name, email, phone number, or job title...')"
                 [ngModel]="userSearch()"
                 (ngModelChange)="userSearch.set($event)"
               />
-              <button *ngIf="userSearch()" class="clear-search-btn" (click)="userSearch.set('')" title="تفريغ البحث">
+              <button *ngIf="userSearch()" class="clear-search-btn" (click)="userSearch.set('')" [title]="tr(this.tr('تفريغ البحث', 'Clear search'), 'Clear search')">
                 <i class="fas fa-times"></i>
               </button>
             </div>
 
             <div class="filter-controls">
               <div class="select-wrap">
-                <label>الصلاحية:</label>
+                <label>{{ tr(this.tr('الصلاحية:', 'Role:'), 'Role:') }}</label>
                 <select [ngModel]="userRoleFilter()" (ngModelChange)="userRoleFilter.set($event)">
-                  <option value="all">كل الصلاحيات ({{ users().length }})</option>
-                  <option value="admin">مسؤولين (Admin)</option>
-                  <option value="user">مطورين (Developer)</option>
+                  <option value="all">{{ tr(tr('كل الصلاحيات', 'All roles'), 'All roles') }} ({{ users().length }})</option>
+                  <option value="admin">{{ tr(this.tr('مسؤولين (Admin)', 'Admins'), 'Admins') }}</option>
+                  <option value="user">{{ tr(this.tr('مطورين (Developer)', 'Developers'), 'Developers') }}</option>
                 </select>
               </div>
 
               <div class="select-wrap">
-                <label>الحالة:</label>
+                <label>{{ tr(this.tr('الحالة:', 'Status:'), 'Status:') }}</label>
                 <select [ngModel]="userStatusFilter()" (ngModelChange)="userStatusFilter.set($event)">
-                  <option value="all">كل الحالات</option>
-                  <option value="active">نشط فقط</option>
-                  <option value="inactive">معطل فقط</option>
+                  <option value="all">{{ tr(this.tr('كل الحالات', 'All statuses'), 'All statuses') }}</option>
+                  <option value="active">{{ tr(this.tr('نشط فقط', 'Active only'), 'Active only') }}</option>
+                  <option value="inactive">{{ tr(this.tr('معطل فقط', 'Disabled only'), 'Disabled only') }}</option>
                 </select>
               </div>
             </div>
@@ -354,12 +354,12 @@
               <table class="saas-table">
                 <thead>
                   <tr>
-                    <th>المستخدم</th>
-                    <th>بيانات الاتصال والتأكيد</th>
-                    <th>الصلاحية</th>
-                    <th>حالة الحساب</th>
-                    <th>الإحصائيات</th>
-                    <th>إجراءات التحكم</th>
+                    <th>{{ tr(this.tr('المستخدم', 'User'), 'User') }}</th>
+                    <th>{{ tr(this.tr('بيانات الاتصال والتأكيد', 'Contact and verification'), 'Contact and verification') }}</th>
+                    <th>{{ tr(this.tr('الصلاحية', 'Role'), 'Role') }}</th>
+                    <th>{{ tr(this.tr('حالة الحساب', 'Account status'), 'Account status') }}</th>
+                    <th>{{ tr(this.tr('الإحصائيات', 'Statistics'), 'Statistics') }}</th>
+                    <th>{{ tr(this.tr('إجراءات التحكم', 'Controls'), 'Controls') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -370,8 +370,8 @@
                           {{ getUserInitials(u.userName) }}
                         </div>
                         <div class="account-details">
-                          <span class="account-name">{{ u.userName || 'مستخدم' }}</span>
-                          <span class="account-tagline">{{ u.title || 'مطور' }}</span>
+                          <span class="account-name">{{ u.userName || tr('مستخدم', 'User') }}</span>
+                          <span class="account-tagline">{{ u.title || this.tr('مطور', 'Developer') }}</span>
                         </div>
                       </div>
                     </td>
@@ -380,29 +380,29 @@
                       <div class="contact-stack">
                         <span class="email-row"><i class="fas fa-envelope"></i> {{ u.email }}</span>
                         <span class="phone-row" *ngIf="u.phoneNumber"><i class="fas fa-phone"></i> {{ u.phoneNumber }}</span>
-                        <span class="verif-tag" *ngIf="u.emailConfirmed"><i class="fas fa-check-circle"></i> تم تأكيد البريد</span>
+                        <span class="verif-tag" *ngIf="u.emailConfirmed"><i class="fas fa-check-circle"></i> {{ tr(this.tr('تم تأكيد البريد', 'Email confirmed'), 'Email confirmed') }}</span>
                       </div>
                     </td>
 
                     <td>
                       <span class="role-pill" [class.admin]="u.roles.includes('Admin')">
                         <i class="fas" [class.fa-shield-halved]="u.roles.includes('Admin')" [class.fa-user]="!u.roles.includes('Admin')"></i>
-                        {{ u.roles.includes('Admin') ? 'مسؤول (Admin)' : 'مطور (Developer)' }}
+                        {{ u.roles.includes('Admin') ? tr('مسؤول (Admin)', 'Admin') : tr('مطور (Developer)', 'Developer') }}
                       </span>
                     </td>
 
                     <td>
                       <span class="state-badge" [class.active]="u.isActive" [class.inactive]="!u.isActive">
                         <span class="state-dot"></span>
-                        {{ u.isActive ? 'مفعل' : 'معطل' }}
+                        {{ u.isActive ? tr('مفعل', 'Active') : tr('معطل', 'Disabled') }}
                       </span>
                     </td>
 
                     <td>
                       <div class="stats-mini-stack">
-                        <span title="مشاهدات المحفظة"><i class="fas fa-eye"></i> {{ u.views }}</span>
-                        <span title="عدد المشاريع"><i class="fas fa-diagram-project"></i> {{ u.projectsCount }}</span>
-                        <span title="عدد السير الذاتية"><i class="fas fa-file-invoice"></i> {{ u.cvsCount }}</span>
+                        <span [title]="tr(this.tr('مشاهدات المحفظة', 'Portfolio views'), 'Portfolio views')"><i class="fas fa-eye"></i> {{ u.views }}</span>
+                        <span [title]="tr(this.tr('عدد المشاريع', 'Projects'), 'Projects')"><i class="fas fa-diagram-project"></i> {{ u.projectsCount }}</span>
+                        <span [title]="tr(this.tr('عدد السير الذاتية', 'Resumes'), 'Resumes')"><i class="fas fa-file-invoice"></i> {{ u.cvsCount }}</span>
                       </div>
                     </td>
 
@@ -415,7 +415,7 @@
                           [class.suspended-toggle]="!u.isActive"
                           (click)="toggleUserStatus(u)"
                           [disabled]="actionInProgress() === u.id"
-                          [title]="u.isActive ? 'تعطيل الحساب' : 'إعادة تفعيل الحساب'"
+                          [title]="u.isActive ? tr('تعطيل الحساب', 'Deactivate account') : tr('إعادة تفعيل الحساب', 'Reactivate account')"
                         >
                           <i class="fas" [class.fa-toggle-on]="u.isActive" [class.fa-toggle-off]="!u.isActive"></i>
                         </button>
@@ -426,7 +426,7 @@
                           [class.elevate]="!u.roles.includes('Admin')"
                           (click)="promptChangeRole(u)"
                           [disabled]="actionInProgress() === u.id || u.id === authService.userId()"
-                          [title]="u.roles.includes('Admin') ? 'سحب صلاحية الأدمن' : 'ترقية إلى مسؤول (Admin)'"
+                          [title]="u.roles.includes('Admin') ? this.tr('سحب صلاحية الأدمن', 'Remove admin role') : tr('ترقية إلى مسؤول (Admin)', 'Promote to admin')"
                         >
                           <i class="fas fa-shield-halved"></i>
                         </button>
@@ -436,7 +436,7 @@
                           [routerLink]="['/portfolio', u.id]"
                           target="_blank"
                           class="icon-action"
-                          title="معاينة المحفظة العامة"
+                          [title]="tr(this.tr('معاينة المحفظة العامة', 'Preview public portfolio'), 'Preview public portfolio')"
                         >
                           <i class="fas fa-arrow-up-right-from-square"></i>
                         </a>
@@ -446,7 +446,7 @@
                           class="icon-action danger"
                           (click)="promptDeleteUser(u)"
                           [disabled]="actionInProgress() === u.id || u.id === authService.userId()"
-                          title="حذف الحساب نهائياً"
+                          [title]="tr(this.tr('حذف الحساب نهائياً', 'Delete account permanently'), 'Delete account permanently')"
                         >
                           <i class="fas fa-trash-can"></i>
                         </button>
@@ -458,9 +458,9 @@
                     <td colspan="6" class="empty-state-cell">
                       <div class="empty-layout">
                         <i class="fas fa-user-slash"></i>
-                        <p>لا توجد نتائج مطابقة لبحثك الحالي.</p>
+                        <p>{{ tr(this.tr('لا توجد نتائج مطابقة لبحثك الحالي.', 'No results match your search.'), 'No results match your search.') }}</p>
                         <button class="btn btn-sm btn-secondary" (click)="userSearch.set(''); userRoleFilter.set('all'); userStatusFilter.set('all')">
-                          إعادة تعيين الفلاتر
+                          {{ tr(this.tr('إعادة تعيين الفلاتر', 'Reset filters'), 'Reset filters') }}
                         </button>
                       </div>
                     </td>
@@ -475,11 +475,11 @@
         <section *ngIf="activeTab() === 'projects'" class="tab-pane">
           <div class="pane-header">
             <div>
-              <h1 class="pane-title">مستودعات المشاريع</h1>
-              <p class="pane-subtitle">قائمة منظمة بمستودعات وأعمال المطورين، مع إمكانية البحث باسم المشروع أو صاحب المستودع.</p>
+              <h1 class="pane-title">{{ tr(this.tr('مستودعات المشاريع', 'Project repositories'), 'Project repositories') }}</h1>
+              <p class="pane-subtitle">{{ tr(this.tr('قائمة منظمة بمستودعات وأعمال المطورين، مع إمكانية البحث باسم المشروع أو صاحب المستودع.', 'An organised list of developer repositories and work, searchable by project name or owner.'), 'An organised list of developer repositories and work, searchable by project name or owner.') }}</p>
             </div>
             <div class="pane-actions">
-              <span class="total-tag">الإجمالي: {{ projects().length }} مشروع</span>
+              <span class="total-tag">{{ tr(tr('الإجمالي:', 'Total:'), 'Total:') }} {{ projects().length }} {{ tr(tr('مشروع', 'Project'), 'projects') }}</span>
             </div>
           </div>
 
@@ -489,11 +489,11 @@
               <i class="fas fa-search search-ico"></i>
               <input
                 type="text"
-                placeholder="ابحث باسم المشروع، التقنيات، أو اسم المطور صاحب المستودع..."
+                [placeholder]="tr(this.tr('ابحث باسم المشروع، التقنيات، أو اسم المطور صاحب المستودع...', 'Search by project name, technologies, or developer...'), 'Search by project name, technologies, or developer...')"
                 [ngModel]="projectSearch()"
                 (ngModelChange)="projectSearch.set($event)"
               />
-              <button *ngIf="projectSearch()" class="clear-search-btn" (click)="projectSearch.set('')" title="تفريغ البحث">
+              <button *ngIf="projectSearch()" class="clear-search-btn" (click)="projectSearch.set('')" [title]="tr(this.tr('تفريغ البحث', 'Clear search'), 'Clear search')">
                 <i class="fas fa-times"></i>
               </button>
             </div>
@@ -510,10 +510,10 @@
                   </div>
                   <div class="repo-owner-meta">
                     <div class="owner-title-row">
-                      <h3 class="owner-name">{{ repo.ownerName || 'مطور' }}</h3>
+                      <h3 class="owner-name">{{ repo.ownerName || this.tr('مطور', 'Developer') }}</h3>
                       <span class="repo-count-badge">
                         <i class="fas fa-folder-tree"></i>
-                        {{ repo.projects.length }} {{ repo.projects.length === 1 ? 'مشروع' : 'مشاريع' }}
+                        {{ repo.projects.length }} {{ repo.projects.length === 1 ? tr('مشروع', 'Project') : tr('مشاريع', 'Projects') }}
                       </span>
                     </div>
                     <div class="owner-details-row">
@@ -524,9 +524,9 @@
                 </div>
 
                 <div class="repo-actions">
-                  <a [routerLink]="['/portfolio', repo.userId]" target="_blank" class="btn btn-sm btn-secondary" title="زيارة المحفظة العامة">
+                  <a [routerLink]="['/portfolio', repo.userId]" target="_blank" class="btn btn-sm btn-secondary" [title]="tr(this.tr('زيارة المحفظة العامة', 'Visit public portfolio'), 'Visit public portfolio')">
                     <i class="fas fa-arrow-up-right-from-square"></i>
-                    <span>زيارة المحفظة</span>
+                    <span>{{ tr(this.tr('زيارة المحفظة', 'Visit portfolio'), 'Visit portfolio') }}</span>
                   </a>
                 </div>
               </div>
@@ -537,13 +537,13 @@
                   <div class="card-top">
                     <h4 class="item-title">{{ p.name }}</h4>
 
-                    <button class="icon-action danger" (click)="promptDeleteProject(p)" title="حذف المشروع">
+                    <button class="icon-action danger" (click)="promptDeleteProject(p)" [title]="tr(this.tr('حذف المشروع', 'Delete project'), 'Delete project')">
                       <i class="fas fa-trash-can"></i>
                     </button>
                   </div>
 
                   <div class="card-content">
-                    <p class="item-desc">{{ p.description || 'لا يوجد وصف مضاف لهذا المشروع.' }}</p>
+                    <p class="item-desc">{{ p.description || tr('لا يوجد وصف مضاف لهذا المشروع.', 'No description has been added to this project.') }}</p>
 
                     <div class="stack-tags" *ngIf="p.techStack">
                       <span class="tag" *ngFor="let t of p.techStack.split(',')">{{ t.trim() }}</span>
@@ -554,11 +554,11 @@
                     <span class="meta-date"><i class="fas fa-calendar-alt"></i> {{ p.createdOn | date:'yyyy-MM-dd' }}</span>
 
                     <div class="link-actions">
-                      <a *ngIf="p.link" [href]="p.link" target="_blank" class="link-pill" title="معاينة مباشرة">
-                        <i class="fas fa-arrow-up-right-from-square"></i> معاينة
+                      <a *ngIf="p.link" [href]="p.link" target="_blank" class="link-pill" [title]="tr(this.tr('معاينة مباشرة', 'Live preview'), 'Live preview')">
+                        <i class="fas fa-arrow-up-right-from-square"></i> {{ tr(this.tr('معاينة', 'Preview'), 'Preview') }}
                       </a>
-                      <a *ngIf="p.githubLink" [href]="p.githubLink" target="_blank" class="link-pill" title="المستودع البرمجي">
-                        <i class="fab fa-github"></i> كود المصدر
+                      <a *ngIf="p.githubLink" [href]="p.githubLink" target="_blank" class="link-pill" [title]="tr(this.tr('المستودع البرمجي', 'Repository'), 'Repository')">
+                        <i class="fab fa-github"></i> {{ tr(this.tr('كود المصدر', 'Source code'), 'Source code') }}
                       </a>
                     </div>
                   </div>
@@ -570,9 +570,9 @@
             <div *ngIf="userProjectRepositories().length === 0" class="empty-state-cell span-full">
               <div class="empty-layout">
                 <i class="fas fa-folder-open"></i>
-                <p>لا توجد مستودعات أو مشاريع مطابقة لبحثك.</p>
+                <p>{{ tr(this.tr('لا توجد مستودعات أو مشاريع مطابقة لبحثك.', 'No repositories or projects match your search.'), 'No repositories or projects match your search.') }}</p>
                 <button class="btn btn-sm btn-secondary" (click)="projectSearch.set('')">
-                  إعادة تعيين البحث
+                  {{ tr(this.tr('إعادة تعيين البحث', 'Reset search'), 'Reset search') }}
                 </button>
               </div>
             </div>
@@ -583,11 +583,11 @@
         <section *ngIf="activeTab() === 'messages'" class="tab-pane">
           <div class="pane-header">
             <div>
-              <h1 class="pane-title">رسائل واستفسارات الزوار</h1>
-              <p class="pane-subtitle">مراجعة رسائل التواصل المرسلة إلى أصحاب المحافظ عبر النماذج العامة في المنصة.</p>
+              <h1 class="pane-title">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</h1>
+              <p class="pane-subtitle">{{ tr(this.tr('مراجعة رسائل التواصل المرسلة إلى أصحاب المحافظ عبر النماذج العامة في المنصة.', 'Review messages sent to portfolio owners through the public forms.'), 'Review messages sent to portfolio owners through the public forms.') }}</p>
             </div>
             <div class="pane-actions">
-              <span class="total-tag">الإجمالي: {{ messages().length }} رسالة</span>
+              <span class="total-tag">{{ tr(tr('الإجمالي:', 'Total:'), 'Total:') }} {{ messages().length }} {{ tr(tr('رسالة', 'messages'), 'messages') }}</span>
             </div>
           </div>
 
@@ -596,11 +596,11 @@
               <i class="fas fa-search search-ico"></i>
               <input
                 type="text"
-                placeholder="ابحث بالمرسل، المستقبل، موضوع الرسالة، أو المحتوى..."
+                [placeholder]="tr(this.tr('ابحث بالمرسل، المستقبل، موضوع الرسالة، أو المحتوى...', 'Search by sender, recipient, subject, or content...'), 'Search by sender, recipient, subject, or content...')"
                 [ngModel]="messageSearch()"
                 (ngModelChange)="messageSearch.set($event)"
               />
-              <button *ngIf="messageSearch()" class="clear-search-btn" (click)="messageSearch.set('')" title="تفريغ البحث">
+              <button *ngIf="messageSearch()" class="clear-search-btn" (click)="messageSearch.set('')" [title]="tr(this.tr('تفريغ البحث', 'Clear search'), 'Clear search')">
                 <i class="fas fa-times"></i>
               </button>
             </div>
@@ -611,11 +611,11 @@
               <table class="saas-table">
                 <thead>
                   <tr>
-                    <th>المرسل</th>
-                    <th>المحفظة المستقبلة</th>
-                    <th>موضوع الرسالة</th>
-                    <th>تاريخ الإرسال</th>
-                    <th>الإجراءات</th>
+                    <th>{{ tr(this.tr('المرسل', 'Sender'), 'Sender') }}</th>
+                    <th>{{ tr(this.tr('المحفظة المستقبلة', 'Recipient portfolio'), 'Recipient portfolio') }}</th>
+                    <th>{{ tr(this.tr('موضوع الرسالة', 'Subject'), 'Subject') }}</th>
+                    <th>{{ tr(this.tr('تاريخ الإرسال', 'Sent on'), 'Sent on') }}</th>
+                    <th>{{ tr(this.tr('الإجراءات', 'Actions'), 'Actions') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -628,7 +628,7 @@
                     </td>
                     <td>
                       <span class="recipient-tag">
-                        <i class="fas fa-user-circle"></i> {{ m.recipientName || 'محفظة عامة' }}
+                        <i class="fas fa-user-circle"></i> {{ m.recipientName || tr('محفظة عامة', 'Public portfolio') }}
                       </span>
                     </td>
                     <td>
@@ -639,10 +639,10 @@
                     </td>
                     <td>
                       <div class="actions-row">
-                        <button class="icon-action" (click)="viewMessage(m)" title="عرض تفاصيل الرسالة">
+                        <button class="icon-action" (click)="viewMessage(m)" [title]="tr(this.tr('عرض تفاصيل الرسالة', 'View message details'), 'View message details')">
                           <i class="fas fa-eye"></i>
                         </button>
-                        <button class="icon-action danger" (click)="promptDeleteMessage(m)" title="حذف الرسالة">
+                        <button class="icon-action danger" (click)="promptDeleteMessage(m)" [title]="tr(this.tr('حذف الرسالة', 'Delete message'), 'Delete message')">
                           <i class="fas fa-trash-can"></i>
                         </button>
                       </div>
@@ -653,7 +653,7 @@
                     <td colspan="5" class="empty-state-cell">
                       <div class="empty-layout">
                         <i class="fas fa-envelope-open-text"></i>
-                        <p>لا توجد رسائل واردة حتى الآن.</p>
+                        <p>{{ tr(this.tr('لا توجد رسائل واردة حتى الآن.', 'No messages yet.'), 'No messages yet.') }}</p>
                       </div>
                     </td>
                   </tr>
@@ -667,8 +667,8 @@
         <section *ngIf="activeTab() === 'settings'" class="tab-pane">
           <div class="pane-header">
             <div>
-              <h1 class="pane-title">سياسات الأمان والتسجيل</h1>
-              <p class="pane-subtitle">تحديد طريقة التحقق من هوية المستخدمين الجدد وهوية البريد الإلكتروني الافتراضية للمنصة.</p>
+              <h1 class="pane-title">{{ tr(this.tr('سياسات الأمان والتسجيل', 'Security and sign-up policy'), 'Security and sign-up policy') }}</h1>
+              <p class="pane-subtitle">{{ tr(this.tr('تحديد طريقة التحقق من هوية المستخدمين الجدد وهوية البريد الإلكتروني الافتراضية للمنصة.', 'Choose how new users and the default sender email are verified.'), 'Choose how new users and the default sender email are verified.') }}</p>
             </div>
           </div>
 
@@ -678,8 +678,8 @@
               <div class="config-head">
                 <i class="fas fa-door-open"></i>
                 <div>
-                  <h3>فتح باب التسجيل العام</h3>
-                  <p>عند إغلاقه يتوقف إنشاء الحسابات الجديدة تمامًا، ويظل تسجيل الدخول للحسابات الحالية متاحًا.</p>
+                  <h3>{{ tr(this.tr('فتح باب التسجيل العام', 'Open public sign-up'), 'Open public sign-up') }}</h3>
+                  <p>{{ tr(this.tr('عند إغلاقه يتوقف إنشاء الحسابات الجديدة تمامًا، ويظل تسجيل الدخول للحسابات الحالية متاحًا.', 'When it is closed no new accounts can be created, and existing accounts can still sign in.'), 'When it is closed no new accounts can be created, and existing accounts can still sign in.') }}</p>
                 </div>
               </div>
 
@@ -693,11 +693,11 @@
                   <i class="fas" [class.fa-lock-open]="allowRegistration()" [class.fa-lock]="!allowRegistration()"></i>
                 </div>
                 <div class="strategy-info">
-                  <span class="strategy-title">{{ allowRegistration() ? 'التسجيل مفتوح' : 'التسجيل مغلق' }}</span>
+                  <span class="strategy-title">{{ allowRegistration() ? tr('التسجيل مفتوح', 'Sign-up open') : tr('التسجيل مغلق', 'Sign-up closed') }}</span>
                   <span class="strategy-desc">
                     {{ allowRegistration()
-                        ? 'أي زائر يستطيع إنشاء حساب جديد الآن.'
-                        : 'صفحة التسجيل تعرض رسالة أن التسجيل مغلق، والـ API يرفض أي طلب تسجيل جديد.' }}
+                        ? tr('أي زائر يستطيع إنشاء حساب جديد الآن.', 'Any visitor can create a new account right now.')
+                        : tr('صفحة التسجيل تعرض رسالة أن التسجيل مغلق، والـ API يرفض أي طلب تسجيل جديد.', 'The sign-up page shows that sign-up is closed, and the API rejects any new sign-up request.') }}
                   </span>
                 </div>
                 <div class="strategy-check"><i class="fas fa-check"></i></div>
@@ -709,8 +709,8 @@
               <div class="config-head">
                 <i class="fas fa-shield-alt"></i>
                 <div>
-                  <h3>طريقة التحقق من الحسابات الجديدة</h3>
-                  <p>تحدد الخطوة الإلزامية التي يمر بها أي مطور يسجل حساباً جديداً قبل تفعيل حسابه.</p>
+                  <h3>{{ tr(this.tr('طريقة التحقق من الحسابات الجديدة', 'New account verification'), 'New account verification') }}</h3>
+                  <p>{{ tr(this.tr('تحدد الخطوة الإلزامية التي يمر بها أي مطور يسجل حساباً جديداً قبل تفعيل حسابه.', 'Sets the step every new developer must complete before the account is activated.'), 'Sets the step every new developer must complete before the account is activated.') }}</p>
                 </div>
               </div>
 
@@ -727,8 +727,8 @@
                     <i class="fas fa-envelope"></i>
                   </div>
                   <div class="strategy-info">
-                    <span class="strategy-title">رابط تفعيل عبر البريد الإلكتروني (Email Link)</span>
-                    <span class="strategy-desc">إرسال رابط آمن يحتوي رمز تأكيد إلى بريد المستخدم المسجل للنقر والتفعيل الفوري.</span>
+                    <span class="strategy-title">{{ tr(this.tr('رابط تفعيل عبر البريد الإلكتروني (Email Link)', 'Email activation link'), 'Email activation link') }}</span>
+                    <span class="strategy-desc">{{ tr(this.tr('إرسال رابط آمن يحتوي رمز تأكيد إلى بريد المستخدم المسجل للنقر والتفعيل الفوري.', 'Sends a secure link with a confirmation code to the registered email for instant activation.'), 'Sends a secure link with a confirmation code to the registered email for instant activation.') }}</span>
                   </div>
                   <div class="strategy-check"><i class="fas fa-check"></i></div>
                 </label>
@@ -741,13 +741,13 @@
               <div class="config-head">
                 <i class="fas fa-paper-plane"></i>
                 <div>
-                  <h3>البريد الإلكتروني الافتراضي للمرسل (FROM)</h3>
-                  <p>عنوان البريد الإلكتروني الذي تظهر منه رسائل وتأكيدات التسجيل واستعادة كلمة المرور.</p>
+                  <h3>{{ tr(this.tr('البريد الإلكتروني الافتراضي للمرسل (FROM)', 'Default sender email (FROM)'), 'Default sender email (FROM)') }}</h3>
+                  <p>{{ tr(this.tr('عنوان البريد الإلكتروني الذي تظهر منه رسائل وتأكيدات التسجيل واستعادة كلمة المرور.', 'The address that sign-up and password reset emails are sent from.'), 'The address that sign-up and password reset emails are sent from.') }}</p>
                 </div>
               </div>
 
               <div class="field-control">
-                <label>عنوان المرسل الافتراضي</label>
+                <label>{{ tr(this.tr('عنوان المرسل الافتراضي', 'Default sender address'), 'Default sender address') }}</label>
                 <div class="input-with-icon">
                   <i class="fas fa-at"></i>
                   <input
@@ -757,7 +757,7 @@
                     (ngModelChange)="defaultEmail.set($event)"
                   />
                 </div>
-                <span class="field-help">اتركه فارغاً لاستخدام البريد الافتراضي المكوّن في خادم الاستضافة (appsettings.json).</span>
+                <span class="field-help">{{ tr(this.tr('اتركه فارغاً لاستخدام البريد الافتراضي المكوّن في خادم الاستضافة (appsettings.json).', 'Leave it empty to use the address configured on the hosting server (appsettings.json).'), 'Leave it empty to use the address configured on the hosting server (appsettings.json).') }}</span>
               </div>
             </div>
 
@@ -769,7 +769,7 @@
                 [disabled]="savingSettings()"
               >
                 <i class="fas" [class.fa-check]="!savingSettings()" [class.fa-spinner]="savingSettings()" [class.fa-spin]="savingSettings()"></i>
-                <span>{{ savingSettings() ? 'جاري الحفظ...' : 'حفظ إعدادات الأمان' }}</span>
+                <span>{{ savingSettings() ? tr('جاري الحفظ...', 'Saving...') : tr('حفظ إعدادات الأمان', 'Save security settings') }}</span>
               </button>
             </div>
           </div>
@@ -792,9 +792,9 @@
         </div>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-secondary" (click)="closeModal()">إلغاء</button>
+        <button class="btn btn-secondary" (click)="closeModal()">{{ tr(this.tr('إلغاء', 'Cancel'), 'Cancel') }}</button>
         <button class="btn" [class.btn-danger]="modalDanger()" [class.btn-primary]="!modalDanger()" (click)="confirmModalAction()">
-          تأكيد
+          {{ tr(this.tr('تأكيد', 'Confirm'), 'Confirm') }}
         </button>
       </div>
     </div>
@@ -806,26 +806,26 @@
       <div class="modal-top">
         <div class="modal-ico"><i class="fas fa-envelope-open"></i></div>
         <div>
-          <h3>تفاصيل الرسالة</h3>
-          <p>بيانات رسالة التواصل الواردة</p>
+          <h3>{{ tr(this.tr('تفاصيل الرسالة', 'Message details'), 'Message details') }}</h3>
+          <p>{{ tr(this.tr('بيانات رسالة التواصل الواردة', 'Incoming message details'), 'Incoming message details') }}</p>
         </div>
       </div>
       <div class="modal-body" *ngIf="selectedMessage() as msg">
         <div class="inspect-grid">
           <div class="inspect-field">
-            <span class="lbl">من:</span>
+            <span class="lbl">{{ tr(this.tr('من:', 'From:'), 'From:') }}</span>
             <span class="val">{{ msg.name }} ({{ msg.email }})</span>
           </div>
           <div class="inspect-field">
-            <span class="lbl">المستقبل:</span>
-            <span class="val">{{ msg.recipientName || 'المنصة العامة' }}</span>
+            <span class="lbl">{{ tr(this.tr('المستقبل:', 'To:'), 'To:') }}</span>
+            <span class="val">{{ msg.recipientName || tr('المنصة العامة', 'The public platform') }}</span>
           </div>
           <div class="inspect-field full">
-            <span class="lbl">الموضوع:</span>
+            <span class="lbl">{{ tr(this.tr('الموضوع:', 'Subject:'), 'Subject:') }}</span>
             <span class="val font-semibold">{{ msg.subject }}</span>
           </div>
           <div class="inspect-field full">
-            <span class="lbl">التاريخ:</span>
+            <span class="lbl">{{ tr(this.tr('التاريخ:', 'Date:'), 'Date:') }}</span>
             <span class="val text-muted">{{ msg.createdOn | date:'yyyy-MM-dd HH:mm' }}</span>
           </div>
         </div>
@@ -835,9 +835,9 @@
       </div>
       <div class="modal-actions">
         <button class="btn btn-danger" (click)="promptDeleteMessage(selectedMessage()!)">
-          <i class="fas fa-trash-can"></i> حذف الرسالة
+          <i class="fas fa-trash-can"></i> {{ tr(this.tr('حذف الرسالة', 'Delete message'), 'Delete message') }}
         </button>
-        <button class="btn btn-secondary" (click)="closeMessageModal()">إغلاق</button>
+        <button class="btn btn-secondary" (click)="closeMessageModal()">{{ tr(this.tr('إغلاق', 'Close'), 'Close') }}</button>
       </div>
     </div>
   </div>

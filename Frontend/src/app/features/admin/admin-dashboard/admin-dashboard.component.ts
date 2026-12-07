@@ -6,6 +6,7 @@ import { AdminService, AdminStats, AdminUser, AdminProject, AdminMessage } from 
 import { SiteSettingsService, VerificationMethod } from '../../../core/services/site-settings.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { LanguageService } from '../../../core/services/language.service';
 
 export type AdminTab = 'overview' | 'users' | 'projects' | 'messages' | 'settings';
 
@@ -25,6 +26,10 @@ export interface UserProjectRepository {
   styleUrl: './admin-dashboard.component.scss'
 })
 export class AdminDashboardComponent implements OnInit {
+  private readonly langSvc = inject(LanguageService);
+  /** Arabic text or its English twin, following the interface language. */
+  readonly tr = (ar: string, en: string) => this.langSvc.pick(ar, en);
+
   private readonly adminService = inject(AdminService);
   private readonly siteSettingsService = inject(SiteSettingsService);
   readonly authService = inject(AuthService);
@@ -116,7 +121,7 @@ export class AdminDashboardComponent implements OnInit {
 
     for (const u of usersList) {
       map.set(u.id, {
-        ownerName: u.userName || 'مطور',
+        ownerName: u.userName || this.tr('مطور', 'Developer'),
         ownerEmail: u.email || '',
         userTitle: u.title || null,
         projects: []
@@ -126,7 +131,7 @@ export class AdminDashboardComponent implements OnInit {
     for (const p of projectsList) {
       if (!map.has(p.userId)) {
         map.set(p.userId, {
-          ownerName: p.ownerName || 'مطور',
+          ownerName: p.ownerName || this.tr('مطور', 'Developer'),
           ownerEmail: p.ownerEmail || '',
           userTitle: null,
           projects: []
@@ -212,7 +217,7 @@ export class AdminDashboardComponent implements OnInit {
     this.loading.set(true);
     this.adminService.getStats().subscribe({
       next: (s) => this.stats.set(s),
-      error: () => this.toast.error('تعذر تحميل إحصائيات النظام')
+      error: () => this.toast.error(this.tr('تعذر تحميل إحصائيات النظام', 'Could not load the system statistics'))
     });
 
     this.adminService.getUsers().subscribe({
@@ -221,7 +226,7 @@ export class AdminDashboardComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.toast.error('تعذر تحميل قائمة المستخدمين');
+        this.toast.error(this.tr('تعذر تحميل قائمة المستخدمين', 'Could not load the user list'));
         this.loading.set(false);
       }
     });
@@ -275,12 +280,12 @@ export class AdminDashboardComponent implements OnInit {
     this.adminService.toggleUserStatus(user.id).subscribe({
       next: () => {
         user.isActive = !user.isActive;
-        this.toast.success(`تم ${user.isActive ? 'تفعيل' : 'تعطيل'} حساب ${user.userName || user.email}`);
+        this.toast.success(this.tr(`تم ${user.isActive ? 'تفعيل' : 'تعطيل'} حساب ${user.userName || user.email}`, `${user.isActive ? 'Activated' : 'Deactivated'} the account of ${user.userName || user.email}`));
         this.actionInProgress.set(null);
         this.refreshStats();
       },
       error: (err) => {
-        this.toast.error(err?.error?.message || 'فشل تعديل حالة الحساب');
+        this.toast.error(err?.error?.message || this.tr('فشل تعديل حالة الحساب', 'Could not change the account status'));
         this.actionInProgress.set(null);
       }
     });
@@ -289,11 +294,11 @@ export class AdminDashboardComponent implements OnInit {
   promptChangeRole(user: AdminUser): void {
     const isAdmin = user.roles.includes('Admin');
     const newRole = isAdmin ? 'User' : 'Admin';
-    const actionLabel = isAdmin ? 'سحب صلاحية الأدمن' : 'ترقية إلى أدمن';
+    const actionLabel = isAdmin ? this.tr('سحب صلاحية الأدمن', 'Remove admin role') : this.tr('ترقية إلى أدمن', 'Promote to admin');
 
     this.openModal(
-      `تأكيد ${actionLabel}`,
-      `هل أنت متأكد من ${actionLabel} للمستخدم "${user.userName || user.email}"؟`,
+      this.tr(`تأكيد ${actionLabel}`, `Confirm ${actionLabel}`),
+      this.tr(`هل أنت متأكد من ${actionLabel} للمستخدم "${user.userName || user.email}"؟`, `Are you sure you want to ${actionLabel} for the user "${user.userName || user.email}"?`),
       !isAdmin ? false : true,
       () => {
         this.actionInProgress.set(user.id);
@@ -304,11 +309,11 @@ export class AdminDashboardComponent implements OnInit {
             } else {
               user.roles = user.roles.filter(r => r !== 'Admin');
             }
-            this.toast.success(`تم تغيير صلاحية ${user.userName || user.email} بنجاح`);
+            this.toast.success(this.tr(`تم تغيير صلاحية ${user.userName || user.email} بنجاح`, `Role updated for ${user.userName || user.email}`));
             this.actionInProgress.set(null);
           },
           error: (err) => {
-            this.toast.error(err?.error?.message || 'فشل تحديث الصلاحية');
+            this.toast.error(err?.error?.message || this.tr('فشل تحديث الصلاحية', 'Could not update the role'));
             this.actionInProgress.set(null);
           }
         });
@@ -318,25 +323,25 @@ export class AdminDashboardComponent implements OnInit {
 
   promptDeleteUser(user: AdminUser): void {
     if (user.id === this.authService.userId()) {
-      this.toast.warning('لا يمكنك حذف حساب الأدمن الخاص بك.');
+      this.toast.warning(this.tr('لا يمكنك حذف حساب الأدمن الخاص بك.', 'You cannot delete your own admin account.'));
       return;
     }
 
     this.openModal(
-      'حذف المستخدم نهائياً',
-      `تحذير: سيتم حذف المستخدم "${user.userName || user.email}" وجميع بياناته ومحفظته وماريعه وسيرته الذاتية بشكل نهائي ولا يمكن التراجع.`,
+      this.tr('حذف المستخدم نهائياً', 'Delete user permanently'),
+      this.tr(`تحذير: سيتم حذف المستخدم "${user.userName || user.email}" وجميع بياناته ومحفظته وماريعه وسيرته الذاتية بشكل نهائي ولا يمكن التراجع.`, `Warning: the user "${user.userName || user.email}" and all their data, portfolio, projects and resume will be deleted permanently. This cannot be undone.`),
       true,
       () => {
         this.actionInProgress.set(user.id);
         this.adminService.deleteUser(user.id).subscribe({
           next: () => {
             this.users.update(list => list.filter(u => u.id !== user.id));
-            this.toast.success('تم حذف المستخدم وجميع بياناته بنجاح');
+            this.toast.success(this.tr('تم حذف المستخدم وجميع بياناته بنجاح', 'User and all their data deleted.'));
             this.actionInProgress.set(null);
             this.refreshStats();
           },
           error: (err) => {
-            this.toast.error(err?.error?.message || 'فشل حذف المستخدم');
+            this.toast.error(err?.error?.message || this.tr('فشل حذف المستخدم', 'Could not delete the user'));
             this.actionInProgress.set(null);
           }
         });
@@ -348,17 +353,17 @@ export class AdminDashboardComponent implements OnInit {
 
   promptDeleteProject(project: AdminProject): void {
     this.openModal(
-      'حذف المشروع',
-      `هل أنت متأكد من حذف المشروع "${project.name}" الخاص بـ "${project.ownerName || 'المستخدم'}"؟`,
+      this.tr('حذف المشروع', 'Delete project'),
+      this.tr(`هل أنت متأكد من حذف المشروع "${project.name}" الخاص بـ "${project.ownerName || this.tr('المستخدم', 'User')}"؟`, `Delete the project "${project.name}" owned by "${project.ownerName || 'User'}"?`),
       true,
       () => {
         this.adminService.deleteProject(project.id).subscribe({
           next: () => {
             this.projects.update(list => list.filter(p => p.id !== project.id));
-            this.toast.success('تم حذف المشروع بنجاح');
+            this.toast.success(this.tr('تم حذف المشروع بنجاح', 'Project deleted.'));
             this.refreshStats();
           },
-          error: () => this.toast.error('فشل حذف المشروع')
+          error: () => this.toast.error(this.tr('فشل حذف المشروع', 'Could not delete the project'))
         });
       }
     );
@@ -376,8 +381,8 @@ export class AdminDashboardComponent implements OnInit {
 
   promptDeleteMessage(msg: AdminMessage): void {
     this.openModal(
-      'حذف الرسالة',
-      `هل أنت متأكد من حذف الرسالة المرسلة من "${msg.name}"؟`,
+      this.tr('حذف الرسالة', 'Delete message'),
+      this.tr(`هل أنت متأكد من حذف الرسالة المرسلة من "${msg.name}"؟`, `Delete the message from "${msg.name}"?`),
       true,
       () => {
         this.adminService.deleteMessage(msg.id).subscribe({
@@ -386,10 +391,10 @@ export class AdminDashboardComponent implements OnInit {
             if (this.selectedMessage()?.id === msg.id) {
               this.selectedMessage.set(null);
             }
-            this.toast.success('تم حذف الرسالة بنجاح');
+            this.toast.success(this.tr('تم حذف الرسالة بنجاح', 'Message deleted.'));
             this.refreshStats();
           },
-          error: () => this.toast.error('فشل حذف الرسالة')
+          error: () => this.toast.error(this.tr('فشل حذف الرسالة', 'Could not delete the message'))
         });
       }
     );
@@ -405,11 +410,11 @@ export class AdminDashboardComponent implements OnInit {
       allowRegistration: this.allowRegistration()
     }).subscribe({
       next: () => {
-        this.toast.success('تم حفظ إعدادات النظام بنجاح');
+        this.toast.success(this.tr('تم حفظ إعدادات النظام بنجاح', 'System settings saved.'));
         this.savingSettings.set(false);
       },
       error: () => {
-        this.toast.error('فشل حفظ الإعدادات');
+        this.toast.error(this.tr('فشل حفظ الإعدادات', 'Could not save the settings'));
         this.savingSettings.set(false);
       }
     });
