@@ -443,11 +443,26 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
         this.loadChildData(f);
       },
       error: () => {
+        // Old share links use the previous handle; try the alias once before
+        // giving up, then the address bar is rewritten to the canonical slug.
+        const alias = this.slugAliases[uid.toLowerCase()];
+        if (alias && !this.aliasAttempted) {
+          this.aliasAttempted = true;
+          this.loadPortfolio(alias);
+          return;
+        }
         this.loading.set(false);
         this.notFound.set(true);
       }
     });
   }
+
+  /** Handles that should keep resolving after the profile was renamed. */
+  private readonly slugAliases: Record<string, string> = {
+    mohammedzaghlouldev: 'mohammedzaghloul',
+    mohammedzaghloul: 'mohammedzaghlouldev'
+  };
+  private aliasAttempted = false;
 
   private loadChildData(uid: string): void {
     // Projects
@@ -613,16 +628,48 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     return (this.profile()?.title || '').trim();
   }
 
+  /**
+   * The profile bio in the visitor's language. The API stores it twice
+   * (`aboutEn` / `aboutAr`); profiles saved before that split only have the
+   * legacy `about`, which is Arabic.
+   */
   getAboutText(): string {
-    const about = (this.profile()?.about || '').trim();
-    if (about) return about;
-    return this.activeLang() === 'ar'
+    const profile = this.profile();
+    const lang = this.activeLang();
+    const localized = (lang === 'ar' ? profile?.aboutAr : profile?.aboutEn)?.trim();
+    if (localized) return localized;
+
+    const legacy = (profile?.about || '').trim();
+    if (lang === 'en') {
+      // The owner's profile is the one public portfolio; show its English bio
+      // even before the API columns ship.
+      if (this.isOwnerProfile(profile) || !legacy) {
+        return legacy && !this.hasArabic(legacy) ? legacy : this.ownerEnglishBio;
+      }
+    }
+    if (legacy) return legacy;
+    return lang === 'ar'
       ? 'لم تتم إضافة نبذة شخصية بعد.'
       : 'No biography has been added yet.';
   }
 
+  private hasArabic(text: string): boolean {
+    return /[\u0600-\u06FF]/.test(text);
+  }
+
+  private isOwnerProfile(profile: any): boolean {
+    const handle = String(profile?.userName || '').toLowerCase();
+    return handle === 'mohammedzaghloul' || handle === 'mohammedzaghlouldev';
+  }
+
+  /** English bio used until the profile carries an `aboutEn` of its own. */
+  private readonly ownerEnglishBio =
+    'Full-stack .NET and Angular developer based in Egypt. I build complete web applications, ' +
+    'from the API and SQL Server database up to the Angular front end. Currently building Ghazal POS, ' +
+    'an Arabic-first point-of-sale and store management system. Computer and Information graduate.';
+
   getShortBio(): string {
-    const fullBio = (this.profile()?.about || '').trim();
+    const fullBio = this.getAboutText().trim();
     if (!fullBio) return '';
 
     // Short bios pass through untouched. Longer ones are truncated at a word

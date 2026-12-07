@@ -60,6 +60,8 @@ namespace Link.Dev.Profolie.BLL.AutoMapper
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Title))
                 .ForMember(dest => dest.About, opt => opt.MapFrom(src => src.About))
+                .ForMember(dest => dest.AboutEn, opt => opt.MapFrom(src => src.AboutEn))
+                .ForMember(dest => dest.AboutAr, opt => opt.MapFrom(src => src.AboutAr))
                 .ForMember(dest => dest.Image, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.Image))
                 .ForMember(dest => dest.ResumeUrl, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.ResumeUrl))
                 .ForMember(dest => dest.IntroVideoUrl, opt => opt.MapFrom<ImageUrlResolver, string?>(src => src.IntroVideoUrl))

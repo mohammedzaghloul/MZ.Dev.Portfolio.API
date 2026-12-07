@@ -78,6 +78,14 @@ namespace Link.Dev.Profolie.BLL.Services
                 }
             }
 
+            if (user == null)
+            {
+                // Handles that were renamed keep resolving, so share links that
+                // were sent out earlier still open the profile.
+                if (SlugAliases.TryGetValue(identifier.Trim(), out var alias))
+                    user = await _userManager.FindByNameAsync(alias);
+            }
+
             if (user == null || !user.IsActive)
                 throw new NotFoundException($"Profile '{identifier}' was not found.");
 
@@ -114,6 +122,8 @@ namespace Link.Dev.Profolie.BLL.Services
             if (!string.IsNullOrWhiteSpace(dto.UserName))  user.UserName = dto.UserName;
             if (dto.Title != null)                         user.Title    = dto.Title;
             if (dto.About != null)                         user.About    = dto.About;
+            if (dto.AboutEn != null)                       user.AboutEn  = dto.AboutEn;
+            if (dto.AboutAr != null)                       user.AboutAr  = dto.AboutAr;
             if (!string.IsNullOrWhiteSpace(dto.Template)) user.Template = dto.Template;
             if (dto.IsActive.HasValue)                 user.IsActive = dto.IsActive.Value;
 
@@ -211,6 +221,14 @@ namespace Link.Dev.Profolie.BLL.Services
             await _userManager.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(setters => setters.SetProperty(u => u.Views, u => u.Views + 1));
             user.Views++;
         }
+
+        /// <summary>Previous profile handles mapped to the current one.</summary>
+        private static readonly Dictionary<string, string> SlugAliases =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                ["mohammedzaghlouldev"] = "mohammedzaghloul",
+                ["mohammedzaghloul"] = "mohammedzaghlouldev"
+            };
 
         private static string NormalizeProfileSlug(string? value)
         {
