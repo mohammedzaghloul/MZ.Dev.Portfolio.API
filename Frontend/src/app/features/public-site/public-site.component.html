@@ -65,15 +65,16 @@
         </div>
 
         <dl class="hero-stats">
-          <div>
+          <!-- A counter at zero reads as "nothing here"; hide it until it has a number. -->
+          <div *ngIf="liveProjects().length">
             <dt>{{ t().statProjects }}</dt>
             <dd>{{ liveProjects().length }}</dd>
           </div>
-          <div>
+          <div *ngIf="services().length">
             <dt>{{ t().statServices }}</dt>
             <dd>{{ services().length }}</dd>
           </div>
-          <div>
+          <div *ngIf="articles().length">
             <dt>{{ t().statArticles }}</dt>
             <dd>{{ articles().length }}</dd>
           </div>
