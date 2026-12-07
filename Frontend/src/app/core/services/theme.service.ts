@@ -77,45 +77,29 @@ export class ThemeService {
     '1': 'developer',
     '2': 'designer',
     '3': 'video',
-    '4': 'photographer',
     '5': 'writer',
-    '6': 'consultant',
-    '7': 'product',
-    '8': 'creative',
   };
 
   /** Persona labels, descriptions, and icons shown in the appearance editor. */
   readonly themeLabels: { [key: string]: string } = {
     '1': 'Developer',
-    '2': 'Designer',
-    '3': 'Video Editor',
-    '4': 'Photographer',
-    '5': 'Writer',
-    '6': 'Consultant',
-    '7': 'Product Builder',
-    '8': 'Creative / Other',
+    '2': 'Editorial',
+    '3': 'Studio',
+    '5': 'Minimal',
   };
 
   readonly themeDescriptions: { [key: string]: string } = {
-    '1': 'Deep navy surfaces with bright electric-blue accents.',
-    '2': 'Expressive color, soft surfaces, and editorial spacing.',
-    '3': 'Cinematic contrast with bold, wide project cards.',
-    '4': 'Gallery-led composition with warm studio tones.',
-    '5': 'Quiet typography and a focused reading rhythm.',
-    '6': 'Structured, confident, and easy to scan.',
-    '7': 'Modern product visuals with energetic accents.',
-    '8': 'A flexible, colorful starting point for any craft.',
+    '1': 'Deep navy surfaces, electric accent, tight geometry.',
+    '2': 'Serif headings, warm neutrals, quiet surfaces.',
+    '3': 'Near-black, monochrome, oversized frames.',
+    '5': 'Light paper, ink text, hairline borders.',
   };
 
   readonly themeIcons: { [key: string]: string } = {
     '1': 'fas fa-code',
     '2': 'fas fa-pen-nib',
     '3': 'fas fa-film',
-    '4': 'fas fa-camera',
     '5': 'fas fa-feather-pointed',
-    '6': 'fas fa-briefcase',
-    '7': 'fas fa-cubes',
-    '8': 'fas fa-wand-magic-sparkles',
   };
 
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {
