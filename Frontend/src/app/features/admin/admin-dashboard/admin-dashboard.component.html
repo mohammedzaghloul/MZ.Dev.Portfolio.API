@@ -17,23 +17,13 @@
       </button>
     </div>
 
-    <div class="sidebar-status-wrap">
-      <div class="status-indicator-pill">
-        <span class="status-pulse-dot"></span>
-        <span class="status-text">{{ tr(this.tr('النظام متصل ونشط', 'System online'), 'System online') }}</span>
-      </div>
-    </div>
-
     <!-- Navigation Menu -->
     <nav class="sidebar-menu">
-      <div class="menu-group-label">{{ tr(this.tr('لوحة القيادة والمتابعة', 'Control and tracking'), 'Control and tracking') }}</div>
 
       <button class="menu-item" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">
         <span class="item-icon"><i class="fas fa-chart-pie"></i></span>
         <span class="item-label">{{ tr(this.tr('نظرة عامة', 'Overview'), 'Overview') }}</span>
       </button>
-
-      <div class="menu-group-label">{{ tr(this.tr('إدارة المنصة والبيانات', 'Platform and data management'), 'Platform and data management') }}</div>
 
       <button class="menu-item" [class.active]="activeTab() === 'users'" (click)="setTab('users')">
         <span class="item-icon"><i class="fas fa-users"></i></span>
@@ -52,8 +42,6 @@
         <span class="item-label">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</span>
         <span class="item-badge" *ngIf="messages().length">{{ messages().length }}</span>
       </button>
-
-      <div class="menu-group-label">{{ tr(this.tr('النظام والحماية', 'System and security'), 'System and security') }}</div>
 
       <button class="menu-item" [class.active]="activeTab() === 'settings'" (click)="setTab('settings')">
         <span class="item-icon"><i class="fas fa-shield-alt"></i></span>
@@ -95,8 +83,6 @@
           <i class="fas fa-bars"></i>
         </button>
         <div class="breadcrumb-trail">
-          <span class="breadcrumb-root">{{ tr(this.tr('لوحة الإدارة', 'Admin panel'), 'Admin panel') }}</span>
-          <i class="fas fa-chevron-left breadcrumb-separator" aria-hidden="true"></i>
           <span class="breadcrumb-current">
             <ng-container [ngSwitch]="activeTab()">
               <span *ngSwitchCase="'overview'">{{ tr(this.tr('نظرة عامة على النظام', 'System overview'), 'System overview') }}</span>
@@ -112,7 +98,7 @@
       <div class="topbar-right">
         <button class="btn btn-sm btn-secondary" (click)="loadData()" [title]="tr(this.tr('تحديث البيانات', 'Refresh data'), 'Refresh data')">
           <i class="fas fa-arrows-rotate"></i>
-          <span>{{ tr(this.tr('تحديث فوري', 'Live updates'), 'Live updates') }}</span>
+          <span>{{ tr(this.tr('تحديث البيانات', 'Refresh'), 'Refresh') }}</span>
         </button>
       </div>
     </header>
@@ -141,91 +127,70 @@
 
           <!-- Metric Cards Grid (Full width) -->
           <div class="metrics-grid">
-            <div class="metric-card">
+            <div class="metric-card" *ngIf="(stats()?.totalUsers ?? users().length) > 0">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('إجمالي الحسابات', 'Total accounts'), 'Total accounts') }}</span>
                 <div class="metric-badge primary">
                   <i class="fas fa-users"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ (stats()?.totalUsers ?? users().length) || '—' }}</div>
+              <div class="metric-value">{{ stats()?.totalUsers ?? users().length }}</div>
               <div class="metric-foot">
                 <span class="status-indicator success">{{ stats()?.activeUsers ?? 0 }} {{ tr(tr('نشط', 'active'), 'active') }}</span>
                 <span class="status-indicator muted">· {{ stats()?.inactiveUsers ?? 0 }} {{ tr(tr('معطل', 'Disabled'), 'disabled') }}</span>
               </div>
             </div>
 
-            <div class="metric-card">
+            <div class="metric-card" *ngIf="(stats()?.activeUsers ?? 0) > 0">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('المحافظ المفعلة', 'Active portfolios'), 'Active portfolios') }}</span>
                 <div class="metric-badge success">
                   <i class="fas fa-globe"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ (stats()?.activeUsers ?? 0) || '—' }}</div>
+              <div class="metric-value">{{ stats()?.activeUsers ?? 0 }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('محافظ عامة معروضة للزوار', 'Public portfolios shown to visitors'), 'Public portfolios shown to visitors') }}</span>
               </div>
             </div>
 
-            <div class="metric-card">
+            <div class="metric-card" *ngIf="(stats()?.totalProjects ?? projects().length) > 0">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('المشاريع المنشورة', 'Published projects'), 'Published projects') }}</span>
                 <div class="metric-badge info">
                   <i class="fas fa-diagram-project"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ (stats()?.totalProjects ?? projects().length) || '—' }}</div>
+              <div class="metric-value">{{ stats()?.totalProjects ?? projects().length }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('أعمال ومشاريع مسجلة', 'Registered work and projects'), 'Registered work and projects') }}</span>
               </div>
             </div>
 
-            <div class="metric-card">
+            <div class="metric-card" *ngIf="(stats()?.totalCvs ?? 0) > 0">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('السير الذاتية (CV)', 'Resumes (CV)'), 'Resumes (CV)') }}</span>
                 <div class="metric-badge amber">
                   <i class="fas fa-file-invoice"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ (stats()?.totalCvs ?? 0) || '—' }}</div>
+              <div class="metric-value">{{ stats()?.totalCvs ?? 0 }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('ملفات سيرة ذاتية جاهزة', 'Ready-made resume files'), 'Ready-made resume files') }}</span>
               </div>
             </div>
 
-            <div class="metric-card">
+            <div class="metric-card" *ngIf="(stats()?.totalMessages ?? messages().length) > 0">
               <div class="metric-head">
                 <span class="metric-label">{{ tr(this.tr('رسائل واستفسارات الزوار', 'Visitor messages and questions'), 'Visitor messages and questions') }}</span>
                 <div class="metric-badge rose">
                   <i class="fas fa-paper-plane"></i>
                 </div>
               </div>
-              <div class="metric-value">{{ (stats()?.totalMessages ?? messages().length) || '—' }}</div>
+              <div class="metric-value">{{ stats()?.totalMessages ?? messages().length }}</div>
               <div class="metric-foot">
                 <span class="trend-text">{{ tr(this.tr('رسائل تواصل واردة', 'Incoming messages'), 'Incoming messages') }}</span>
               </div>
-            </div>
-          </div>
-
-          <!-- Quick Access Banner -->
-          <div class="command-banner">
-            <div class="command-info">
-              <div class="command-icon"><i class="fas fa-sliders"></i></div>
-              <div>
-                <h3>{{ tr(this.tr('التحكم وإدارة المنصة الشاملة', 'Full platform control'), 'Full platform control') }}</h3>
-                <p>{{ tr(this.tr('يمكنك بصفتك مسؤول النظام مراجعة حسابات المطورين، ترقية الصلاحيات، تفعيل أو تعليق الحسابات، وإدارة سياسات التحقق وتأكيد التسجيل.', 'As the system admin you can review developer accounts, change roles, activate or suspend accounts, and manage the sign-up and verification policy.'), 'As the system admin you can review developer accounts, change roles, activate or suspend accounts, and manage the sign-up and verification policy.') }}</p>
-              </div>
-            </div>
-            <div class="command-actions">
-              <button class="btn btn-primary" (click)="setTab('users')">
-                <i class="fas fa-user-cog"></i>
-                <span>{{ tr(this.tr('إدارة المستخدمين', 'Manage users'), 'Manage users') }}</span>
-              </button>
-              <button class="btn btn-secondary" (click)="setTab('settings')">
-                <i class="fas fa-shield-alt"></i>
-                <span>{{ tr(this.tr('إعدادات الأمان', 'Security settings'), 'Security settings') }}</span>
-              </button>
             </div>
           </div>
 
@@ -236,7 +201,7 @@
                 <h2 class="panel-title">{{ tr(this.tr('أحدث الحسابات المسجلة', 'Latest registered accounts'), 'Latest registered accounts') }}</h2>
                 <span class="panel-subtitle">{{ tr(this.tr('المطورين المسجلين حديثاً في المنصة', 'Developers who joined recently'), 'Developers who joined recently') }}</span>
               </div>
-              <button class="btn btn-sm btn-secondary" (click)="setTab('users')">{{ tr('عرض الكل', 'View all') }} ({{ users().length }}) ←</button>
+              <button class="btn btn-sm btn-secondary" *ngIf="users().length > 5" (click)="setTab('users')">{{ tr('عرض الكل', 'View all') }} ({{ users().length }}) ←</button>
             </div>
 
             <div class="table-frame">
