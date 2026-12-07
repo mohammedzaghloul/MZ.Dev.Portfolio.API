@@ -161,30 +161,7 @@ namespace Link.Dev.Profolie.Api.Controllers
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // Verify-Register-Otp  (step 2)  →  confirms the emailed code → returns JWT Token
-        // ─────────────────────────────────────────────────────────────────
-        [HttpPost("Verify-Register-Otp")]
-        public async Task<IActionResult> VerifyRegisterOtp([FromBody] VerifyOtpDto dto)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var result = await _accountServices.VerifyRegisterOtpAsync(dto);
-
-            if (result.IsSuccess)
-                return Ok(new
-                {
-                    message    = result.Message,
-                    token      = result.Token,
-                    expiration = result.Expiration.ToString("M/d/yyyy h:mm tt"),
-                    role       = result.Role
-                });
-
-            return BadRequest(new { message = result.Message });
-        }
-
-        // ─────────────────────────────────────────────────────────────────
-        // Login  (step 1)  →  validates credentials + emails a verification code
+        // Login  →  validates credentials → returns JWT Token
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("Login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
@@ -196,8 +173,7 @@ namespace Link.Dev.Profolie.Api.Controllers
 
             if (response.IsSuccess)
             {
-                // Token is present when the OTP channel is unavailable (degraded
-                // single-step sign-in); otherwise the client shows the OTP screen.
+                // Sign-in is a single step: valid credentials return the JWT.
                 return Ok(new
                 {
                     message    = response.Message,
@@ -208,63 +184,6 @@ namespace Link.Dev.Profolie.Api.Controllers
             }
 
             return BadRequest(new { message = response.Message });
-        }
-
-        // ─────────────────────────────────────────────────────────────────
-        // Verify-Login  (step 2)  →  confirms OTP → returns JWT Token
-        // ─────────────────────────────────────────────────────────────────
-        [HttpPost("Verify-Login")]
-        public async Task<IActionResult> VerifyLogin([FromBody] VerifyLoginOtpDto dto)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var response = await _accountServices.VerifyLoginOtpAsync(dto);
-
-            if (response.IsSuccess)
-                return Ok(new
-                {
-                    message    = response.Message,
-                    token      = response.Token,
-                    expiration = response.Expiration.ToString("M/d/yyyy h:mm tt"),
-                    role       = response.Role
-                });
-
-            return BadRequest(new { message = response.Message });
-        }
-
-        // ─────────────────────────────────────────────────────────────────
-        // Resend-Login-Otp  →  regenerates and re-sends the login OTP
-        // ─────────────────────────────────────────────────────────────────
-        [HttpPost("Resend-Login-Otp")]
-        public async Task<IActionResult> ResendLoginOtp([FromBody] EmailRequest request)
-        {
-            if (string.IsNullOrWhiteSpace(request.Email))
-                return BadRequest(new { message = "Email is required." });
-
-            var response = await _accountServices.ResendLoginOtpAsync(request.Email);
-
-            if (response.IsSuccess)
-                return Ok(new { message = response.Message });
-
-            return BadRequest(new { message = response.Message });
-        }
-
-        // ─────────────────────────────────────────────────────────────────
-        // Resend-Register-Otp  →  re-sends the emailed verification code
-        // ─────────────────────────────────────────────────────────────────
-        [HttpPost("Resend-Register-Otp")]
-        public async Task<IActionResult> ResendRegisterOtp([FromBody] EmailRequest request)
-        {
-            if (string.IsNullOrWhiteSpace(request.Email))
-                return BadRequest(new { message = "Email is required." });
-
-            var result = await _accountServices.ResendRegisterOtpAsync(request.Email);
-
-            if (result.IsSuccess)
-                return Ok(new { message = result.Message });
-
-            return BadRequest(new { message = result.Message });
         }
 
         // ─────────────────────────────────────────────────────────────────

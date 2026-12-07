@@ -12,10 +12,12 @@ namespace Link.Dev.Profolie.Api.Controllers
     public class FacebookDeletionController : ControllerBase
     {
         private readonly FacebookSettings _settings;
+        private readonly IConfiguration _configuration;
 
-        public FacebookDeletionController(IOptions<FacebookSettings> settings)
+        public FacebookDeletionController(IOptions<FacebookSettings> settings, IConfiguration configuration)
         {
             _settings = settings.Value;
+            _configuration = configuration;
         }
 
         public sealed class DeletionRequest
@@ -59,7 +61,10 @@ namespace Link.Dev.Profolie.Api.Controllers
                 // Erasure itself runs through the support mailbox; Meta only needs
                 // a confirmation code + status URL at callback time.
                 var confirmationCode = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
-                var statusUrl = $"https://mz-dev-portfolio.runasp.net/data-deletion.html?code={confirmationCode}";
+                var baseUrl = _configuration["Seo:FrontendBaseUrl"]
+                    ?? _configuration["Frontend:BaseUrl"]
+                    ?? $"{Request.Scheme}://{Request.Host}";
+                var statusUrl = $"{baseUrl.TrimEnd('/')}/data-deletion.html?code={confirmationCode}";
 
                 Console.WriteLine($"Facebook data-deletion requested for user {userId}, code {confirmationCode}");
                 return Ok(new { url = statusUrl, confirmation_code = confirmationCode });

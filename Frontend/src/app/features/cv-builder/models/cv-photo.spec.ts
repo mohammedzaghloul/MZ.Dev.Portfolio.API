@@ -140,7 +140,7 @@ describe('cv-photo utilities', () => {
     });
 
     it('returns relative assets as is', () => {
-      expect(resolvePhotoUrl('/walaa_photo.jpeg')).toBe('/walaa_photo.jpeg');
+      expect(resolvePhotoUrl('/sample-photo.jpeg')).toBe('/sample-photo.jpeg');
     });
 
     it('resolves /uploads/ relative paths to backend host', () => {

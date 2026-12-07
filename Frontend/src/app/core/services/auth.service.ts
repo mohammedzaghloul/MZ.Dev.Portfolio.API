@@ -33,24 +33,6 @@ export class AuthService {
     return this.http.post<any>(`${this.baseUrl}/OAuth/Login`, dto);
   }
 
-  verifyLoginOtp(dto: { email: string; code: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/OAuth/Verify-Login`, dto).pipe(
-      tap(res => {
-        if (res && res.token) {
-          this.saveToken(res.token);
-        }
-      })
-    );
-  }
-
-  resendLoginOtp(email: string): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/OAuth/Resend-Login-Otp`, { email });
-  }
-
-  resendRegisterOtp(email: string): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/OAuth/Resend-Register-Otp`, { email });
-  }
-
   /**
    * Exchanges a Google Identity Services credential (ID token) for the app's JWT.
    * The backend validates the token with Google, then signs the user in — creating
@@ -91,16 +73,6 @@ export class AuthService {
 
   register(dto: any): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/OAuth/Register`, dto);
-  }
-
-  verifyRegisterOtp(dto: { email: string; code: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/OAuth/Verify-Register-Otp`, dto).pipe(
-      tap(res => {
-        if (res && res.token) {
-          this.saveToken(res.token);
-        }
-      })
-    );
   }
 
   verifyEmail(userId: string, token: string): Observable<any> {
@@ -155,8 +127,8 @@ private decodeJwtPayload(token: string): string {
 
   /**
    * Persists a JWT and decodes its claims into the session signals. Public so
-   * flows that receive a token directly (the degraded no-OTP login, Google
-   * sign-in) can establish the session without duplicating the decoding.
+   * flows that receive a token directly (password login, Google sign-in) can
+   * establish the session without duplicating the decoding.
    */
   saveToken(t: string, remember = true): void {
     this.token.set(t);

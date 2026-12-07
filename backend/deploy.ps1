@@ -1,13 +1,19 @@
-Write-Host "=============================================" -ForegroundColor Cyan
+﻿Write-Host "=============================================" -ForegroundColor Cyan
 Write-Host "   MZ Portfolio Auto-Deploy Script 🚀" -ForegroundColor Cyan
 Write-Host "=============================================" -ForegroundColor Cyan
 
 $workspace = Split-Path -Parent $PSScriptRoot
 $projectPath = "$PSScriptRoot\Link.Dev.Portfolio.Api\Link.Dev.Portfolio.Api.csproj"
 $publishDir = "$PSScriptRoot\publish"
-$ftpServer = "ftp://site112657.siteasp.net/wwwroot"
-$username = "site112657"
-$password = "iW@9!k6K3Yy="
+$ftpServer = $env:FTP_SERVER
+$username = $env:FTP_USER
+$password = $env:FTP_PASSWORD
+$siteUrl = if ($env:SITE_URL) { $env:SITE_URL } else { "https://your-production-domain" }
+
+if ([string]::IsNullOrWhiteSpace($ftpServer) -or [string]::IsNullOrWhiteSpace($username) -or [string]::IsNullOrWhiteSpace($password)) {
+    Write-Error "Set FTP_SERVER, FTP_USER, and FTP_PASSWORD environment variables before running deploy.ps1."
+    Exit 1
+}
 
 # 1. Compile & Publish the C# ASP.NET Core Project
 Write-Host "`n[1/3] Compiling & Publishing C# API in Release mode..." -ForegroundColor Yellow
@@ -145,7 +151,7 @@ Remove-Item -LiteralPath $tempZip -Force -ErrorAction SilentlyContinue
 Write-Host "✅ Frontend files zipped successfully to: $zipPath" -ForegroundColor Green
 Write-Host "`n=============================================" -ForegroundColor Green
 Write-Host "🎉 DEPLOYMENT COMPLETE!" -ForegroundColor Green
-Write-Host "1. API is Live: https://mohammedzaghloul.runasp.net" -ForegroundColor Cyan
+Write-Host "1. API is Live: $siteUrl" -ForegroundColor Cyan
 Write-Host "2. Upload 'frontend_deploy.zip' to InfinityFree htdocs!" -ForegroundColor Cyan
 Write-Host "=============================================" -ForegroundColor Green
 Pause

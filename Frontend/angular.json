@@ -34,7 +34,6 @@
             "allowedCommonJsDependencies": ["html2pdf.js"],
             "security": {
               "allowedHosts": [
-                "mz-dev-portfolio.runasp.net",
                 "localhost",
                 "127.0.0.1",
                 "::1"
@@ -94,6 +93,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "allowedHosts": ["localhost", "127.0.0.1", "::1"]
+          },
           "configurations": {
             "production": {
               "buildTarget": "Frontend:build:production"

@@ -22,5 +22,3 @@ Allow: /
 
 User-agent: Google-Extended
 Allow: /
-
-Sitemap: https://mz-dev-portfolio.runasp.net/sitemap.xml

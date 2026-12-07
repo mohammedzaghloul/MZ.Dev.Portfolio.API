@@ -7,6 +7,7 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
+import { isExaConfigured, searchWeb } from './server/exa-web-search';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -18,6 +19,31 @@ app.use((req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
   next();
+});
+
+// Exa web search for the app/agent. Server-only, so EXA_API_KEY never reaches
+// the browser bundle.
+app.get('/exa/search', async (req, res) => {
+  const query = typeof req.query['q'] === 'string' ? req.query['q'].trim() : '';
+  if (!query) {
+    res.status(400).json({ error: 'Missing search query. Use /exa/search?q=your+query&limit=5.' });
+    return;
+  }
+
+  if (!isExaConfigured()) {
+    res.status(503).json({ error: 'EXA_API_KEY is not configured on the server.' });
+    return;
+  }
+
+  const limit = Number.parseInt(String(req.query['limit'] ?? ''), 10);
+
+  try {
+    const results = await searchWeb(query, Number.isNaN(limit) ? undefined : limit);
+    res.json({ query, results });
+  } catch (error) {
+    console.error('Exa web search failed:', error instanceof Error ? error.message : error);
+    res.status(502).json({ error: 'Exa web search failed.' });
+  }
 });
 
 app.use(

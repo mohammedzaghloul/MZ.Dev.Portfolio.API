@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -8,7 +8,6 @@ import { ToastService } from '../../../core/services/toast.service';
 import { GoogleSigninComponent } from '../google-signin/google-signin.component';
 import { FacebookSigninComponent } from '../facebook-signin/facebook-signin.component';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
-import { OtpInputComponent } from '../otp-input/otp-input.component';
 import { extractApiError } from '../../../core/utils/api-error';
 
 /**
@@ -20,10 +19,10 @@ const PASSWORD_RULES = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, GoogleSigninComponent, FacebookSigninComponent, SpinnerComponent, OtpInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, GoogleSigninComponent, FacebookSigninComponent, SpinnerComponent],
   templateUrl: './register.component.html'
 })
-export class RegisterComponent implements OnInit, OnDestroy {
+export class RegisterComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly siteSettings = inject(SiteSettingsService);
@@ -39,10 +38,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
     password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(PASSWORD_RULES)]],
     // Optional: the verification code is emailed, so a number is only contact detail.
     phoneNumber: ['', [Validators.pattern(/^\+?[1-9]\d(?:[\s-]?\d){5,13}$/)]]
-  });
-
-  readonly otpForm = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
   });
 
   readonly isLoading = signal<boolean>(false);
@@ -106,25 +101,11 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.passwordValue.set((event.target as HTMLInputElement).value);
   }
 
-  /**
-   * What the backend says is still pending after registration: "otp"
-   * (show the emailed-code boxes), "email" (show the check-your-inbox panel)
-   * or "both" (code boxes plus the email-link reminder).
-   */
-  readonly pendingVerification = signal<'otp' | 'email' | 'both' | null>(null);
-
-  /** Seconds left before "Resend code" becomes clickable again. */
-  readonly resendCooldown = signal<number>(0);
-  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
-
-  get showOtpVerification(): boolean {
-    const pending = this.pendingVerification();
-    return pending === 'otp' || pending === 'both';
-  }
+  /** True while the emailed confirmation link is the next step. */
+  readonly pendingVerification = signal<'email' | null>(null);
 
   get showEmailNotice(): boolean {
-    const pending = this.pendingVerification();
-    return pending === 'email' || pending === 'both';
+    return this.pendingVerification() === 'email';
   }
 
   ngOnInit(): void {
@@ -138,27 +119,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   togglePasswordVisibility(): void {
     this.showPassword.update((value) => !value);
-  }
-
-  private startResendCooldown(seconds = 60): void {
-    this.resendCooldown.set(seconds);
-    if (this.cooldownTimer) {
-      clearInterval(this.cooldownTimer);
-    }
-    this.cooldownTimer = setInterval(() => {
-      const next = this.resendCooldown() - 1;
-      this.resendCooldown.set(Math.max(0, next));
-      if (next <= 0 && this.cooldownTimer) {
-        clearInterval(this.cooldownTimer);
-        this.cooldownTimer = null;
-      }
-    }, 1000);
-  }
-
-  ngOnDestroy(): void {
-    if (this.cooldownTimer) {
-      clearInterval(this.cooldownTimer);
-    }
   }
 
   onSubmit(): void {
@@ -177,7 +137,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
       email: email.trim().toLowerCase(),
       password,
       // The server stores the number in normalised form (no +, spaces or dashes),
-      // and matches it back on the OTP lookup, so send it that way from the start.
+      // so send it that way from the start.
       phoneNumber: phoneNumber.trim().replace(/[\s-]/g, '')
     };
 
@@ -194,15 +154,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
           return;
         }
 
-        // Otherwise the API tells us exactly what is still pending — show the
-        // matching next step instead of always assuming an emailed code.
-        const pending: 'otp' | 'email' | 'both' = res?.pendingVerification ?? 'otp';
-        this.pendingVerification.set(pending);
-        this.otpForm.controls.code.reset();
-        this.toast.info(res.message || 'Account created! Complete the verification to continue.');
-        if (pending === 'otp' || pending === 'both') {
-          this.startResendCooldown();
-        }
+        // The only remaining step is the emailed confirmation link.
+        this.pendingVerification.set('email');
+        this.toast.info(res.message || 'Account created! Check your inbox to activate it.');
       },
       error: (err) => {
         this.isLoading.set(false);
@@ -216,62 +170,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   backToForm(): void {
     this.pendingVerification.set(null);
-  }
-
-  onResendOtp(): void {
-    if (this.isResending() || this.resendCooldown() > 0) {
-      return;
-    }
-
-    this.isResending.set(true);
-
-    const email = this.registerForm.controls.email.value.trim().toLowerCase();
-
-    this.authService.resendRegisterOtp(email).subscribe({
-      next: (res) => {
-        this.isResending.set(false);
-        this.toast.success(res?.message || 'A new code has been sent.');
-        this.startResendCooldown();
-      },
-      error: (err) => {
-        this.isResending.set(false);
-        const message = extractApiError(err, 'Could not resend the code. Please try again.');
-        this.toast.error(message);
-        if (err?.status !== 429) {
-          this.startResendCooldown(30);
-        }
-      }
-    });
-  }
-
-  onVerifyOtp(): void {
-    if (this.otpForm.invalid) {
-      this.otpForm.markAllAsTouched();
-      return;
-    }
-
-    this.isLoading.set(true);
-
-    const email = this.registerForm.controls.email.value.trim().toLowerCase();
-    const code = this.otpForm.controls.code.value;
-
-    this.authService.verifyRegisterOtp({ email, code }).subscribe({
-      next: (res) => {
-        this.isLoading.set(false);
-        if (res?.token) {
-          this.authService.saveToken(res.token, true);
-        }
-        this.toast.success(res?.message || 'Email verified. Welcome aboard!');
-        setTimeout(() => {
-          this.router.navigate(['/dashboard']);
-        }, 1500);
-      },
-      error: (err) => {
-        this.isLoading.set(false);
-        const message = extractApiError(err, 'That code is invalid or expired. Request a new one.');
-        this.toast.error(message);
-      }
-    });
   }
 
   onResendVerificationEmail(): void {

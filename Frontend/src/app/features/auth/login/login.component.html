@@ -22,7 +22,7 @@
 
         <div class="auth-header">
           <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+            <img src="/favicon.svg" alt="Portfolio Builder" />
           </div>
           <h1 class="auth-title">Welcome back</h1>
           <p class="auth-subtitle">Sign in to manage your portfolio</p>
@@ -103,55 +103,12 @@
         </p>
       </form>
 
-      <!-- ─────────────── EMAILED VERIFICATION CODE ─────────────── -->
-      <form *ngIf="view() === 'otp'" [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="auth-form" novalidate>
-
-        <div class="auth-header">
-          <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
-          </div>
-          <h1 class="auth-title">Verify your email</h1>
-          <p class="auth-subtitle">Enter the 6-digit code we just emailed you.</p>
-        </div>
-
-        <div class="otp-group" style="margin-top: 1.15rem;">
-          <label for="login-otp">Verification code</label>
-          <app-otp-input formControlName="code"></app-otp-input>
-          <p class="field-error" role="alert" style="justify-content: center;"
-             *ngIf="otpForm.get('code')?.touched && otpForm.get('code')?.invalid">
-            <span *ngIf="otpForm.get('code')?.errors?.['required']">Enter the 6-digit code.</span>
-            <span *ngIf="otpForm.get('code')?.errors?.['pattern']">The code must be 6 digits.</span>
-          </p>
-        </div>
-
-        <button type="submit" class="btn-auth btn-primary btn-block" [disabled]="isLoading()">
-          <ng-container *ngIf="!isLoading(); else otpSpinner">
-            <span class="btn-label">Verify &amp; sign in <i class="fas fa-check" aria-hidden="true"></i></span>
-          </ng-container>
-          <ng-template #otpSpinner>
-            <app-spinner [size]="18" />
-            <span>Verifying…</span>
-          </ng-template>
-        </button>
-
-        <div class="auth-row" style="margin-bottom: 0;">
-          <button type="button" class="auth-link" (click)="backToLogin()">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back
-          </button>
-          <button type="button" class="auth-link" (click)="onResendOtp()"
-                  [disabled]="isResending() || resendCooldown() > 0">
-            <i class="fas fa-rotate-right" [class.fa-spin]="isResending()" aria-hidden="true"></i>
-            {{ isResending() ? 'Resending…' : resendCooldown() > 0 ? 'Resend (' + resendCooldown() + 's)' : 'Resend code' }}
-          </button>
-        </div>
-      </form>
-
       <!-- ─────────────── FORGOT PASSWORD ─────────────── -->
       <form *ngIf="view() === 'forgot'" [formGroup]="forgotForm" (ngSubmit)="onForgotPassword()" class="auth-form" novalidate>
 
         <div class="auth-header">
           <div class="auth-logo">
-            <img src="/mz_brand_logo.png" alt="MZ Portfolio" />
+            <img src="/favicon.svg" alt="Portfolio Builder" />
           </div>
           <h1 class="auth-title">Reset your password</h1>
           <p class="auth-subtitle">We'll email you a link to set a new one.</p>

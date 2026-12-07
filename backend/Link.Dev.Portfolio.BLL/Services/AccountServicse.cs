@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using System.Text;
@@ -27,6 +28,7 @@ namespace Link.Dev.Profolie.BLL.Services
         private readonly ITokenService                  _tokenService;
         private readonly IUnitOfWork                    _unitOfWork;
         private readonly IEmailSender                   _emailSender;
+        private readonly ILogger<AccountServicse>       _logger;
         private readonly IMemoryCache                   _cache;
         private readonly ISiteSettingService           _siteSettings;
         private readonly GoogleSettings                _googleSettings;
@@ -39,6 +41,7 @@ namespace Link.Dev.Profolie.BLL.Services
             ITokenService                  tokenService,
             IUnitOfWork                    unitOfWork,
             IEmailSender                   emailSender,
+            ILogger<AccountServicse>       logger,
             IMemoryCache                   cache,
             ISiteSettingService            siteSettings,
             IOptions<GoogleSettings>       googleSettings,
@@ -50,6 +53,7 @@ namespace Link.Dev.Profolie.BLL.Services
             _tokenService   = tokenService;
             _unitOfWork     = unitOfWork;
             _emailSender    = emailSender;
+            _logger         = logger;
             _cache          = cache;
             _siteSettings   = siteSettings;
             _googleSettings = googleSettings.Value;
@@ -59,9 +63,6 @@ namespace Link.Dev.Profolie.BLL.Services
         #endregion
 
         #region Helpers
-
-        private static string GenerateOtp() =>
-            Random.Shared.Next(100000, 999999).ToString();
 
         /// <summary>
         /// The single role written into the JWT. Admin is preferred so a user holding
@@ -79,8 +80,8 @@ namespace Link.Dev.Profolie.BLL.Services
 
         /// <summary>
         /// Builds the JWT for a user that has already passed every applicable
-        /// verification step. Shared by the OTP, fallback and Google flows so all
-        /// three issue identically-shaped responses.
+        /// verification step. Shared by the password and Google flows so both
+        /// issue identically-shaped responses.
         /// </summary>
         private async Task<Response<T>> IssueTokenForAsync<T>(ApplicationUser user, string message)
         {
@@ -124,66 +125,17 @@ namespace Link.Dev.Profolie.BLL.Services
             return value.TrimStart('+').Replace(" ", string.Empty).Replace("-", string.Empty);
         }
 
-        private static string LoginOtpKey(string email)       => $"otp:login:{NormalizeEmail(email)}";
-        private static string RegisterOtpKey(string email)    => $"otp:register:{NormalizeEmail(email)}";
-
         /// <summary>
-        /// Describes what the user must do next, based on the admin-selected channel
-        /// and whether each delivery actually went out.
+        /// Message for a registration whose only remaining step is the emailed
+        /// confirmation link.
         /// </summary>
-        private static string BuildRegisterMessage(
-            VerificationMethod method,
-            bool otpDelivered,
-            bool emailDelivered)
+        private static string BuildRegisterMessage(bool emailDelivered)
         {
             var baseText = "Registration successful.";
 
-            return method switch
-            {
-                VerificationMethod.EmailLink => emailDelivered
-                    ? $"{baseText} Please check your email and click the verification link to activate your account."
-                    : $"{baseText} We could not send the verification email, so use 'Resend verification email' or contact support.",
-
-                VerificationMethod.Both => BuildBothMessage(otpDelivered, emailDelivered),
-
-                _ => otpDelivered
-                    ? $"{baseText} A 6-digit code was emailed to you to verify your address."
-                    : $"{baseText} We could not send the verification code email, so use 'Resend code' or contact support."
-            };
-        }
-
-        private static string BuildBothMessage(bool otpDelivered, bool emailDelivered)
-        {
-            var baseText = "Registration successful.";
-
-            if (otpDelivered && emailDelivered)
-                return $"{baseText} We sent a 6-digit code and a verification link to your email; both are required to activate your account.";
-
-            if (!otpDelivered && !emailDelivered)
-                return $"{baseText} Neither the verification code nor the verification link email could be sent. Please contact support.";
-
-            return otpDelivered
-                ? $"{baseText} The verification link email could not be sent. Your 6-digit email code was delivered and is still required."
-                : $"{baseText} The verification code email could not be sent. Your verification link was delivered and is still required.";
-        }
-
-        /// <summary>
-        /// Sends an OTP without ever letting a delivery failure abort the surrounding
-        /// flow. Returns false when the message could not be sent so callers can adjust
-        /// the message they return instead of reporting a misleading failure.
-        /// </summary>
-        private async Task<bool> TrySendOtpAsync(string email, string otp)
-        {
-            try
-            {
-                await _emailSender.SendOtpAsync(email, otp);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"OTP email delivery to {email} failed: {ex.Message}");
-                return false;
-            }
+            return emailDelivered
+                ? $"{baseText} Please check your email and click the verification link to activate your account."
+                : $"{baseText} We could not send the verification email, so use 'Resend verification email' or contact support.";
         }
 
         private static string DecodeToken(string token)
@@ -203,7 +155,7 @@ namespace Link.Dev.Profolie.BLL.Services
 
         #endregion
 
-        #region Login  (step 1 — send OTP)
+        #region Login
 
         public async Task<Response<LoginDto>> LoginAsync(LoginDto dto)
         {
@@ -239,39 +191,10 @@ namespace Link.Dev.Profolie.BLL.Services
                 if (!result.Succeeded)
                     return Fail<LoginDto>("Invalid email or password.");
 
-                //  The 6-digit email code is the only second factor login can send. When
-                //  email delivery is not configured the code could never arrive, so
-                //  demanding it would strand every valid credential — degrade to plain
-                //  password login instead.
-                if (!_emailSender.IsConfigured)
-                {
-                    Console.WriteLine($"Login for {dto.Email} completed without OTP because email delivery is not configured.");
-                    return await IssueTokenForAsync<LoginDto>(
-                        user,
-                        "Signed in successfully. Email verification is temporarily unavailable, so two-step verification was skipped.");
-                }
-
-                if (string.IsNullOrWhiteSpace(user.Email))
-                    return Fail<LoginDto>("This account has no email address on file. Please contact support.");
-
-                var otp = GenerateOtp();
-
-                _cache.Set(
-                    LoginOtpKey(dto.Email),
-                    otp,
-                    TimeSpan.FromMinutes(5));
-
-                //  Credentials are valid here; an email failure must not mask that as a
-                //  bad-login error, otherwise the user is told their password is wrong.
-                var otpDelivered = await TrySendOtpAsync(user.Email, otp);
-
-                return new Response<LoginDto>
-                {
-                    IsSuccess = true,
-                    Message   = otpDelivered
-                        ? $"A 6-digit verification code was sent to {user.Email}. It expires in 5 minutes."
-                        : "We could not send the verification email right now. Please try again in a moment."
-                };
+                //  Sign-in is one step: a valid password is the whole check. The only
+                //  account verification left is the emailed confirmation link, which is
+                //  sent at registration and does not gate an already-created session.
+                return await IssueTokenForAsync<LoginDto>(user, "Signed in successfully. Welcome back!");
             }
             catch (Exception ex)
             {
@@ -285,54 +208,7 @@ namespace Link.Dev.Profolie.BLL.Services
 
         #endregion
 
-        #region Login  (step 2 — verify OTP → return Token)
-
-        public async Task<Response<LoginDto>> VerifyLoginOtpAsync(VerifyLoginOtpDto dto)
-        {
-            try
-            {
-                var cacheKey = LoginOtpKey(dto.Email);
-
-                if (!_cache.TryGetValue(cacheKey, out string? cachedOtp) || cachedOtp != dto.Code)
-                    return Fail<LoginDto>("Invalid or expired OTP.");
-
-                _cache.Remove(cacheKey);
-
-                var user = await _userManager.FindByEmailAsync(NormalizeEmail(dto.Email));
-
-                // Same message as a bad code, so this cannot be used to discover
-                // which email addresses have accounts.
-                if (user == null)
-                    return Fail<LoginDto>("Invalid or expired OTP.");
-
-                var role  = await ResolvePrimaryRoleAsync(user);
-
-                var token = _tokenService.CreateToken(new CreateTokenFormate
-                {
-                    userId = user.Id,
-                    email  = user.Email ?? string.Empty,
-                    Name   = user.UserName ?? string.Empty,
-                    role   = role
-                });
-
-                return new Response<LoginDto>
-                {
-                    IsSuccess  = true,
-                    Message    = "Login successful.",
-                    Token      = token.Token,
-                    Expiration = token.Expiration,
-                    Role       = role
-                };
-            }
-            catch (Exception ex)
-            {
-                return Fail<LoginDto>(ex.Message);
-            }
-        }
-
-        #endregion
-
-        #region Register User  (step 1 — create user + send OTP)
+        #region Register User  (create user + send verification email)
 
         public async Task<Response<RegisterDto>> RegisiterAsync(RegisterDto dto)
         {
@@ -352,13 +228,6 @@ namespace Link.Dev.Profolie.BLL.Services
                 var email        = NormalizeEmail(dto.Email);
                 var phoneNumber  = NormalizePhone(dto.PhoneNumber);
                 var userName     = dto.UserName?.Trim() ?? string.Empty;
-
-                //  The verification channel must be known before the account is created,
-                //  because the 6-digit code is emailed to the address on the new account.
-                var method = await _siteSettings.GetVerificationMethodAsync();
-                var otpConfigured = _emailSender.IsConfigured;
-
-                var wantsOtp = method is VerificationMethod.PhoneOtp or VerificationMethod.Both;
 
                 var user = new ApplicationUser
                 {
@@ -393,43 +262,20 @@ namespace Link.Dev.Profolie.BLL.Services
                     Errors    = addRole.Errors.Select(x => x.Description).ToList()
                 };
 
-                // The admin decides which channel a new account must verify through. A
-                //  channel that is enabled but cannot actually deliver anything must not
-                //  gate the account — demanding verification through it strands every new
-                //  user. Mark it confirmed instead and degrade to plain registration.
-                //  `method`, `otpConfigured` and `wantsOtp` were resolved above,
-                //  before the account was created.
+                //  The only verification step is the emailed confirmation link, and it is
+                //  only attempted when the mail sender can actually deliver. A sender that
+                //  is not configured must not leave the account permanently unverified.
                 var emailConfigured = _emailSender.IsConfigured;
 
-                var wantsEmail = method is VerificationMethod.EmailLink or VerificationMethod.Both;
-
-                var autoConfirmedOtp   = wantsOtp && !otpConfigured;
-                var autoConfirmedEmail = wantsEmail && !emailConfigured;
-
-                if (autoConfirmedOtp || autoConfirmedEmail)
-                    user.EmailConfirmed = true;
-
-                if (autoConfirmedOtp || autoConfirmedEmail)
-                    await _userManager.UpdateAsync(user);
-
-                var otpDelivered   = false;
-                var emailDelivered = false;
-
-                if (wantsOtp && otpConfigured)
+                if (!emailConfigured)
                 {
-                    var otp = GenerateOtp();
-
-                    _cache.Set(
-                        RegisterOtpKey(email),
-                        otp,
-                        TimeSpan.FromMinutes(5));
-
-                    //  The account already exists at this point, so an email delivery failure
-                    //  must not be reported as a failed registration. Log it and continue.
-                    otpDelivered = await TrySendOtpAsync(email, otp);
+                    user.EmailConfirmed = true;
+                    await _userManager.UpdateAsync(user);
                 }
 
-                if (wantsEmail && emailConfigured)
+                var emailDelivered = false;
+
+                if (emailConfigured)
                 {
                     try
                     {
@@ -443,35 +289,21 @@ namespace Link.Dev.Profolie.BLL.Services
                     }
                 }
 
-                //  A verification is still pending only when it was actually delivered — a
-                //  channel that was skipped or whose delivery failed must not trap the user
-                //  on the verification screen with a code that will never arrive. When
-                //  nothing is pending, return a token so the user lands in the dashboard.
-                var pendingVerification =
-                    (wantsOtp && otpConfigured && otpDelivered) ||
-                    (wantsEmail && emailConfigured && emailDelivered);
-
-                if (pendingVerification)
+                if (emailDelivered)
                 {
-                    // Tell the client which channel(s) actually have a pending
-                    // verification so it can show the matching next step.
-                    var pending = otpDelivered && emailDelivered
-                        ? "both"
-                        : otpDelivered ? "otp" : "email";
-
                     return new Response<RegisterDto>
                     {
                         IsSuccess           = true,
-                        Message             = BuildRegisterMessage(method, otpDelivered, emailDelivered),
-                        PendingVerification = pending
+                        Message             = BuildRegisterMessage(true),
+                        PendingVerification = "email"
                     };
                 }
 
-                var readyMessage = (autoConfirmedOtp || autoConfirmedEmail)
-                    ? "Your account is ready. Verification delivery is temporarily unavailable, so no verification is required right now."
-                    : "Your account is ready.";
-
-                return await IssueTokenForAsync<RegisterDto>(user, readyMessage);
+                return await IssueTokenForAsync<RegisterDto>(
+                    user,
+                    emailConfigured
+                        ? "Your account is ready, but the verification email could not be sent. You can sign in and resend it later."
+                        : "Your account is ready. Email delivery is not configured, so no verification is required right now.");
             }
             catch (Exception ex)
             {
@@ -567,9 +399,12 @@ namespace Link.Dev.Profolie.BLL.Services
                     Message = "If the email exists, a password reset link has been sent."
                 };
             }
-            catch
+            catch (Exception ex)
             {
-                // Never leak mail-server configuration details to the UI.
+                // The UI gets a neutral message, but the real reason (SMTP auth, DNS,
+                // token generation) has to reach the server log or the failure is
+                // impossible to diagnose.
+                _logger.LogError(ex, "Password reset email failed to send for {Email}.", email);
                 return Fail<string>("Password reset is temporarily unavailable because email delivery is not configured. Please try again later or contact support.");
             }
         }
@@ -599,58 +434,6 @@ namespace Link.Dev.Profolie.BLL.Services
             catch (Exception ex)
             {
                 return Fail<string>(ex.Message);
-            }
-        }
-
-        #endregion
-
-        #region Register User  (step 2 — verify email OTP)
-
-        public async Task<Response<string>> VerifyRegisterOtpAsync(VerifyOtpDto dto)
-        {
-            try
-            {
-                var cacheKey = RegisterOtpKey(dto.Email);
-
-                if (!_cache.TryGetValue(cacheKey, out string? cachedOtp) || cachedOtp != dto.Code)
-                    return Fail<string>("Invalid or expired OTP.");
-
-                _cache.Remove(cacheKey);
-
-                // The code is emailed to the account's own address, so a match here
-                // also proves the user controls that inbox.
-                var user = await _userManager.FindByEmailAsync(NormalizeEmail(dto.Email));
-
-                if (user == null)
-                    return Fail<string>("Invalid or expired OTP.");
-
-                user.EmailConfirmed = true;
-                await _userManager.UpdateAsync(user);
-
-                // Generate JWT after email verification
-                var role = await ResolvePrimaryRoleAsync(user);
-
-                var token = _tokenService.CreateToken(new CreateTokenFormate
-                {
-                    userId = user.Id,
-                    email  = user.Email ?? string.Empty,
-                    Name   = user.UserName ?? string.Empty,
-                    role   = role
-                });
-
-                return new Response<string>
-                {
-                    IsSuccess  = true,
-                    Message    = "Email verified successfully.",
-                    Token      = token.Token,
-                    Expiration = token.Expiration,
-                    Role       = role
-                };
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Register OTP verification failed: {ex}");
-                return Fail<string>("We could not verify that code. Please request a new one.");
             }
         }
 
@@ -1045,99 +828,6 @@ namespace Link.Dev.Profolie.BLL.Services
 
             await _userManager.AddToRoleAsync(user, "User");
             return user;
-        }
-
-        #endregion
-
-        #region Resend OTP
-
-        public async Task<Response<LoginDto>> ResendLoginOtpAsync(string email)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(email))
-                    return Fail<LoginDto>("Email is required.");
-
-                var user = await _userManager.FindByEmailAsync(NormalizeEmail(email));
-
-                // Neutral responses: an endpoint that says "email not found" or "no
-                // phone number associated" lets anyone harvest which addresses are
-                // registered and which of them have a phone on file.
-                if (user == null)
-                    return Fail<LoginDto>("If the account exists, a new OTP has been sent.");
-
-                if (!_emailSender.IsConfigured)
-                    return Fail<LoginDto>("If the account exists, a new OTP has been sent.");
-
-                if (string.IsNullOrWhiteSpace(user.Email))
-                    return Fail<LoginDto>("If the account exists, a new OTP has been sent.");
-
-                var otp = GenerateOtp();
-
-                _cache.Set(
-                    LoginOtpKey(email),
-                    otp,
-                    TimeSpan.FromMinutes(5));
-
-                var delivered = await TrySendOtpAsync(user.Email, otp);
-
-                return new Response<LoginDto>
-                {
-                    IsSuccess = delivered,
-                    Message   = delivered
-                        ? "A new verification code was emailed to you. It expires in 5 minutes."
-                        : "We could not send the OTP right now. Please try again in a moment."
-                };
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Resend login OTP failed: {ex}");
-                return Fail<LoginDto>("We could not send a new OTP. Please try again shortly.");
-            }
-        }
-
-        public async Task<Response<string>> ResendRegisterOtpAsync(string email)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(email))
-                    return Fail<string>("Email is required.");
-
-                var user = await _userManager.FindByEmailAsync(NormalizeEmail(email));
-
-                // Neutral responses here too — otherwise this endpoint confirms which
-                // addresses are registered and which are already verified.
-                if (user == null)
-                    return Fail<string>("If the account exists, a new OTP has been sent.");
-
-                if (user.EmailConfirmed)
-                    return Fail<string>("This email is already verified. Please log in.");
-
-                if (!_emailSender.IsConfigured)
-                    return Fail<string>("Email delivery is not configured on the server, so no OTP can be sent.");
-
-                var otp = GenerateOtp();
-
-                _cache.Set(
-                    RegisterOtpKey(email),
-                    otp,
-                    TimeSpan.FromMinutes(5));
-
-                var delivered = await TrySendOtpAsync(email, otp);
-
-                return new Response<string>
-                {
-                    IsSuccess = delivered,
-                    Message   = delivered
-                        ? "A new verification code was emailed to you. It expires in 5 minutes."
-                        : "We could not send the OTP right now. Please try again in a moment."
-                };
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Resend register OTP failed: {ex}");
-                return Fail<string>("We could not send a new OTP. Please try again shortly.");
-            }
         }
 
         #endregion

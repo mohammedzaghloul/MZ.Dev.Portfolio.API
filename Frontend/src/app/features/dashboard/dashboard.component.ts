@@ -342,7 +342,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   getInitials(name: string): string {
-    if (!name) return 'MZ';
+    if (!name) return 'U';
     
     // Normalize and handle camelCase or spaced words
     let processedName = name.trim();
@@ -353,22 +353,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const words = processedName.split(/[\s_\-\.]+/).filter(w => w.length > 0);
     
     if (words.length >= 2) {
-      // Clean 2-letter uppercase initials like "MZ" (Mohammed Zaghloul -> MZ)
       return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
     } else if (words.length === 1) {
       return words[0].substring(0, Math.min(2, words[0].length)).toUpperCase();
     }
     
-    return 'MZ';
+    return 'U';
   }
 
   formatUserName(name: string): string {
     if (!name) return '';
     const cleaned = name.trim();
-    const lower = cleaned.toLowerCase().replace(/[_\-\.]+/g, '');
-    if (lower === 'mohammedzaghloul' || lower === 'mohamedzaghloul') {
-      return 'Mohammed Zaghloul';
-    }
     if (cleaned.includes('_') || cleaned.includes('-') || cleaned.includes('.')) {
       return cleaned
         .split(/[_\-\.]+/)
