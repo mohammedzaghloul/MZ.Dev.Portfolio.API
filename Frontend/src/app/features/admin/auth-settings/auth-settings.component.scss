@@ -66,6 +66,16 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  /* The marketing site gives every <section> 100px top/bottom padding and a
+     100px bottom margin (scss/_base.scss, scss/_sections.scss). These blocks
+     are <section> elements inside the card, so they were inheriting ~200px of
+     dead space. Reset it here, same as .tab-pane in the admin dashboard. */
+  padding: 0;
+  margin-bottom: 0;
+
+  &::after {
+    content: none;
+  }
 
   h2 {
     font-size: 1.05rem;
