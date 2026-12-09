@@ -464,7 +464,7 @@
 
 .tech-label {
   flex: none;
-  color: #8a94a6;
+  color: #6b7684;
   font-size: 0.76rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -1153,11 +1153,15 @@
 
 .contact-links a {
   min-height: 48px;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 9px;
   border-radius: 12px;
   padding: 0 18px;
+  /* A long address is one unbreakable token: without this it forced the pill
+     past the card edge on a 390px screen. */
+  overflow-wrap: anywhere;
   background: #ffffff;
   border: 1px solid var(--line);
   color: #0b1220;
@@ -1264,7 +1268,7 @@
 .footer-nav h2,
 .footer-contact h2 {
   margin: 0 0 16px;
-  color: #6f7c91;
+  color: #7e8a9c;
   font-size: 0.74rem;
   font-weight: 900;
   letter-spacing: 0.1em;
