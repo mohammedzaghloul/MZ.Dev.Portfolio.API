@@ -36,7 +36,8 @@ namespace Link.Dev.Profolie.BLL.Services
             string cvText = await ExtractTextFromFile(file);
 
             if (string.IsNullOrWhiteSpace(cvText))
-                throw new Exception("Unable to extract text content from the uploaded file.");
+                throw new InvalidOperationException(
+                    "This file has no readable text. If it is a scan or a photo, export a text-based PDF and try again.");
 
             // 2. Send text to AI / Gemini API
             var extractedData = await ExtractDataWithAi(cvText);
@@ -56,7 +57,29 @@ namespace Link.Dev.Profolie.BLL.Services
                 var sb = new StringBuilder();
                 foreach (var page in document.GetPages())
                 {
-                    sb.AppendLine(page.Text);
+                    // Rebuild the page as visual lines. page.Text glues words that
+                    // sit on different lines ("Developer" running into the email
+                    // address below it), which then defeats every line-based rule
+                    // in the parser. Grouping words by their baseline and sorting
+                    // them left to right restores the document's own line breaks.
+                    var words = page.GetWords().ToList();
+                    if (words.Count == 0)
+                    {
+                        sb.AppendLine(page.Text);
+                        continue;
+                    }
+
+                    var lines = words
+                        .GroupBy(word => Math.Round(word.BoundingBox.Bottom, 0))
+                        .OrderByDescending(group => group.Key)
+                        .Select(group => string.Join(" ", group
+                            .OrderBy(word => word.BoundingBox.Left)
+                            .Select(word => word.Text)));
+
+                    foreach (var line in lines)
+                    {
+                        sb.AppendLine(line);
+                    }
                 }
                 return sb.ToString();
             }
