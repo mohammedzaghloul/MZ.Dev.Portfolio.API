@@ -787,7 +787,9 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
    */
   private readonly realCovers: Record<string, string> = {
     'ghazal pos': '/assets/covers/ghazal-pos.jpg',
-    'school management system': '/assets/covers/school-management.jpg',
+    // No entry for School Management: the file shipped in the repo is a photo of
+    // a Windows desktop with a build error and a visible test password, not a
+    // screen of the product. It needs a real screenshot before it goes on a card.
   };
 
   coverFor(project: ProjectCard): string {
