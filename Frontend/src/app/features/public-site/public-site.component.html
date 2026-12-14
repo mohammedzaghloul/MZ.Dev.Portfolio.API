@@ -1,7 +1,6 @@
 <main class="site-shell" id="main-content">
   <nav class="site-nav" [attr.aria-label]="t().navAria">
     <a class="brand" routerLink="/">
-      <img src="/favicon.svg" width="34" height="34" alt="Mohammed Zaghloul logo" />
       <span>{{ t().brand }}</span>
     </a>
 
@@ -41,18 +40,9 @@
   <header class="hero-section" *ngIf="is('home')">
     <div class="hero-inner">
       <div class="hero-copy">
-        <span class="status-pill">
-          <span class="status-dot" aria-hidden="true"></span>
-          {{ t().statusPill }}
-        </span>
-
         <h1 class="hero-title">{{ t().heroName }}</h1>
 
-        <p class="hero-role">
-          <bdi dir="ltr">Full-stack .NET &amp; Angular Developer</bdi>
-          <bdi dir="ltr">ASP.NET Core</bdi>
-          <bdi dir="ltr">Angular</bdi>
-        </p>
+        <p class="hero-role" dir="ltr">Full-stack .NET &amp; Angular Developer</p>
 
         <p class="hero-description">{{ t().heroDesc1 }}<bdi dir="ltr">API</bdi>{{ t().heroDesc2 }}<bdi dir="ltr">ASP.NET Core</bdi>{{ t().heroDesc3 }}<bdi dir="ltr">Angular</bdi>{{ t().heroDesc4 }}<bdi dir="ltr">SQL Server</bdi>{{ t().heroDesc5 }}</p>
 
@@ -63,40 +53,23 @@
           </a>
           <a routerLink="/contact" class="btn-outline">{{ t().heroCtaContact }}</a>
         </div>
-
-        <dl class="hero-stats">
-          <!-- A counter at zero reads as "nothing here"; hide it until it has a number. -->
-          <div *ngIf="liveProjects().length">
-            <dt>{{ t().statProjects }}</dt>
-            <dd>{{ liveProjects().length }}</dd>
-          </div>
-          <div *ngIf="services().length">
-            <dt>{{ t().statServices }}</dt>
-            <dd>{{ services().length }}</dd>
-          </div>
-          <div *ngIf="articles().length">
-            <dt>{{ t().statArticles }}</dt>
-            <dd>{{ articles().length }}</dd>
-          </div>
-        </dl>
       </div>
 
       <figure class="hero-shot">
-        <img src="/assets/covers/ghazal-pos-detail.jpg"
-             alt="Ghazal POS: the invoice panel with the running total and the item list"
-             width="600" height="540" fetchpriority="high" />
+        <div class="shot-chrome" aria-hidden="true">
+          <span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span>
+          <span class="shot-url" dir="ltr">ghazal-pos</span>
+        </div>
+        <img src="/assets/covers/ghazal-pos.jpg"
+             alt="Ghazal POS: the till screen with the invoice, the item list and the daily total"
+             width="1100" height="786" fetchpriority="high" />
       </figure>
     </div>
   </header>
 
   <!-- ══════════ HOME · TECH BAND ══════════ -->
-  <section class="tech-strip" *ngIf="is('home')" [attr.aria-label]="t().techAria">
-    <div class="tech-strip-inner">
-      <span class="tech-label">{{ t().techLabel }}</span>
-      <div class="tech-chips">
-        <span class="tech-chip" *ngFor="let tech of technologies">{{ tech }}</span>
-      </div>
-    </div>
+  <section class="tech-bar" *ngIf="is('home')" [attr.aria-label]="t().techAria">
+    <span *ngFor="let tech of heroTech; let last = last" [class.last]="last">{{ tech }}</span>
   </section>
 
   <section class="page-hero projects-hero" *ngIf="is('projects')">
@@ -110,95 +83,52 @@
   </section>
 
   <!-- ══════════ HOME · SELECTED WORK (real projects from the API) ══════════ -->
-  <section class="section work-section" *ngIf="is('home')">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">{{ t().workEyebrow }}</p>
-        <h2>{{ t().workTitle }}</h2>
-      </div>
-      <a routerLink="/projects" class="section-link">{{ t().workAll }} <site-icon name="arrow" [flip]="rtl()" /></a>
-    </div>
-
-    <div class="work-grid" *ngIf="homeProjects().length; else workEmpty">
-      <article class="work-card" *ngFor="let project of homeProjects(); let i = index">
-        <div class="work-media">
-          <img *ngIf="coverFor(project)" [src]="coverFor(project)" [alt]="project.name" loading="lazy" />
-          <span *ngIf="!coverFor(project)" class="work-media-fallback" aria-hidden="true">{{ project.name.charAt(0) }}</span>
-          <span class="work-index" aria-hidden="true">0{{ i + 1 }}</span>
-        </div>
-        <div class="work-body">
-          <p class="work-stack" *ngIf="project.stack" dir="auto">{{ project.stack }}</p>
-          <h3 dir="auto">{{ project.name }}</h3>
-          <p class="work-text" dir="auto">{{ project.description }}</p>
-          <div class="work-actions">
-            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">{{ t().workVisit }} <site-icon name="external" /></a>
-            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">{{ t().workCode }} <site-icon name="external" /></a>
+  <section class="row-section" *ngIf="is('home')">
+    <p class="gutter-label">{{ t().workEyebrow }}</p>
+    <div class="row-body">
+      <div class="work-rows" *ngIf="homeProjects().length; else workEmpty">
+        <article class="work-row" *ngFor="let project of homeProjects()">
+          <div class="work-row-main">
+            <h3 dir="auto">{{ projectTitle(project) }}</h3>
+            <p dir="auto">{{ projectText(project) }}</p>
           </div>
-        </div>
-      </article>
+          <p class="work-row-stack" *ngIf="project.stack" dir="ltr">{{ project.stack }}</p>
+          <a class="work-row-go" *ngIf="project.github || project.link"
+             [href]="project.github || project.link" target="_blank" rel="noopener"
+             [attr.aria-label]="projectTitle(project)">
+            <site-icon name="external" />
+          </a>
+        </article>
+      </div>
+      <ng-template #workEmpty>
+        <p class="empty-note">{{ projectsLoading() ? t().workLoading : t().workEmpty }}</p>
+      </ng-template>
     </div>
-
-    <ng-template #workEmpty>
-      <p class="empty-note">
-        {{ projectsLoading() ? t().workLoading : t().workEmpty }}
-      </p>
-    </ng-template>
   </section>
 
   <!-- ══════════ HOME · SERVICES ══════════ -->
-  <section class="section services-section" *ngIf="is('home')">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">{{ t().servicesEyebrow }}</p>
-        <h2>{{ t().servicesTitle }}</h2>
-      </div>
-      <a routerLink="/services" class="section-link">{{ t().servicesAll }} <site-icon name="arrow" [flip]="rtl()" /></a>
-    </div>
-    <div class="card-grid">
-      <a class="service-card" *ngFor="let service of services(); let i = index" [routerLink]="service.link">
-        <div class="service-card-top">
-          <span class="service-index" aria-hidden="true">0{{ i + 1 }}</span>
-        </div>
-        <h3>{{ service.title }}</h3>
-        <p>{{ service.text }}</p>
-        <span class="service-more">{{ t().serviceDetails }} <site-icon name="arrow" [flip]="rtl()" /></span>
-      </a>
-    </div>
-  </section>
-
-  <!-- ══════════ HOME · HOW I WORK ══════════ -->
-  <section class="section steps-section" *ngIf="is('home')">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">{{ t().stepsEyebrow }}</p>
-        <h2>{{ t().stepsTitle }}</h2>
+  <section class="row-section" *ngIf="is('home')">
+    <p class="gutter-label">{{ t().servicesEyebrow }}</p>
+    <div class="row-body">
+      <div class="svc-columns">
+        <a class="svc-col" *ngFor="let service of services()" [routerLink]="service.link">
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.text }}</p>
+        </a>
       </div>
     </div>
-    <ol class="steps-grid">
-      <li *ngFor="let step of steps(); let i = index">
-        <span class="step-number" aria-hidden="true">0{{ i + 1 }}</span>
-        <h3>{{ step.title }}</h3>
-        <p>{{ step.text }}</p>
-      </li>
-    </ol>
   </section>
 
   <!-- ══════════ HOME · ARTICLES ══════════ -->
-  <section class="section" *ngIf="is('home')">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">{{ t().articlesEyebrow }}</p>
-        <h2>{{ t().articlesTitle }}</h2>
+  <section class="row-section" *ngIf="is('home')">
+    <p class="gutter-label">{{ t().articlesEyebrow }}</p>
+    <div class="row-body">
+      <div class="art-columns">
+        <a class="art-col" *ngFor="let article of articles()" [routerLink]="article.link">
+          <h3>{{ article.title }}</h3>
+          <p>{{ article.summary }}</p>
+        </a>
       </div>
-      <a routerLink="/blog" class="section-link">{{ t().articlesAll }} <site-icon name="arrow" [flip]="rtl()" /></a>
-    </div>
-    <div class="article-grid">
-      <a class="article-card" *ngFor="let article of articles(); let i = index" [routerLink]="article.link">
-        <span class="article-index" aria-hidden="true">0{{ i + 1 }}</span>
-        <h2>{{ article.title }}</h2>
-        <p>{{ article.summary }}</p>
-        <span class="article-more">{{ t().articleRead }} <site-icon name="arrow" [flip]="rtl()" /></span>
-      </a>
     </div>
   </section>
 
@@ -393,7 +323,6 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <a class="brand" routerLink="/">
-          <img src="/favicon.svg" width="34" height="34" alt="Mohammed Zaghloul logo" />
           <span>{{ t().brand }}</span>
         </a>
         <p class="footer-role" dir="ltr">Full-stack .NET &amp; Angular Developer</p>

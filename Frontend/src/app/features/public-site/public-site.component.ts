@@ -67,7 +67,6 @@ interface SiteCopy {
   menuOpenLabel: string;
   menuCloseLabel: string;
 
-  statusPill: string;
   heroName: string;
   heroDesc1: string;
   heroDesc2: string;
@@ -228,14 +227,13 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     menuOpenLabel: 'Open menu',
     menuCloseLabel: 'Close menu',
 
-    statusPill: 'Available for new projects',
     heroName: 'Mohammed Zaghloul',
     heroDesc1: 'I build complete web applications — from the ',
     heroDesc2: ' and the database up to the interface — using ',
     heroDesc3: ' and ',
     heroDesc4: ' on ',
     heroDesc5: ', with clean code that stays maintainable and easy to grow.',
-    heroCtaWork: 'View my work',
+    heroCtaWork: 'See the work',
     heroCtaContact: 'Contact me',
     statProjects: 'Published projects',
     statServices: 'Services',
@@ -255,7 +253,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     projectsCtaServices: 'Browse the services',
 
     workEyebrow: 'Selected work',
-    workTitle: 'Projects actually published',
+    workTitle: 'Selected work',
     workAll: 'All projects',
     workVisit: 'Visit project',
     workCode: 'Code',
@@ -264,33 +262,27 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     projectsEmpty: 'No published projects yet.',
 
     servicesEyebrow: 'Services',
-    servicesTitle: 'What I can build for your project',
+    servicesTitle: 'What I do',
     servicesAll: 'All services',
     serviceDetails: 'Details',
     services: [
       {
         title: 'Backend API development',
-        text: 'RESTful APIs built with ASP.NET Core, JWT authentication, Entity Framework Core and SQL Server.',
+        text: 'REST APIs in ASP.NET Core with JWT, Entity Framework Core and SQL Server, documented and ready for a front end to build on.',
         link: '/services/backend-api',
         icon: 'fas fa-server'
       },
       {
-        title: 'Dashboard development',
-        text: 'Admin dashboards for products, users, orders, articles and messages, with clear permissions.',
+        title: 'Admin dashboards',
+        text: 'Products, users, orders and messages, with real permissions per role and the tasks staff repeat every day.',
         link: '/services/dashboard-development',
         icon: 'fas fa-gauge-high'
       },
       {
-        title: 'Business website design',
-        text: 'A fast, responsive site for companies and individuals, with basic SEO and a clear contact form.',
+        title: 'Custom web applications & SaaS MVPs',
+        text: 'A working first version of your product: the data model, the API, the interface and a deploy.',
         link: '/services/business-website',
         icon: 'fas fa-globe'
-      },
-      {
-        title: 'Portfolio website design',
-        text: 'A professional portfolio for developers and designers that presents skills and projects in an organised way.',
-        link: '/services/portfolio-website',
-        icon: 'fas fa-id-badge'
       }
     ],
 
@@ -329,9 +321,9 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     ],
 
     ctaEyebrow: 'Ready to start',
-    ctaTitle: 'Got a project idea?',
+    ctaTitle: 'Tell me what you are building',
     ctaText: 'Send me a short brief and I will reply with a clear plan and an estimate.',
-    ctaButton: 'Start the conversation',
+    ctaButton: 'Send the brief',
 
     servicesHeroEyebrow: 'My services',
     servicesHeroTitle: 'Full web development services',
@@ -484,14 +476,13 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     menuOpenLabel: 'فتح القائمة',
     menuCloseLabel: 'إغلاق القائمة',
 
-    statusPill: 'متاح لمشاريع جديدة',
     heroName: 'محمد زغلول',
     heroDesc1: 'أبني تطبيقات ويب كاملة — من الـ',
     heroDesc2: ' وقاعدة البيانات حتى الواجهة — باستخدام ',
     heroDesc3: ' و ',
     heroDesc4: ' على ',
     heroDesc5: '، بكود منظم قابل للصيانة والتوسّع.',
-    heroCtaWork: 'شاهد أعمالي',
+    heroCtaWork: 'شوف الشغل',
     heroCtaContact: 'تواصل معي',
     statProjects: 'مشاريع منشورة',
     statServices: 'خدمات',
@@ -510,7 +501,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     projectsCtaServices: 'استعرض الخدمات',
 
     workEyebrow: 'أعمال مختارة',
-    workTitle: 'مشاريع منشورة فعليًا',
+    workTitle: 'أعمال مختارة',
     workAll: 'كل المشاريع',
     workVisit: 'زيارة المشروع',
     workCode: 'الكود',
@@ -519,7 +510,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     projectsEmpty: 'لا توجد مشاريع منشورة بعد.',
 
     servicesEyebrow: 'الخدمات',
-    servicesTitle: 'ما الذي يمكنني تنفيذه لمشروعك؟',
+    servicesTitle: 'اللي بعمله',
     servicesAll: 'كل الخدمات',
     serviceDetails: 'التفاصيل',
     services: [
@@ -530,22 +521,16 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
         icon: 'fas fa-server'
       },
       {
-        title: 'تطوير Dashboard',
+        title: 'لوحات تحكم إدارية',
         text: 'لوحات تحكم لإدارة المنتجات والمستخدمين والطلبات والمقالات والرسائل بصلاحيات واضحة.',
         link: '/services/dashboard-development',
         icon: 'fas fa-gauge-high'
       },
       {
-        title: 'تصميم موقع تعريفي',
-        text: 'موقع سريع ومتجاوب للشركات والأفراد مع SEO أساسي ونموذج تواصل واضح.',
+        title: 'تطبيقات ويب مخصصة وMVP لمنتج SaaS',
+        text: 'نسخة أولى شغالة من منتجك: نموذج البيانات والـAPI والواجهة والنشر.',
         link: '/services/business-website',
         icon: 'fas fa-globe'
-      },
-      {
-        title: 'تصميم Portfolio',
-        text: 'بورتفوليو احترافي للمطورين والمصممين لعرض المهارات والمشاريع بطريقة منظمة.',
-        link: '/services/portfolio-website',
-        icon: 'fas fa-id-badge'
       }
     ],
 
@@ -584,9 +569,9 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     ],
 
     ctaEyebrow: 'جاهز للبدء',
-    ctaTitle: 'عندك فكرة مشروع؟',
+    ctaTitle: 'احكيلي بتعمل إيه',
     ctaText: 'أرسل تفاصيل مختصرة وأرد عليك بخطة تنفيذ واضحة ومدة تقديرية.',
-    ctaButton: 'ابدأ الحديث',
+    ctaButton: 'ابعت الموجز',
 
     servicesHeroEyebrow: 'خدماتي',
     servicesHeroTitle: 'خدمات تطوير ويب كاملة',
@@ -801,6 +786,40 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
 
   /** The home page shows a selection; /projects lists everything. */
   readonly homeProjects = computed(() => this.liveProjects().slice(0, 3));
+
+  /**
+   * The projects come from the API in English. In Arabic the name and the
+   * description are shown in Arabic and only the stack stays Latin, so the
+   * page reads as an Arabic page rather than an English one with a flipped
+   * layout.
+   */
+  private readonly projectArabic: Record<string, { name: string; text: string }> = {
+    'ghazal pos': {
+      name: 'غزال — نظام نقاط بيع',
+      text: 'نظام كاشير وإدارة متجر لتجار التجزئة في مصر: المخزون والمشتريات والحسابات وفاتورة الضرائب الإلكترونية.',
+    },
+    'eco / e-commerce platform': {
+      name: 'ECO — متجر إلكتروني',
+      text: 'كتالوج منتجات، تحقق مباشر من المخزون، دفع بـStripe، تتبع الطلبات، ولوحة تحكم بتحليلات البيع.',
+    },
+    'school management system': {
+      name: 'نظام إدارة المدارس',
+      text: 'الطلاب والمدرسون وأولياء الأمور في نظام واحد: الحضور والواجبات والامتحانات والإشعارات.',
+    },
+  };
+
+  projectTitle(project: ProjectCard): string {
+    if (this.lang() !== 'ar') return project.name;
+    return this.projectArabic[(project.name || '').trim().toLowerCase()]?.name ?? project.name;
+  }
+
+  projectText(project: ProjectCard): string {
+    if (this.lang() !== 'ar') return project.description;
+    return this.projectArabic[(project.name || '').trim().toLowerCase()]?.text ?? project.description;
+  }
+
+  /** The four words that carry the home page's credibility bar. */
+  readonly heroTech = ['ASP.NET Core', 'Angular', 'SQL Server', 'Clean Architecture'];
 
   readonly technologies = [
     'ASP.NET Core',

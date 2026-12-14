@@ -5,19 +5,23 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :host {
-  --ink: #0b1220;
-  --bg: #f5f7fb;
-  --line: #e3e8f0;
-  --muted: #5b6675;
+  /* Warm paper rather than the off-white every generated site ships with, and a
+     deep teal-black for the two dark surfaces instead of navy. */
+  --ink: #12161b;
+  --bg: #f6f4f0;
+  --surface: #ffffff;
+  --line: #e2ddd4;
+  --muted: #5c6470;
   --accent: #0f766e;
   --accent-bright: #2dd4bf;
-  --accent-soft: #e7f5f2;
+  --accent-soft: #e8f1ef;
+  --deep: #0c1a18;
   --radius: 18px;
 
   display: block;
   min-height: 100vh;
   background: var(--bg);
-  color: #172033;
+  color: var(--ink);
   font-family: 'Inter', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -65,11 +69,23 @@
 }
 
 .brand {
-  gap: 10px;
-  color: #0b1220;
-  font-weight: 900;
-  font-size: 1.02rem;
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* The mark is a rule and the name: no square, no glyph, nothing to load. */
+.brand::before {
+  content: '';
+  width: 26px;
+  height: 2px;
+  background: var(--accent);
+  flex: none;
 }
 
 .brand img {
@@ -103,7 +119,7 @@
 }
 
 .nav-links a.active-link {
-  background: #0b1220;
+  background: var(--ink);
   color: #ffffff;
 }
 
@@ -238,7 +254,7 @@
   width: min(1140px, calc(100% - 32px));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
   gap: 56px;
 }
@@ -278,22 +294,11 @@
 }
 
 .hero-role {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 0 0;
-  color: #cbd5e1;
-  font-size: 0.95rem;
+  margin: 14px 0 0;
+  color: var(--accent-bright);
+  font-size: 0.92rem;
   font-weight: 700;
-}
-
-.hero-role bdi {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 /* The global sheet appends a decorative '.' after .hero-role; here the role is a
@@ -473,7 +478,7 @@
 
 .section-head h2 {
   margin: 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   line-height: 1.35;
   font-weight: 900;
@@ -604,7 +609,7 @@
 
 .work-body h3 {
   margin: 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: 1.14rem;
   line-height: 1.45;
 }
@@ -712,7 +717,7 @@
 
 .service-card h3 {
   margin: 6px 0 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: 1.05rem;
   line-height: 1.5;
 }
@@ -788,7 +793,7 @@
 
 .steps-grid h3 {
   margin: 0 0 8px;
-  color: #0b1220;
+  color: var(--ink);
   font-size: 1.08rem;
 }
 
@@ -837,7 +842,7 @@
 
 .article-card h2 {
   margin: 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: clamp(1.05rem, 2vw, 1.22rem);
   line-height: 1.55;
 }
@@ -873,7 +878,7 @@
   border-radius: 24px;
   /* One flat surface. The green radial bloom behind it was the only gradient
      on the page and made the closing band read as a different product. */
-  background: #111416;
+  background: var(--deep);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
   display: flex;
@@ -906,10 +911,12 @@
   line-height: 1.85;
 }
 
+/* The band's button is the same accent button as the hero's, not a white one:
+   one primary action on the page, in one colour. */
 .cta-band .btn-primary {
   flex: none;
-  background: #ffffff;
-  color: #0b1220;
+  background: var(--accent);
+  color: #ffffff;
   box-shadow: none;
 }
 
@@ -940,7 +947,7 @@
 .page-hero h1,
 .article-page h1 {
   margin: 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: clamp(1.85rem, 3.4vw, 2.65rem);
   line-height: 1.32;
   letter-spacing: -0.01em;
@@ -992,7 +999,7 @@
 
 .split-section h2 {
   margin: 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: 1.15rem;
 }
 
@@ -1048,7 +1055,7 @@
 
 .stack-item h2 {
   margin: 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: 1.12rem;
   font-weight: 800;
 }
@@ -1069,7 +1076,7 @@
 
 .article-page h2 {
   margin: 36px 0 0;
-  color: #0b1220;
+  color: var(--ink);
   font-size: 1.4rem;
 }
 
@@ -1101,7 +1108,7 @@
   overflow-wrap: anywhere;
   background: #ffffff;
   border: 1px solid var(--line);
-  color: #0b1220;
+  color: var(--ink);
   font-weight: 900;
   text-decoration: none;
 }
@@ -1460,7 +1467,7 @@
   border-radius: 10px;
   border: 1px solid var(--line);
   background: #ffffff;
-  color: var(--ink, #0b1220);
+  color: var(--ink);
   font-size: 1rem;
   cursor: pointer;
 }
@@ -1522,4 +1529,280 @@
  * behind the hero. The header has to sit above the page for the menu to work. */
 .site-shell > .site-nav {
   z-index: 40;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   Grid layout: a label column on the start side, content beside it.
+   Shared by the work, services and writing rows on the home page.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Both rows sit on the same 1140px column as the hero and the sections. */
+.tech-bar,
+.row-section {
+  width: min(1140px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.tech-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  padding-block: 18px;
+  border-block-end: 1px solid var(--line);
+  color: #2c333d;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.tech-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.tech-bar span::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tech-bar span.last::after {
+  content: none;
+}
+
+.row-section {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 26px;
+  padding-block: 46px;
+  border-block-end: 1px solid var(--line);
+}
+
+.gutter-label {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.row-body {
+  min-width: 0;
+}
+
+/* Projects as rows, not three identical cards. */
+.work-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.work-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 26px;
+  gap: 22px;
+  align-items: baseline;
+  padding-block: 22px;
+  border-block-start: 1px solid var(--line);
+}
+
+.work-row:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.work-row h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.work-row p {
+  margin: 7px 0 0;
+  max-width: 36rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.work-row-stack {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.79rem;
+  line-height: 1.6;
+  text-align: end;
+}
+
+.work-row-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+/* Services: three columns separated by rules, no numbers, no icon chips. */
+.svc-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 40px;
+}
+
+.svc-col {
+  display: block;
+  padding-block: 20px 0;
+  border-block-start: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.svc-col h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.02rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.svc-col p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 0.89rem;
+  line-height: 1.75;
+}
+
+.svc-col:hover h3 {
+  color: var(--accent);
+}
+
+/* The hero screenshot sits in a browser frame: a thin bar, three dots and the
+   page name. It frames a real screen instead of imitating an editor. */
+.hero-shot {
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f1b23;
+}
+
+.shot-chrome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.shot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.shot-url {
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #9aa8b6;
+  font-size: 0.68rem;
+}
+
+.hero-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Arabic: a taller line and no negative tracking. Inter carries no Arabic, so
+   the stack falls through to IBM Plex Sans Arabic for every Arabic glyph while
+   Latin terms stay in Inter. */
+:host-context([dir='rtl']) .hero-description,
+:host-context([dir='rtl']) .work-row p,
+:host-context([dir='rtl']) .svc-col p,
+:host-context([dir='rtl']) .article-card p,
+:host-context([dir='rtl']) .footer-brand p {
+  line-height: 1.85;
+}
+
+:host-context([dir='rtl']) .hero-title,
+:host-context([dir='rtl']) .section-head h2,
+:host-context([dir='rtl']) .work-row h3,
+:host-context([dir='rtl']) .svc-col h3 {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .row-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-block: 34px;
+  }
+
+  .work-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .work-row-stack {
+    text-align: start;
+  }
+
+  .work-row-go {
+    display: none;
+  }
+
+  .svc-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Articles: two columns with a rule above each, same as the services row. */
+.art-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+}
+
+.art-col {
+  display: block;
+  padding-block: 16px 0;
+  border-block-start: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.art-col h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.art-col p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.75;
+}
+
+.art-col:hover h3 {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .art-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
 }
