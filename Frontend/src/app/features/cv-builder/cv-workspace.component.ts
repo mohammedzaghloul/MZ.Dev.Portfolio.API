@@ -842,6 +842,16 @@ export class CvWorkspaceComponent implements OnInit {
     };
     document.addEventListener('keydown', onKey);
     this.destroyRef.onDestroy(() => document.removeEventListener('keydown', onKey));
+
+    // Closing the tab or reloading is the one exit the router guard cannot see.
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!this.dirty()) return;
+      event.preventDefault();
+      // Older browsers need a value on returnValue to show their own prompt.
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    this.destroyRef.onDestroy(() => window.removeEventListener('beforeunload', onBeforeUnload));
     // Autosave. Every mutation flows through `doc`, so debouncing here covers
     // content edits, style changes and section visibility at once.
     effect(() => {
@@ -1366,6 +1376,19 @@ export class CvWorkspaceComponent implements OnInit {
       default:
         return false;
     }
+  }
+
+  /**
+   * True when the document holds edits the server has not seen yet.
+   *
+   * The router guard and the beforeunload listener both ask this, so leaving the
+   * editor - by link, by back button or by closing the tab - cannot silently
+   * drop work now that saving is manual.
+   */
+  hasUnsavedChanges(): boolean {
+    // A freshly opened blank CV is "dirty" against a null lastPersisted, but
+    // nobody typed anything yet, so it must not trigger a warning on the way out.
+    return this.dirty() && this.userEdited();
   }
 
   save(): void {

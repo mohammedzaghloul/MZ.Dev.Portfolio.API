@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { unsavedChangesGuard } from './features/cv-builder/cv-unsaved-changes.guard';
 import { adminGuard } from './core/guards/admin.guard';
 
 /**
@@ -96,12 +97,14 @@ export const routes: Routes = [
   {
     path: 'cv/create',
     loadComponent: () => import('./features/cv-builder/cv-workspace.component').then(m => m.CvWorkspaceComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard]
   },
   {
     path: 'cv/edit/:id',
     loadComponent: () => import('./features/cv-builder/cv-workspace.component').then(m => m.CvWorkspaceComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard]
   },
   {
     // The internal render target for server-side PDF export. It is guarded
