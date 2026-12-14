@@ -49,7 +49,7 @@
         <h1 class="hero-title">{{ t().heroName }}</h1>
 
         <p class="hero-role">
-          <bdi dir="ltr">Fullstack .NET Developer</bdi>
+          <bdi dir="ltr">Full-stack .NET &amp; Angular Developer</bdi>
           <bdi dir="ltr">ASP.NET Core</bdi>
           <bdi dir="ltr">Angular</bdi>
         </p>
@@ -81,15 +81,8 @@
         </dl>
       </div>
 
-      <div class="hero-visual" aria-hidden="true">
-        <div class="code-card">
-          <div class="code-card-bar">
-            <span class="code-dot"></span>
-            <span class="code-dot"></span>
-            <span class="code-dot"></span>
-            <span class="code-file" dir="ltr">Program.cs</span>
-          </div>
-          <pre class="code-body" dir="ltr"><code><span class="c-key">var</span> builder = WebApplication.<span class="c-fn">CreateBuilder</span>(args);
+      <div class="hero-visual">
+        <pre class="code-body" dir="ltr"><code><span class="c-key">var</span> builder = WebApplication.<span class="c-fn">CreateBuilder</span>(args);
 
 builder.Services.<span class="c-fn">AddCors</span>(builder.Configuration);
 builder.Services.<span class="c-fn">AddDbContext</span>&lt;AppDb&gt;();
@@ -102,11 +95,6 @@ app.<span class="c-fn">UseAuthentication</span>();
 app.<span class="c-fn">MapControllers</span>();
 
 app.<span class="c-fn">Run</span>();</code></pre>
-          <div class="code-card-foot">
-            <span class="code-status"></span>
-            <span dir="ltr">Build succeeded · 0 warnings</span>
-          </div>
-        </div>
       </div>
     </div>
   </header>
@@ -419,7 +407,7 @@ app.<span class="c-fn">Run</span>();</code></pre>
           <img src="/favicon.svg" width="34" height="34" alt="Mohammed Zaghloul logo" />
           <span>{{ t().brand }}</span>
         </a>
-        <p class="footer-role" dir="ltr">Fullstack .NET Developer</p>
+        <p class="footer-role" dir="ltr">Full-stack .NET &amp; Angular Developer</p>
         <p>{{ t().footerText1 }}<bdi dir="ltr">ASP.NET Core</bdi>{{ t().footerText2 }}<bdi dir="ltr">Angular</bdi>{{ t().footerText3 }}<bdi dir="ltr">SQL Server</bdi>{{ t().footerText4 }}</p>
       </div>
 
