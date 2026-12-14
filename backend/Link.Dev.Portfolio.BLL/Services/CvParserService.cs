@@ -4,6 +4,7 @@ using System.IO;
 using System.Net.Http;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Link.Dev.Profolie.BLL.Dto.CvDto;
@@ -84,16 +85,16 @@ namespace Link.Dev.Profolie.BLL.Services
 
             if (string.IsNullOrEmpty(groqApiKey) && string.IsNullOrEmpty(geminiApiKey))
             {
-                // No provider is configured. Returning fabricated sample data here
-                // would put a made-up person in front of the user as if it had
-                // been read from their file, which is exactly what the importer
-                // promises never to do. Fail loudly instead.
-                throw new InvalidOperationException(
-                    "No AI provider is configured. Set Groq:ApiKey or Gemini:ApiKey to enable resume import.");
+                // No AI provider configured: read the file with the deterministic
+                // parser instead. It only copies what the document actually says,
+                // so import keeps working without a key and without inventing data.
+                return Sanitize(ParseLocally(cvText));
             }
 
             if (!string.IsNullOrEmpty(groqApiKey))
             {
+                try
+                {
                 var client = _httpClientFactory.CreateClient();
                 var requestUrl = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -165,10 +166,20 @@ CV Text:
                     PropertyNameCaseInsensitive = true
                 };
                 var extractedData = JsonSerializer.Deserialize<CvExtractedDataDto>(contentText, options);
-                return Sanitize(extractedData ?? throw new Exception("Failed to deserialize structured CV data from Groq API."));
+                if (extractedData == null) throw new Exception("Failed to deserialize structured CV data from Groq API.");
+                return Sanitize(extractedData);
+                }
+                catch (Exception)
+                {
+                    // A rejected key, an outage or a malformed model answer must not
+                    // take the importer down. Fall back to reading the file itself.
+                    return Sanitize(ParseLocally(cvText));
+                }
             }
             else if (!string.IsNullOrEmpty(geminiApiKey))
             {
+                try
+                {
                 var client = _httpClientFactory.CreateClient();
                 var requestUrl = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={geminiApiKey}";
 
@@ -254,16 +265,192 @@ CV Text:
                 };
                 var extractedData = JsonSerializer.Deserialize<CvExtractedDataDto>(textResponse, options);
 
-                return extractedData ?? throw new Exception("Failed to deserialize structured CV data from Gemini API.");
+                if (extractedData == null) throw new Exception("Failed to deserialize structured CV data from Gemini API.");
+                return Sanitize(extractedData);
+                }
+                catch (Exception)
+                {
+                    return Sanitize(ParseLocally(cvText));
+                }
             }
             else
             {
-                // Unreachable: the guard at the top of this method already threw
-                // when neither provider is configured. Kept explicit rather than
-                // silently returning empty data.
-                throw new InvalidOperationException(
-                    "No AI provider is configured. Set Groq:ApiKey or Gemini:ApiKey to enable resume import.");
+                return Sanitize(ParseLocally(cvText));
             }
+        }
+
+        private static readonly Regex EmailRegex =
+            new Regex(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", RegexOptions.Compiled);
+
+        private static readonly Regex PhoneRegex =
+            new Regex(@"(\+?\d[\d\s\-().]{7,}\d)", RegexOptions.Compiled);
+
+        private static readonly Regex NameShapeRegex =
+            new Regex(@"^[\p{L}][\p{L}\.\-' ]*$", RegexOptions.Compiled);
+
+        private static readonly Regex BulletPrefixRegex =
+            new Regex(@"^[\s•▪◦·\-–—*]+|^\d{1,2}[.)]\s+", RegexOptions.Compiled);
+
+        private static readonly Dictionary<string, string> SectionHeadings =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["summary"] = "summary|professional summary|profile|about me|about|objective|career objective|نبذة|نبذة عني|الملخص|ملخص",
+                ["skills"] = "skills|technical skills|core skills|key skills|technologies|tech stack|tools|المهارات|المهارات التقنية|مهارات",
+                ["education"] = "education|academic background|qualifications|التعليم|المؤهل العلمي|المؤهلات|الدراسة",
+                ["experience"] = "experience|work experience|professional experience|employment history|employment|الخبرة|الخبرات|الخبرة العملية|الخبره",
+                ["projects"] = "projects|selected projects|personal projects|selected work|المشاريع|مشاريع"
+            };
+
+        /// <summary>
+        /// Reads a CV straight from its own text, with no external service.
+        ///
+        /// Every value here is copied from the document: the name is the first
+        /// line that looks like a person's name, the email and phone come from
+        /// the first address and number in the text, and the lists come from the
+        /// lines that sit under a recognised heading. Nothing is inferred, and a
+        /// field the document does not contain stays empty.
+        /// </summary>
+        private static CvExtractedDataDto ParseLocally(string cvText)
+        {
+            var raw = cvText ?? string.Empty;
+
+            var lines = raw
+                .Replace("\r", "\n")
+                .Split('\n')
+                .Select(line => Regex.Replace(line, @"[ \t]+", " ").Trim())
+                .Where(line => line.Length > 0)
+                .ToList();
+
+            var data = new CvExtractedDataDto();
+
+            var email = EmailRegex.Match(raw);
+            if (email.Success) data.Email = email.Value.Trim();
+
+            var phone = PhoneRegex.Match(raw);
+            if (phone.Success) data.Phone = phone.Value.Trim();
+
+            data.FullName = GuessName(lines);
+
+            var buckets = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["summary"] = new List<string>(),
+                ["skills"] = new List<string>(),
+                ["education"] = new List<string>(),
+                ["experience"] = new List<string>(),
+                ["projects"] = new List<string>()
+            };
+
+            var current = string.Empty;
+            foreach (var line in lines)
+            {
+                var heading = MatchHeading(line);
+                if (heading != null)
+                {
+                    current = heading.Value.Key;
+                    var remainder = line.Substring(heading.Value.Length).TrimStart(':', '-', '–', '—', '|', ' ').Trim();
+                    if (remainder.Length > 2) buckets[current].Add(remainder);
+                    continue;
+                }
+
+                if (current.Length > 0) buckets[current].Add(line);
+            }
+
+            var about = string.Join(" ", buckets["summary"]).Trim();
+            if (about.Length > 1500) about = about.Substring(0, 1500).Trim();
+            data.About = about.Length > 0 ? about : null;
+
+            data.Skills = SplitSkills(buckets["skills"]);
+            data.Education = TakeItems(buckets["education"]);
+            data.Experience = TakeItems(buckets["experience"]);
+            data.Projects = TakeItems(buckets["projects"]);
+
+            return data;
+        }
+
+        private static KeyValuePair<string, int>? MatchHeading(string line)
+        {
+            var candidate = line.TrimEnd(':', ' ').Trim();
+            if (candidate.Length == 0 || candidate.Length > 40) return null;
+            if (candidate.Split(' ').Length > 4) return null;
+
+            var bare = BulletPrefixRegex.Replace(candidate, string.Empty).Trim();
+            if (bare.Length == 0) return null;
+
+            foreach (var pair in SectionHeadings)
+            {
+                foreach (var word in pair.Value.Split('|'))
+                {
+                    if (string.Equals(bare, word, StringComparison.OrdinalIgnoreCase))
+                        return new KeyValuePair<string, int>(pair.Key, line.Length);
+
+                    // "Experience: Acme" or "Skills: C#, SQL" — heading plus content on one line.
+                    if (bare.StartsWith(word + ":", StringComparison.OrdinalIgnoreCase) ||
+                        bare.StartsWith(word + " -", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var at = line.IndexOf(word, StringComparison.OrdinalIgnoreCase);
+                        var end = at < 0 ? line.Length : Math.Min(line.Length, at + word.Length);
+                        return new KeyValuePair<string, int>(pair.Key, end);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static string? GuessName(List<string> lines)
+        {
+            foreach (var line in lines.Take(10))
+            {
+                var candidate = BulletPrefixRegex.Replace(line, string.Empty).Trim();
+                if (candidate.Length < 3 || candidate.Length > 60) continue;
+                if (candidate.Contains('@') || candidate.Contains("http", StringComparison.OrdinalIgnoreCase)) continue;
+                if (candidate.Any(char.IsDigit)) continue;
+                if (candidate.Contains('|') || candidate.Contains(':')) continue;
+                if (MatchHeading(candidate) != null) continue;
+                if (!NameShapeRegex.IsMatch(candidate)) continue;
+
+                var words = candidate.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (words.Length < 2 || words.Length > 4) continue;
+
+                return candidate;
+            }
+
+            return null;
+        }
+
+        private static List<string> SplitSkills(List<string> lines)
+        {
+            var separators = new[] { ',', ';', '|', '•', '·', '▪', '◦' };
+            var result = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var line in lines)
+            {
+                foreach (var piece in line.Split(separators, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var skill = BulletPrefixRegex.Replace(piece, string.Empty).Trim();
+                    if (skill.Length < 1 || skill.Length > 45) continue;
+                    if (skill.Split(' ').Length > 5) continue;
+                    if (seen.Add(skill)) result.Add(skill);
+                }
+            }
+
+            return result.Take(40).ToList();
+        }
+
+        private static List<string> TakeItems(List<string> lines)
+        {
+            var result = new List<string>();
+
+            foreach (var line in lines)
+            {
+                var item = BulletPrefixRegex.Replace(line, string.Empty).Trim();
+                if (item.Length < 3) continue;
+                if (result.Count > 0 && item.Length <= 2) continue;
+                result.Add(item.Length > 400 ? item.Substring(0, 400).Trim() : item);
+            }
+
+            return result.Take(25).ToList();
         }
 
         /// <summary>
