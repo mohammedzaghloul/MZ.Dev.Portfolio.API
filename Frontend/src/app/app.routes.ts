@@ -115,7 +115,8 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cv-builder/cv-public.component').then(m => m.CvPublicComponent)
   },
   {
+    // A real 404. `redirectTo: ''` made every dead link land on the home page.
     path: '**',
-    redirectTo: ''
+    loadComponent: () => import('./features/not-found/not-found.component').then(m => m.NotFoundComponent)
   }
 ];
