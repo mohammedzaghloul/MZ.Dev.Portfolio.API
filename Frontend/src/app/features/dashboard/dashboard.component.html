@@ -11,7 +11,7 @@
            [attr.aria-expanded]="!sidebarCollapsed()"
            aria-label="Toggle sidebar navigation">
         <span class="logo-icon">
-          <img src="/favicon.svg" alt="Portfolio Logo" class="logo-img">
+          <span class="logo-rule" aria-hidden="true"></span>
           <span class="logo-hover-indicator" aria-hidden="true" *ngIf="sidebarCollapsed()">
             <i class="fas fa-angles-right"></i>
           </span>
@@ -19,7 +19,7 @@
         <div class="logo-text-group" *ngIf="!sidebarCollapsed()">
           <div class="logo-text-stack">
             <span class="logo-text">Mohammed Zaghloul</span>
-            <span class="logo-sub">Developer Studio</span>
+            <span class="logo-sub">Workspace</span>
           </div>
         </div>
       </div>

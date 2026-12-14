@@ -6,10 +6,10 @@
   <aside class="admin-sidebar" [class.mobile-open]="mobileSidebarOpen()">
     <div class="sidebar-header">
       <a routerLink="/admin" class="sidebar-brand" [title]="tr(this.tr('لوحة تحكم النظام', 'System dashboard'), 'System dashboard')">
-        <img src="/favicon.svg" alt="Portfolio Builder Logo" class="brand-logo-img" />
+        <span class="brand-rule" aria-hidden="true"></span>
         <div class="brand-meta">
           <span class="brand-title">{{ tr('محمد زغلول', 'Mohammed Zaghloul') }}</span>
-          <span class="brand-subtitle">{{ tr(this.tr('لوحة تحكم المسؤول', 'Admin dashboard'), 'Admin dashboard') }}</span>
+          <span class="brand-subtitle">{{ tr('المسؤول', 'Admin') }}</span>
         </div>
       </a>
       <button class="mobile-close-btn" (click)="closeMobileSidebar()" [title]="tr(this.tr('إغلاق القائمة', 'Close menu'), 'Close menu')">
