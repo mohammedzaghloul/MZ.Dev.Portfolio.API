@@ -79,11 +79,41 @@
   justify-content: center;
   align-items: center;
   padding: 60px;
-  background:
-    radial-gradient(ellipse at 75% 20%, rgba(var(--accent-rgb), 0.12), transparent 55%),
-    linear-gradient(155deg, color-mix(in srgb, var(--surface) 72%, transparent), color-mix(in srgb, var(--bg) 88%, transparent));
-  border-left: 1px solid rgba(var(--accent-rgb), 0.10);
+  /* One flat surface. The glow and the two-stop gradient that used to sit here
+     are the decoration this page does not need. */
+  background: var(--surface);
+  border-left: 1px solid var(--border);
   overflow: hidden;
+}
+
+/* The mark: a short rule and the name, the same shape as the public header. */
+.auth-logo {
+  display: none;
+}
+
+.auth-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.auth-rule {
+  display: inline-block;
+  width: 26px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.auth-line {
+  margin: 14px 0 0;
+  max-width: 26rem;
+  color: var(--text-dim);
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 .auth-right-glow {

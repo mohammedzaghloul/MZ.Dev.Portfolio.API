@@ -1,6 +1,4 @@
 <div class="auth-wrapper" dir="ltr">
-  <div class="auth-glow"></div>
-  <div class="auth-glow auth-glow-2"></div>
 
   <!-- ══ FORM COLUMN ══ -->
   <div class="auth-left">
@@ -21,11 +19,9 @@
       <form *ngIf="view() === 'login'" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
 
         <div class="auth-header">
-          <div class="auth-logo">
-            <img src="/favicon.svg" alt="Mohammed Zaghloul" />
-          </div>
-          <h1 class="auth-title">Welcome back</h1>
-          <p class="auth-subtitle">Sign in to manage your portfolio</p>
+          <div class="auth-mark"><span class="auth-rule"></span>Mohammed Zaghloul</div>
+          <h1 class="auth-title">Sign in</h1>
+          <p class="auth-subtitle">Manage your portfolio.</p>
         </div>
 
         <div class="form-group"
@@ -107,9 +103,7 @@
       <form *ngIf="view() === 'forgot'" [formGroup]="forgotForm" (ngSubmit)="onForgotPassword()" class="auth-form" novalidate>
 
         <div class="auth-header">
-          <div class="auth-logo">
-            <img src="/favicon.svg" alt="Mohammed Zaghloul" />
-          </div>
+          <div class="auth-mark"><span class="auth-rule"></span>Mohammed Zaghloul</div>
           <h1 class="auth-title">Reset your password</h1>
           <p class="auth-subtitle">We'll email you a link to set a new one.</p>
         </div>
@@ -150,47 +144,14 @@
     </main>
   </div>
 
-  <!-- ══ BRAND COLUMN ══ -->
+  <!-- The other half of the screen used to be a fake dashboard window with a
+       glow, a badge and three bullet points. It said nothing a visitor needed
+       and it is the house style of every generated sign-in page, so it is now
+       the mark and one line. -->
   <div class="auth-right" aria-hidden="true">
-    <div class="auth-right-glow"></div>
     <div class="auth-right-content">
-      <div class="brand-showcase">
-        <span class="brand-badge">MZ Portfolio</span>
-        <h2 class="brand-heading">A portfolio that looks<br />like it was designed.</h2>
-        <p class="brand-paragraph">
-          Projects, experience, skills and a CV studio in one place — with distinct themes
-          that stay readable in every section.
-        </p>
-
-        <ul class="brand-points">
-          <li><i class="fas fa-layer-group" aria-hidden="true"></i> Eight distinct themes with a consistent dashboard palette</li>
-          <li><i class="fas fa-file-lines" aria-hidden="true"></i> CV builder with PDF import and export</li>
-          <li><i class="fas fa-bolt" aria-hidden="true"></i> Public page that loads fast on a phone</li>
-        </ul>
-
-        <div class="holo-preview">
-          <div class="holo-header">
-            <div class="holo-dots"><span class="h-dot"></span><span class="h-dot"></span><span class="h-dot"></span></div>
-            <div class="holo-title-bar">MZ Dashboard</div>
-          </div>
-          <div class="holo-body">
-            <div class="holo-sidebar">
-              <div class="holo-line w50"></div>
-              <div class="holo-line w30"></div>
-              <div class="holo-line w60"></div>
-            </div>
-            <div class="holo-main">
-              <div class="holo-avatar"></div>
-              <div class="holo-line w80"></div>
-              <div class="holo-line w40"></div>
-              <div class="holo-grid">
-                <div class="holo-grid-item"></div>
-                <div class="holo-grid-item"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <span class="auth-mark"><span class="auth-rule"></span>Mohammed Zaghloul</span>
+      <p class="auth-line">Projects, experience and a CV studio, in one place.</p>
     </div>
   </div>
 </div>
