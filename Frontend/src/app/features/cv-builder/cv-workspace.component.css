@@ -3551,3 +3551,31 @@ textarea.field__input {
 
 
 
+
+/* ------------------------------------------------------------------
+   Latin data inside an Arabic page
+
+   With the document in RTL, a phone number typed as "+20 100 990 1702"
+   renders as "+0000 000 000 000 0" and an email or URL loses its head.
+   `unicode-bidi: plaintext` makes each field follow the direction of its own
+   content instead of the page's, so numbers and Latin text stay readable while
+   Arabic still reads right to left. Done once here for every field in the
+   editor rather than per input.
+   ------------------------------------------------------------------ */
+.cv-workspace input,
+.cv-workspace textarea,
+.cv-workspace select,
+.ws__doc-title,
+.ws__doc-slug {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* A URL or an address is Latin by nature: keep it left-to-right and let it
+   ellipsize instead of pushing the field's edges apart. */
+.cv-workspace input[type='url'],
+.cv-workspace input[type='email'],
+.cv-workspace input[type='tel'] {
+  direction: ltr;
+  text-align: start;
+}
