@@ -19,9 +19,7 @@
 .my-cvs__topbar {
   height: 62px;
   padding: 0 28px;
-  background: rgba(7, 24, 39, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--cv-topbar-bg);
   border-bottom: 1px solid var(--cv-border);
   display: flex;
   align-items: center;
@@ -55,14 +53,16 @@
 .my-cvs__brand-icon {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #078bff 0%, #00549f 100%);
-  color: #ffffff;
+  border-radius: 0;
+  width: 26px;
+  height: 2px;
+  background: var(--cv-primary);
+  color: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 15px;
-  box-shadow: 0 2px 10px rgba(7, 139, 255, 0.38);
+  box-shadow: none;
 }
 
 .my-cvs__brand-name {
@@ -81,12 +81,11 @@
 .brand-sub {
   font-size: 0.68rem;
   font-weight: 700;
-  color: var(--cv-primary);
+  color: var(--cv-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background: rgba(7, 139, 255, 0.12);
-  padding: 2px 6px;
-  border-radius: 4px;
+  background: transparent;
+  padding: 0;
 }
 
 .my-cvs__topbar-sep {
@@ -135,8 +134,8 @@
 
 .my-cvs__nav-link.active {
   color: #ffffff;
-  background: rgba(7, 139, 255, 0.14);
-  border-color: rgba(7, 139, 255, 0.28);
+  background: var(--cv-primary-soft);
+  border-color: var(--cv-border);
   font-weight: 600;
 }
 
@@ -202,19 +201,19 @@
   padding: 8px 20px;
   border-radius: 999px;
   border: none;
-  background: linear-gradient(135deg, #078bff 0%, var(--cv-primary-solid) 100%);
+  background: var(--cv-primary-solid);
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(7, 139, 255, 0.38);
+  box-shadow: none;
   transition: all 0.18s ease;
   white-space: nowrap;
 }
 
 .btn-flow-primary:hover {
   background: linear-gradient(135deg, #2099ff 0%, var(--cv-primary-solid-hover) 100%);
-  box-shadow: 0 4px 16px rgba(7, 139, 255, 0.48);
+  box-shadow: none;
   transform: translateY(-1px);
 }
 
