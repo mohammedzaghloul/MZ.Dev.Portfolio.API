@@ -27,77 +27,77 @@ app-cv-preview .cv-page .cv-section::after {
 }
 
 app-cv-workspace .cv-shell.split-view {
-  --bg: #1e1e1e;
-  --surface: #252526;
-  --surface2: #2d2d30;
-  --surface3: #333337;
-  --border: #3c3c3c;
-  --border-hi: #007acc;
-  --accent: #3794ff;
-  --accent-rgb: 55, 148, 255;
-  --accent2: #4daafc;
-  --accent-glow: #3794ff24;
-  --text: #d4d4d4;
-  --text-dim: #b5b5b5;
-  --muted: #858585;
+  --bg: #f6f4f0;
+  --surface: #ffffff;
+  --surface2: #faf8f4;
+  --surface3: #f1ede6;
+  --border: #e4dfd6;
+  --border-hi: rgba(15, 118, 110, 0.45);
+  --accent: #0f766e;
+  --accent-rgb: 15, 118, 110;
+  --accent2: #115e59;
+  --accent-glow: rgba(15, 118, 110, 0.12);
+  --text: #12161b;
+  --text-dim: #4c5661;
+  --muted: #6b7480;
 }
 
 app-cv-workspace .cv-shell.split-view .cv-section-card {
-  border: 1px solid #3c3c3c;
+  border: 1px solid #e4dfd6;
   border-radius: 10px;
-  background: #252526;
-  box-shadow: 0 1px 3px #00000024;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(18,22,27,0.06);
 }
 
 app-cv-workspace .cv-shell.split-view .cv-section-card.open {
-  border-color: #4b4b4f;
-  background: #252526;
-  box-shadow: 0 2px 8px #00000030;
+  border-color: #d9d3c8;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(18,22,27,0.08);
 }
 
 app-cv-workspace .cv-shell.split-view .section-header {
   min-height: 66px;
   padding: 12px 16px;
-  color: #d4d4d4;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view .section-icon {
-  background: #333337;
-  border-color: #454548;
-  color: #b5b5b5;
+  background: #f1ede6;
+  border-color: #d9d3c8;
+  color: #4c5661;
 }
 
 app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-icon {
-  background: #333337;
-  color: #d4d4d4;
+  background: #f1ede6;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view .section-info h3,
 app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-info h3 {
-  color: #d4d4d4 !important;
+  color: #12161b !important;
   font-size: 13px;
   font-weight: 750;
 }
 
 app-cv-workspace .cv-shell.split-view .section-info p {
-  color: #9d9d9d;
+  color: #6b7480;
 }
 
 app-cv-workspace .cv-shell.split-view .section-arrow,
 app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-arrow {
-  background: #333337;
-  color: #a7a7a7;
+  background: #f1ede6;
+  color: #4c5661;
 }
 
 app-cv-workspace .cv-shell.split-view .cv-section-card.open .section-body {
-  border-top-color: #3c3c3c;
+  border-top-color: #e4dfd6;
 }
 
 app-cv-workspace .cv-shell.split-view app-profile-editor label,
 app-cv-workspace .cv-shell.split-view app-text-section-editor label,
 app-cv-workspace .cv-shell.split-view app-skills-editor label,
 app-cv-workspace .cv-shell.split-view app-custom-section-editor label {
-  color: #b5b5b5;
+  color: #4c5661;
 }
 
 app-cv-workspace .cv-shell.split-view app-profile-editor input,
@@ -107,9 +107,9 @@ app-cv-workspace .cv-shell.split-view app-skills-editor input,
 app-cv-workspace .cv-shell.split-view app-skills-editor textarea,
 app-cv-workspace .cv-shell.split-view app-custom-section-editor input,
 app-cv-workspace .cv-shell.split-view app-custom-section-editor textarea {
-  border-color: #454545 !important;
-  background: #1e1e1e !important;
-  color: #d4d4d4 !important;
+  border-color: #d9d3c8 !important;
+  background: #ffffff !important;
+  color: #12161b !important;
   box-shadow: none;
 }
 
@@ -118,27 +118,27 @@ app-cv-workspace .cv-shell.split-view app-text-section-editor input:focus,
 app-cv-workspace .cv-shell.split-view app-text-section-editor textarea:focus,
 app-cv-workspace .cv-shell.split-view app-skills-editor input:focus,
 app-cv-workspace .cv-shell.split-view app-skills-editor textarea:focus {
-  border-color: #007acc !important;
-  box-shadow: 0 0 0 2px #007acc40;
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 2px rgba(15,118,110,0.25);
 }
 
 app-cv-workspace .cv-shell.split-view app-profile-editor input::placeholder,
 app-cv-workspace .cv-shell.split-view app-text-section-editor textarea::placeholder,
 app-cv-workspace .cv-shell.split-view app-skills-editor textarea::placeholder {
-  color: #858585 !important;
+  color: #6b7480 !important;
 }
 
 app-cv-workspace .cv-shell.split-view .section-tabs-nav {
-  border-color: #3c3c3c !important;
-  background: #2d2d30 !important;
+  border-color: #e4dfd6 !important;
+  background: #faf8f4 !important;
 }
 
 app-cv-workspace .cv-shell.split-view .tab-nav-btn {
-  color: #b5b5b5 !important;
+  color: #4c5661 !important;
 }
 
 app-cv-workspace .cv-shell.split-view .tab-nav-btn.active {
-  background: #1e1e1e !important;
+  background: #ffffff !important;
   color: #75beff !important;
   box-shadow: 0 1px 3px #00000038 !important;
 }
@@ -148,7 +148,7 @@ app-cv-workspace .cv-shell.split-view app-text-section-editor .settings-card,
 app-cv-workspace .cv-shell.split-view app-skills-editor .settings-card,
 app-cv-workspace .cv-shell.split-view app-custom-section-editor .settings-card,
 app-cv-workspace .cv-shell.split-view .advanced-design .settings-card {
-  border-color: #3c3c3c !important;
+  border-color: #e4dfd6 !important;
   background: #2a2a2b !important;
 }
 
@@ -159,23 +159,23 @@ app-cv-workspace .cv-shell.split-view .slider-header {
 }
 
 app-cv-workspace .cv-shell.split-view .choice-grid {
-  background: #2d2d30 !important;
+  background: #faf8f4 !important;
 }
 
 app-cv-workspace .cv-shell.split-view .choice-btn {
-  color: #b5b5b5 !important;
+  color: #4c5661 !important;
 }
 
 app-cv-workspace .cv-shell.split-view .choice-btn.active {
-  background: #3c3c3c !important;
-  color: #9dccff !important;
+  background: #e4dfd6 !important;
+  color: #0f766e !important;
   box-shadow: 0 1px 3px #00000038 !important;
 }
 
 app-cv-workspace .cv-shell.split-view .value-badge {
   border-color: #31516e !important;
-  background: #26384a !important;
-  color: #9dccff !important;
+  background: #eef7f5 !important;
+  color: #0f766e !important;
 }
 
 app-cv-workspace .cv-shell.split-view app-text-section-editor textarea,
@@ -185,33 +185,33 @@ app-cv-workspace .cv-shell.split-view app-skills-editor textarea {
 
 // Image upload component styling for the dark editor
 app-cv-workspace .cv-shell.split-view app-image-upload .image-upload-card {
-  background: #252526 !important;
-  border-color: #3c3c3c !important;
+  background: #ffffff !important;
+  border-color: #e4dfd6 !important;
 }
 
 app-cv-workspace .cv-shell.split-view app-image-upload .image-preview {
-  border-color: #454545 !important;
-  background: #1e1e1e !important;
+  border-color: #d9d3c8 !important;
+  background: #ffffff !important;
 }
 
 app-cv-workspace .cv-shell.split-view app-image-upload .image-placeholder {
-  color: #858585 !important;
+  color: #6b7480 !important;
 }
 
 app-cv-workspace .cv-shell.split-view app-image-upload .upload-btn {
-  border-color: #454545 !important;
-  background: #333337 !important;
-  color: #d4d4d4 !important;
+  border-color: #d9d3c8 !important;
+  background: #f1ede6 !important;
+  color: #12161b !important;
 }
 
 app-cv-workspace .cv-shell.split-view app-image-upload .upload-btn:hover {
-  background: #3c3c3c !important;
+  background: #e4dfd6 !important;
 }
 
 app-cv-workspace .cv-shell.split-view app-image-upload .remove-btn {
   border-color: #5a3e42 !important;
   background: #3b292c !important;
-  color: #f48771 !important;
+  color: #b3261e !important;
 }
 
 app-cv-workspace .cv-shell.split-view app-image-upload .remove-btn:hover {
@@ -223,11 +223,11 @@ app-cv-workspace .cv-shell.split-view app-image-upload .check-row {
 }
 
 app-cv-workspace .cv-shell.split-view app-image-upload .check-row input {
-  accent-color: #3794ff;
+  accent-color: #0f766e;
 }
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import {
-  color: #d4d4d4;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .upload-container,
@@ -246,13 +246,13 @@ app-cv-workspace .cv-shell.split-view app-cv-parser-import .file-info,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-header h3,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-header p,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .form-group label {
-  color: #d4d4d4;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .upload-header p,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-header p,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .file-info {
-  color: #9d9d9d;
+  color: #6b7480;
 }
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-zone {
@@ -262,9 +262,9 @@ app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-zone {
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-zone:hover,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .drop-zone.drag-active {
-  border-color: #3794ff;
+  border-color: #0f766e;
   background: #1f2b38;
-  box-shadow: 0 0 0 2px #3794ff24;
+  box-shadow: 0 0 0 2px rgba(15,118,110,0.14);
   transform: none;
 }
 
@@ -272,51 +272,51 @@ app-cv-workspace .cv-shell.split-view app-cv-parser-import .field-display,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .field-edit,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import input,
 app-cv-workspace .cv-shell.split-view app-cv-parser-import textarea {
-  border-color: #454545;
-  background: #1e1e1e;
-  color: #d4d4d4;
+  border-color: #d9d3c8;
+  background: #ffffff;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .preview-section {
-  border-color: #3c3c3c;
-  background: #252526;
+  border-color: #e4dfd6;
+  background: #ffffff;
 }
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .section-title {
-  color: #9dccff;
+  color: #0f766e;
 }
 
 app-cv-workspace .cv-shell.split-view app-cv-parser-import .error-message {
-  border-color: #643f43;
-  background: #38282a;
-  color: #f48771;
+  border-color: #e6c9c6;
+  background: #fbeeed;
+  color: #b3261e;
 }
 
 app-cv-workspace .cv-shell.split-view .settings-card {
-  border-color: #3c3c3c;
-  background: #252526;
-  color: #d4d4d4;
+  border-color: #e4dfd6;
+  background: #ffffff;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view .settings-card h4 {
-  color: #d4d4d4;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view .card-hint,
 app-cv-workspace .cv-shell.split-view .template-hint {
-  color: #9d9d9d;
+  color: #6b7480;
 }
 
 app-cv-workspace .cv-shell.split-view .simple-template-option,
 app-cv-workspace .cv-shell.split-view .simple-color-option,
 app-cv-workspace .cv-shell.split-view .advanced-design {
-  border-color: #3c3c3c;
-  background-color: #2d2d30;
-  color: #d4d4d4;
+  border-color: #e4dfd6;
+  background-color: #faf8f4;
+  color: #12161b;
 }
 
 app-cv-workspace .cv-shell.split-view .simple-template-option:hover,
 app-cv-workspace .cv-shell.split-view .simple-template-option.active {
-  border-color: #3794ff;
-  background: #26384a;
+  border-color: #0f766e;
+  background: #eef7f5;
 }

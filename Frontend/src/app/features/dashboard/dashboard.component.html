@@ -159,9 +159,9 @@
         <div class="breadcrumb">{{ activeSection() === 'ai-tokens' ? 'AI Connect' : (activeSection() | titlecase) }}</div>
       </div>
       <div class="topbar-right">
-        <a routerLink="/admin" class="admin-topbar-pill" *ngIf="authService.isAdmin()" [title]="tr(this.tr('الانتقال إلى لوحة تحكم الأدمن', 'Go to the admin dashboard'), 'Go to the admin dashboard')">
+        <a routerLink="/admin" class="admin-topbar-pill" *ngIf="authService.isAdmin()" [title]="tr('الإدارة', 'Admin')">
           <i class="fas fa-shield-halved"></i>
-          <span>{{ tr(this.tr('لوحة تحكم الإدارة', 'Admin dashboard'), 'Admin dashboard') }}</span>
+          <span>{{ tr('الإدارة', 'Admin') }}</span>
         </a>
         <div class="api-status" *ngIf="!isProduction()">
           <span class="status-text">Development mode</span>

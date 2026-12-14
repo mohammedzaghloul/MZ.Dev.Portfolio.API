@@ -43,21 +43,20 @@
 .admin-topbar-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(138, 90, 0, 0.084);
-  border: 1px solid rgba(138, 90, 0, 0.245);
-  color: var(--warning);
-  font-size: 0.82rem;
-  font-weight: 700;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease;
 }
 .admin-topbar-pill:hover {
-  background: rgba(138, 90, 0, 0.154);
-  color: var(--warning);
-  transform: translateY(-1px);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* ── Dashboard layout and responsive finishing pass ───────────────────── */
@@ -1331,11 +1330,8 @@ a.nav-item {
     .empty-state h3 {
   font-size: 1.4rem;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--surface) 0%, var(--accent2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
   margin: 0 0 0.4rem;
+  color: var(--text);
 }
 
     .empty-state p {
@@ -1467,11 +1463,8 @@ a.nav-item {
     .profile-name {
   font-size: 1.8rem;
   font-weight: 800;
-  background: linear-gradient(135deg, var(--surface) 0%, var(--accent2) 50%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
   letter-spacing: -0.5px;
+  color: var(--text);
 }
 
     .profile-title-badge {
@@ -1728,10 +1721,7 @@ a.nav-item {
 }
 
     .sidebar-card h4 .card-title-text {
-  background: linear-gradient(135deg, var(--surface) 0%, var(--accent2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text);
 }
 
     /* Profile Stats Enhancement */
@@ -1813,10 +1803,7 @@ a.nav-item {
     .stat-value {
   font-size: 1.5rem !important;
   font-weight: 900;
-  background: linear-gradient(135deg, var(--surface) 0%, var(--accent2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text);
 }
 
     .stat-label {
@@ -1914,12 +1901,9 @@ a.nav-item {
     }
 
     .section-title {
-  background: linear-gradient(135deg, var(--surface) 0%, var(--accent2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
   font-weight: 800;
   letter-spacing: -0.5px;
+  color: var(--text);
 }
 
     /* Sidebar Enhancements */
@@ -2047,11 +2031,8 @@ a.nav-item {
 }
 
     .modal-header h3 {
-  background: linear-gradient(135deg, var(--surface) 0%, var(--accent2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
   font-weight: 700;
+  color: var(--text);
 }
 
     .modal-footer {
@@ -2543,7 +2524,7 @@ a.nav-item {
   font-size: 1.65rem !important;
   margin-bottom: 0.35rem !important;
   color: var(--text) !important;
-  -webkit-text-fill-color: var(--text) !important;
+  color: var(--text);
 }
 
     .custom-css-page .section-header p {
