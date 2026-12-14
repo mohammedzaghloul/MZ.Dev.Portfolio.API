@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Link.Dev.Profolie.DAL.Migrations
+namespace Link.Dev.Portfolio.DAL.Migrations
 {
     /// <summary>
     /// Splits the single-language profile bio into an English and an Arabic
@@ -10,7 +10,6 @@ namespace Link.Dev.Profolie.DAL.Migrations
     /// language instead of falling back to Arabic text on the English site.
     /// The existing <c>About</c> column stays for older clients.
     /// </summary>
-    [Migration("20261207230000_AddLocalizedAbout")]
     public partial class AddLocalizedAbout : Migration
     {
         /// <summary>The owner's English bio, as written in the dashboard.</summary>

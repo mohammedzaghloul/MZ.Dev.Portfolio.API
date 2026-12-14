@@ -347,7 +347,7 @@ CV Text:
                 if (heading != null)
                 {
                     current = heading.Value.Key;
-                    var remainder = line.Substring(heading.Value.Length).TrimStart(':', '-', '–', '—', '|', ' ').Trim();
+                    var remainder = line.Substring(heading.Value.Value).TrimStart(':', '-', '–', '—', '|', ' ').Trim();
                     if (remainder.Length > 2) buckets[current].Add(remainder);
                     continue;
                 }
