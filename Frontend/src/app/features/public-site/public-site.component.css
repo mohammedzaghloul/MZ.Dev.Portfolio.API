@@ -155,7 +155,9 @@
 }
 
 .lang-sep {
-  color: #c3cbd8;
+  /* #c3cbd8 on white measured 1.6:1: the separator was invisible, so "EN AR"
+     read as one word. */
+  color: #6b7688;
 }
 
 /* ── Buttons ──────────────────────────────────────────────────── */
@@ -225,10 +227,10 @@
   width: 100%;
   margin: 0;
   padding: 80px 0 64px;
-  background:
-    radial-gradient(900px 520px at 88% -10%, rgba(45, 212, 191, 0.20), transparent 62%),
-    radial-gradient(700px 420px at 4% 100%, rgba(59, 130, 246, 0.16), transparent 60%),
-    var(--ink);
+  /* One flat ink panel. The two radial glows here were a teal bloom in one corner
+     and a blue one in the other, which is the house style of every generated
+     landing page. */
+  background: var(--ink);
   color: #ffffff;
 }
 
@@ -554,7 +556,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0f766e, #0b1220);
+  background: #0d1522;
   overflow: hidden;
 }
 
@@ -799,7 +801,7 @@
   inset-block-start: 0;
   inset-inline: 24px;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), transparent);
+  background: var(--accent);
 }
 
 .step-number {
@@ -959,9 +961,9 @@
   border: 1px solid rgba(15, 118, 110, 0.16);
   border-radius: 24px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 12% 20%, rgba(20, 184, 166, 0.16), transparent 42%),
-    linear-gradient(135deg, #ffffff, #eefaf8);
+  /* A plain panel with a hairline. The tinted bloom in the corner and the
+     white-to-mint wash made every inner page look the same. */
+  background: #ffffff;
 }
 
 .page-hero h1,
@@ -1210,7 +1212,9 @@
   /* Plain text. It was a teal pill with a border, the only outlined chip in
      the footer, and it repeated the job title a third time. */
   margin: 12px 0 0;
-  color: var(--accent);
+  /* --accent (teal 700) on the near-black footer measured 3.4:1. --accent-bright
+     is the same hue at the value this surface needs. */
+  color: var(--accent-bright);
   font-size: 0.82rem;
   font-weight: 700;
 }

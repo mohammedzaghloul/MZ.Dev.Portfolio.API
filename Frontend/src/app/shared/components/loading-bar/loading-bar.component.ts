@@ -44,8 +44,10 @@ import { LoadingService } from '../../../core/services/loading.service';
       height: 100%;
       width: 40%;
       border-radius: 0 3px 3px 0;
-      background: linear-gradient(90deg, var(--accent, #2196f3), var(--accent2, #64b5f6));
-      box-shadow: 0 0 12px rgba(var(--accent-rgb, 33, 150, 243), 0.6);
+      /* One flat bar in the theme accent. It was a blue-to-lighter-blue gradient
+         with a coloured glow, which is the only place on the site that used a
+         shadow as light. */
+      background: var(--accent, #0f766e);
       animation: loading-sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
