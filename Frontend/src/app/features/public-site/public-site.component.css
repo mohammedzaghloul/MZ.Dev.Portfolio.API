@@ -132,17 +132,6 @@
   color: var(--accent) !important;
 }
 
-.admin-badge-link {
-  gap: 6px;
-  background: rgba(245, 158, 11, 0.14) !important;
-  color: #b45309 !important;
-  border-color: rgba(245, 158, 11, 0.32) !important;
-}
-
-.admin-badge-link:hover {
-  background: rgba(245, 158, 11, 0.22) !important;
-}
-
 /* Language switch (EN | AR) — sits with the nav links on every page. */
 .lang-toggle {
   display: inline-flex;

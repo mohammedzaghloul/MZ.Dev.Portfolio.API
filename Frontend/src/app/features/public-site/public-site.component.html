@@ -22,12 +22,6 @@
       <ng-container *ngIf="!authService.isLoggedIn()">
         <a routerLink="/login" class="login-link">{{ t().navLogin }}</a>
       </ng-container>
-      <ng-container *ngIf="authService.isLoggedIn()">
-        <a *ngIf="authService.isAdmin()" routerLink="/admin" class="admin-badge-link" [attr.title]="t().navAdminTitle">
-          <site-icon name="shield" /> {{ t().navAdmin }}
-        </a>
-        <a routerLink="/dashboard" class="login-link">{{ t().navDashboard }}</a>
-      </ng-container>
       <button type="button" class="lang-toggle" (click)="switchLanguage()" [attr.aria-label]="t().langAria">
         <span [class.active]="lang() === 'en'">EN</span>
         <span class="lang-sep" aria-hidden="true">|</span>
