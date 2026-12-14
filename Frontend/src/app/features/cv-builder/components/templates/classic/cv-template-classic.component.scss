@@ -34,6 +34,18 @@
   box-shadow: var(--cv-page-shadow, none);
 
   :where(*) { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /*
+   * A grid track is only as small as its content allows: an unbreakable token
+   * (a URL, a long email, "Professional Experience") widens the 1fr column past
+   * the page and the text spills out of the sheet. min-width: 0 lets the column
+   * shrink, and overflow-wrap breaks the token instead of the layout.
+   */
+  > * { min-width: 0; }
+
+  a, .link, .url, .contact-line, .meta, .job, .name, .sec, p, li, span {
+    overflow-wrap: anywhere;
+  }
 }
 
 .name,
