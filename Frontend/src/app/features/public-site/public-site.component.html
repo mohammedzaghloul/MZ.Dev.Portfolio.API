@@ -12,7 +12,7 @@
       [attr.aria-expanded]="menuOpen()"
       aria-controls="site-menu"
       [attr.aria-label]="menuOpen() ? t().menuCloseLabel : t().menuOpenLabel">
-      <i [ngClass]="menuOpen() ? 'fas fa-xmark' : 'fas fa-bars'" aria-hidden="true"></i>
+      <site-icon [name]="menuOpen() ? 'close' : 'menu'" />
     </button>
 
     <div class="nav-links" id="site-menu" [class.open]="menuOpen()" (click)="closeMenu()">
@@ -25,7 +25,7 @@
       </ng-container>
       <ng-container *ngIf="authService.isLoggedIn()">
         <a *ngIf="authService.isAdmin()" routerLink="/admin" class="admin-badge-link" [attr.title]="t().navAdminTitle">
-          <i class="fas fa-shield-halved"></i> {{ t().navAdmin }}
+          <site-icon name="shield" /> {{ t().navAdmin }}
         </a>
         <a routerLink="/dashboard" class="login-link">{{ t().navDashboard }}</a>
       </ng-container>
@@ -59,7 +59,7 @@
         <div class="hero-actions">
           <a routerLink="/projects" class="btn-primary">
             {{ t().heroCtaWork }}
-            <i [ngClass]="forwardIcon()" aria-hidden="true"></i>
+            <site-icon name="arrow" [flip]="rtl()" />
           </a>
           <a routerLink="/contact" class="btn-outline">{{ t().heroCtaContact }}</a>
         </div>
@@ -81,21 +81,11 @@
         </dl>
       </div>
 
-      <div class="hero-visual">
-        <pre class="code-body" dir="ltr"><code><span class="c-key">var</span> builder = WebApplication.<span class="c-fn">CreateBuilder</span>(args);
-
-builder.Services.<span class="c-fn">AddCors</span>(builder.Configuration);
-builder.Services.<span class="c-fn">AddDbContext</span>&lt;AppDb&gt;();
-builder.Services.<span class="c-fn">AddJwtAuth</span>(builder.Configuration);
-
-<span class="c-key">var</span> app = builder.<span class="c-fn">Build</span>();
-
-app.<span class="c-fn">UseCors</span>(<span class="c-str">"AllowConfigured"</span>);
-app.<span class="c-fn">UseAuthentication</span>();
-app.<span class="c-fn">MapControllers</span>();
-
-app.<span class="c-fn">Run</span>();</code></pre>
-      </div>
+      <figure class="hero-shot">
+        <img src="/assets/covers/ghazal-pos-detail.jpg"
+             alt="Ghazal POS: the invoice panel with the running total and the item list"
+             width="600" height="540" fetchpriority="high" />
+      </figure>
     </div>
   </header>
 
@@ -126,14 +116,14 @@ app.<span class="c-fn">Run</span>();</code></pre>
         <p class="eyebrow">{{ t().workEyebrow }}</p>
         <h2>{{ t().workTitle }}</h2>
       </div>
-      <a routerLink="/projects" class="section-link">{{ t().workAll }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></a>
+      <a routerLink="/projects" class="section-link">{{ t().workAll }} <site-icon name="arrow" [flip]="rtl()" /></a>
     </div>
 
     <div class="work-grid" *ngIf="homeProjects().length; else workEmpty">
       <article class="work-card" *ngFor="let project of homeProjects(); let i = index">
         <div class="work-media">
-          <img *ngIf="project.image" [src]="project.image" [alt]="project.name" loading="lazy" />
-          <span *ngIf="!project.image" class="work-media-fallback" aria-hidden="true">{{ project.name.charAt(0) }}</span>
+          <img *ngIf="coverFor(project)" [src]="coverFor(project)" [alt]="project.name" loading="lazy" />
+          <span *ngIf="!coverFor(project)" class="work-media-fallback" aria-hidden="true">{{ project.name.charAt(0) }}</span>
           <span class="work-index" aria-hidden="true">0{{ i + 1 }}</span>
         </div>
         <div class="work-body">
@@ -141,8 +131,8 @@ app.<span class="c-fn">Run</span>();</code></pre>
           <h3 dir="auto">{{ project.name }}</h3>
           <p class="work-text" dir="auto">{{ project.description }}</p>
           <div class="work-actions">
-            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">{{ t().workVisit }} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">{{ t().workCode }} <i class="fab fa-github" aria-hidden="true"></i></a>
+            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">{{ t().workVisit }} <site-icon name="external" /></a>
+            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">{{ t().workCode }} <site-icon name="external" /></a>
           </div>
         </div>
       </article>
@@ -162,17 +152,16 @@ app.<span class="c-fn">Run</span>();</code></pre>
         <p class="eyebrow">{{ t().servicesEyebrow }}</p>
         <h2>{{ t().servicesTitle }}</h2>
       </div>
-      <a routerLink="/services" class="section-link">{{ t().servicesAll }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></a>
+      <a routerLink="/services" class="section-link">{{ t().servicesAll }} <site-icon name="arrow" [flip]="rtl()" /></a>
     </div>
     <div class="card-grid">
       <a class="service-card" *ngFor="let service of services(); let i = index" [routerLink]="service.link">
         <div class="service-card-top">
-          <i [class]="service.icon" aria-hidden="true"></i>
           <span class="service-index" aria-hidden="true">0{{ i + 1 }}</span>
         </div>
         <h3>{{ service.title }}</h3>
         <p>{{ service.text }}</p>
-        <span class="service-more">{{ t().serviceDetails }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></span>
+        <span class="service-more">{{ t().serviceDetails }} <site-icon name="arrow" [flip]="rtl()" /></span>
       </a>
     </div>
   </section>
@@ -201,14 +190,14 @@ app.<span class="c-fn">Run</span>();</code></pre>
         <p class="eyebrow">{{ t().articlesEyebrow }}</p>
         <h2>{{ t().articlesTitle }}</h2>
       </div>
-      <a routerLink="/blog" class="section-link">{{ t().articlesAll }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></a>
+      <a routerLink="/blog" class="section-link">{{ t().articlesAll }} <site-icon name="arrow" [flip]="rtl()" /></a>
     </div>
     <div class="article-grid">
       <a class="article-card" *ngFor="let article of articles(); let i = index" [routerLink]="article.link">
         <span class="article-index" aria-hidden="true">0{{ i + 1 }}</span>
         <h2>{{ article.title }}</h2>
         <p>{{ article.summary }}</p>
-        <span class="article-more">{{ t().articleRead }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></span>
+        <span class="article-more">{{ t().articleRead }} <site-icon name="arrow" [flip]="rtl()" /></span>
       </a>
     </div>
   </section>
@@ -222,7 +211,7 @@ app.<span class="c-fn">Run</span>();</code></pre>
     </div>
     <a routerLink="/contact" class="btn-primary">
       {{ t().ctaButton }}
-      <i [ngClass]="forwardIcon()" aria-hidden="true"></i>
+      <site-icon name="arrow" [flip]="rtl()" />
     </a>
   </section>
 
@@ -231,8 +220,8 @@ app.<span class="c-fn">Run</span>();</code></pre>
     <div class="work-grid" *ngIf="liveProjects().length; else projectsEmpty">
       <article class="work-card" *ngFor="let project of liveProjects(); let i = index">
         <div class="work-media">
-          <img *ngIf="project.image" [src]="project.image" [alt]="project.name" loading="lazy" />
-          <span *ngIf="!project.image" class="work-media-fallback" aria-hidden="true">{{ project.name.charAt(0) }}</span>
+          <img *ngIf="coverFor(project)" [src]="coverFor(project)" [alt]="project.name" loading="lazy" />
+          <span *ngIf="!coverFor(project)" class="work-media-fallback" aria-hidden="true">{{ project.name.charAt(0) }}</span>
           <span class="work-index" aria-hidden="true">0{{ i + 1 }}</span>
         </div>
         <div class="work-body">
@@ -240,8 +229,8 @@ app.<span class="c-fn">Run</span>();</code></pre>
           <h3 dir="auto">{{ project.name }}</h3>
           <p class="work-text" dir="auto">{{ project.description }}</p>
           <div class="work-actions">
-            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">{{ t().workVisit }} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">{{ t().workCode }} <i class="fab fa-github" aria-hidden="true"></i></a>
+            <a *ngIf="project.link" [href]="project.link" target="_blank" rel="noopener">{{ t().workVisit }} <site-icon name="external" /></a>
+            <a *ngIf="project.github" [href]="project.github" target="_blank" rel="noopener">{{ t().workCode }} <site-icon name="external" /></a>
           </div>
         </div>
       </article>
@@ -343,7 +332,7 @@ app.<span class="c-fn">Run</span>();</code></pre>
         <span class="article-index" aria-hidden="true">0{{ i + 1 }}</span>
         <h2>{{ article.title }}</h2>
         <p>{{ article.summary }}</p>
-        <span class="article-more">{{ t().articleRead }} <i [ngClass]="forwardIcon()" aria-hidden="true"></i></span>
+        <span class="article-more">{{ t().articleRead }} <site-icon name="arrow" [flip]="rtl()" /></span>
       </a>
     </div>
   </section>
@@ -379,8 +368,8 @@ app.<span class="c-fn">Run</span>();</code></pre>
     <h1>{{ t().contactTitle }}</h1>
     <p>{{ t().contactText }}</p>
     <div class="contact-links">
-      <a [href]="'mailto:' + contactEmail"><i class="fas fa-envelope"></i> {{ contactEmail }}</a>
-      <a routerLink="/portfolio"><i class="fas fa-id-badge"></i> {{ t().contactPortfolio }}</a>
+      <a [href]="'mailto:' + contactEmail"><site-icon name="mail" /> {{ contactEmail }}</a>
+      <a routerLink="/portfolio"><site-icon name="badge" /> {{ t().contactPortfolio }}</a>
     </div>
   </section>
 
@@ -426,7 +415,7 @@ app.<span class="c-fn">Run</span>();</code></pre>
         <a class="footer-mail" [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
         <a class="footer-cta" routerLink="/contact">
           {{ t().footerCta }}
-          <i [ngClass]="forwardIcon()" aria-hidden="true"></i>
+          <site-icon name="arrow" [flip]="rtl()" />
         </a>
       </div>
     </div>

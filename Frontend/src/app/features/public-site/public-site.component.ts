@@ -6,6 +6,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { PortfolioService } from '../../core/services/portfolio.service';
 import { LanguageService } from '../../core/services/language.service';
 import { environment } from '../../../environments/environment';
+import { SiteIconComponent } from './site-icon.component';
 
 type PageKey =
   | 'home'
@@ -728,7 +729,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
 @Component({
   selector: 'app-public-site',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, SiteIconComponent],
   templateUrl: './public-site.component.html',
   styleUrl: './public-site.component.css'
 })
@@ -770,10 +771,8 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
   readonly backendIncludes = computed(() => this.t().backendIncludes);
   readonly cvSteps = computed(() => this.t().cvSteps);
 
-  /** Arrow icons point with the reading direction. */
-  readonly forwardIcon = computed(() =>
-    this.lang() === 'ar' ? 'fas fa-arrow-left' : 'fas fa-arrow-right'
-  );
+  /** Arrows point with the reading direction. */
+  readonly rtl = computed(() => this.lang() === 'ar');
 
   /**
    * The projects shown on the home and projects pages come from the owner's
@@ -781,6 +780,20 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
    * not from a hardcoded list, so anything published from the dashboard
    * appears here on the next load.
    */
+  /**
+   * Where a real screen exists in the repo it wins over the cover art uploaded
+   * with the project, which reads as a placeholder mock-up. Anything without a
+   * real screen keeps the uploaded image.
+   */
+  private readonly realCovers: Record<string, string> = {
+    'ghazal pos': '/assets/covers/ghazal-pos.jpg',
+    'school management system': '/assets/covers/school-management.jpg',
+  };
+
+  coverFor(project: ProjectCard): string {
+    return this.realCovers[(project.name || '').trim().toLowerCase()] ?? project.image;
+  }
+
   readonly liveProjects = signal<ProjectCard[]>([]);
   readonly projectsLoading = signal<boolean>(true);
 

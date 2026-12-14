@@ -367,39 +367,20 @@
 
 
 
-/* A code block, not a screenshot of an editor: no window chrome, no traffic
-   lights, no invented "build succeeded" line. The lines wrap instead of being
-   clipped, which is what happened to every long line at phone width. */
-.code-body {
+/* A real screen from a real project, framed by nothing but a hairline. The
+   pretend editor that used to live here was decoration dressed as evidence. */
+.hero-shot {
   margin: 0;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(9, 15, 28, 0.92);
-  padding: 22px 20px;
-  color: #cbd5e1;
-  /* Neither JetBrains Mono nor Fira Code was ever loaded, so the block has always
-     rendered in the system mono face. Naming them only made the stack look busy. */
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  /* Sized so the longest line of this snippet fits the card at phone width,
-     rather than breaking a lone ";" onto its own line. */
-  font-size: clamp(0.62rem, 2.55vw, 0.79rem);
-  line-height: 1.85;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  text-align: left;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0d1522;
 }
 
-.c-key {
-  color: #c4b5fd;
-}
-
-.c-fn {
-  color: #7dd3fc;
-}
-
-.c-str {
-  color: #86efac;
+.hero-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ── Tech band ────────────────────────────────────────────────── */
@@ -713,23 +694,13 @@
   box-shadow: 0 26px 44px -32px rgba(11, 18, 32, 0.7);
 }
 
+/* The card carries one marker, the order number. It used to carry an icon chip
+   and a number, which said the same thing twice in two visual languages. */
 .service-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
-}
-
-.service-card i {
-  display: inline-flex;
-  width: 42px;
-  height: 42px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 11px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 1rem;
 }
 
 .service-index {
@@ -1404,15 +1375,6 @@
 
   .hero-stats dd {
     font-size: 1.35rem;
-  }
-
-  /* The longest line is ~50 characters, which a phone-width card cannot fit at
-     the desktop size — it used to be cut off mid-token. Smaller type keeps most
-     lines whole, and the card scrolls instead of clipping if one still runs over. */
-  .code-body {
-    font-size: 0.65rem;
-    padding: 14px 10px;
-    overflow-x: auto;
   }
 
   /* Label stays on the chips' line, so the band is three rows instead of five. */
