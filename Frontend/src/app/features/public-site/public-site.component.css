@@ -107,10 +107,13 @@
   color: #ffffff;
 }
 
+/* Sign in is a link like the rest of the nav. A bordered white box next to plain
+   links read as a second call to action competing with the hero button. */
 .login-link {
   margin-inline-start: 6px;
-  border-color: var(--line) !important;
-  background: #ffffff;
+  border-color: transparent !important;
+  background: transparent;
+  color: var(--accent) !important;
 }
 
 .admin-badge-link {
@@ -130,12 +133,11 @@
   align-items: center;
   gap: 6px;
   min-height: 38px;
-  margin-inline-start: 6px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: #ffffff;
-  color: #6b7688;
+  margin-inline-start: 10px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
   font-family: inherit;
   font-weight: 800;
   font-size: 0.82rem;
@@ -145,7 +147,7 @@
 }
 
 .lang-toggle:hover {
-  border-color: var(--accent);
+  color: var(--ink);
 }
 
 .lang-toggle .active {
@@ -177,10 +179,12 @@
     box-shadow 0.18s ease, color 0.18s ease;
 }
 
+/* A coloured glow under the main button was the last piece of decoration left on
+   the page; the fill alone carries it. */
 .btn-primary {
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 14px 30px -12px rgba(15, 118, 110, 0.75);
+  box-shadow: none;
 }
 
 .btn-primary:hover {
@@ -305,9 +309,12 @@
 }
 
 .hero-description bdi {
+  /* These were `nowrap` and 800 weight, so on a phone a line could hold only
+     one of them and the paragraph broke into wide, uneven gaps. They still
+     read as terms, at a calmer weight, and they may wrap. */
   color: #e2e8f0;
-  font-weight: 800;
-  white-space: nowrap;
+  font-weight: 600;
+  white-space: normal;
 }
 
 .hero-actions {
@@ -356,58 +363,26 @@
   min-width: 0;
 }
 
-.code-card {
+
+
+/* A code block, not a screenshot of an editor: no window chrome, no traffic
+   lights, no invented "build succeeded" line. The lines wrap instead of being
+   clipped, which is what happened to every long line at phone width. */
+.code-body {
+  margin: 0;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(9, 15, 28, 0.92);
-  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
-  overflow: hidden;
-}
-
-.code-card-bar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.code-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.code-dot:first-child {
-  background: #f87171;
-}
-
-.code-dot:nth-child(2) {
-  background: #fbbf24;
-}
-
-.code-dot:nth-child(3) {
-  background: #34d399;
-}
-
-.code-file {
-  margin-inline-start: auto;
-  color: #7f8ba1;
-  font-size: 0.76rem;
-  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-.code-body {
-  margin: 0;
-  padding: 20px 18px;
+  padding: 22px 20px;
   color: #cbd5e1;
   font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.79rem;
+  /* Sized so the longest line of this snippet fits the card at phone width,
+     rather than breaking a lone ";" onto its own line. */
+  font-size: clamp(0.62rem, 2.55vw, 0.79rem);
   line-height: 1.85;
-  overflow: hidden;
-  white-space: pre;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
   text-align: left;
 }
 
@@ -421,25 +396,6 @@
 
 .c-str {
   color: #86efac;
-}
-
-.code-card-foot {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
-  color: #7f8ba1;
-  font-size: 0.74rem;
-  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
-}
-
-.code-status {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #34d399;
 }
 
 /* ── Tech band ────────────────────────────────────────────────── */
@@ -647,6 +603,9 @@
 
 .work-stack {
   margin: 0;
+  /* Two lines reserved whether the stack needs one or two, so the three
+     project titles start on the same baseline instead of stepping down. */
+  min-height: calc(1.65em * 2);
   color: var(--accent);
   font-size: 0.74rem;
   font-weight: 800;
@@ -770,7 +729,7 @@
 }
 
 .service-index {
-  color: #c8d0dd;
+  color: var(--muted);
   font-size: 0.86rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -844,7 +803,9 @@
 .step-number {
   display: inline-block;
   margin-bottom: 14px;
-  color: #c8d0dd;
+  /* #c8d0dd on white was about 1.6:1: the step numbers were decorative noise
+     rather than a sequence you could read. */
+  color: var(--muted);
   font-size: 1.5rem;
   font-weight: 900;
   line-height: 1;
@@ -893,7 +854,7 @@
 }
 
 .article-index {
-  color: #c8d0dd;
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -935,9 +896,10 @@
   margin: 20px auto 84px;
   padding: 48px 44px;
   border-radius: 24px;
-  background:
-    radial-gradient(600px 300px at 90% 0%, rgba(45, 212, 191, 0.24), transparent 65%),
-    linear-gradient(120deg, #0b1220, #0f2b2a);
+  /* One flat surface. The green radial bloom behind it was the only gradient
+     on the page and made the closing band read as a different product. */
+  background: #111416;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -1221,6 +1183,10 @@
 .site-footer {
   background: var(--ink);
   color: #ffffff;
+  /* The global sheet centres every `footer`; this one is a four-column grid
+     whose other columns are left-aligned, so the brand block was the only
+     centred thing in it. */
+  text-align: start;
 }
 
 .footer-inner {
@@ -1239,16 +1205,12 @@
 
 /* Specific enough to beat `.footer-brand p` below. */
 .footer-brand .footer-role {
-  display: inline-flex;
-  margin: 14px 0 0;
-  padding: 5px 13px;
-  border-radius: 999px;
-  border: 1px solid rgba(45, 212, 191, 0.28);
-  background: rgba(45, 212, 191, 0.1);
-  color: #9ff5e8;
-  font-size: 0.78rem;
-  font-weight: 800;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Plain text. It was a teal pill with a border, the only outlined chip in
+     the footer, and it repeated the job title a third time. */
+  margin: 12px 0 0;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .footer-brand p {
@@ -1442,8 +1404,8 @@
      the desktop size — it used to be cut off mid-token. Smaller type keeps most
      lines whole, and the card scrolls instead of clipping if one still runs over. */
   .code-body {
-    font-size: 0.68rem;
-    padding: 14px 12px;
+    font-size: 0.65rem;
+    padding: 14px 10px;
     overflow-x: auto;
   }
 
