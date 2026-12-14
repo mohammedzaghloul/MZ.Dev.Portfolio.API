@@ -15,6 +15,7 @@ import {
   viewChild
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -137,6 +138,7 @@ export class CvWorkspaceComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly title = inject(Title);
   private readonly injector = inject(Injector);
 
   readonly doc = signal<CvDocument>(emptyCvDocument());
@@ -869,6 +871,9 @@ export class CvWorkspaceComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // The tab title used to be whatever the shell last had, which on this
+    // client-rendered route was the 404 title. Name the page instead.
+    this.title.setTitle('CV builder | Mohammed Zaghloul');
     this.load();
   }
 
