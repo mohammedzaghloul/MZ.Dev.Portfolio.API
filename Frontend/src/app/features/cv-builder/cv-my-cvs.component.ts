@@ -29,7 +29,7 @@ import { CvTemplateGalleryComponent } from './components/cv-template-gallery/cv-
               <i class="fa-solid fa-file-invoice"></i>
             </div>
             <div class="my-cvs__brand-name">
-              <span class="brand-text">MZ Portfolio</span>
+              <span class="brand-text">Mohammed Zaghloul</span>
               <span class="brand-sub">CV Builder</span>
             </div>
           </div>
