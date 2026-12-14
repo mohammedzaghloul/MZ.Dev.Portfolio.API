@@ -1806,3 +1806,28 @@
     gap: 18px;
   }
 }
+
+/* The services page uses the same rule-topped columns as the home row: one
+   marker per item is enough, and the number was the second one. */
+.svc-columns--page {
+  gap: 0 44px;
+}
+
+.svc-columns--page .svc-col {
+  padding-block-start: 22px;
+}
+
+.svc-columns--page h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.svc-columns--page p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.8;
+}

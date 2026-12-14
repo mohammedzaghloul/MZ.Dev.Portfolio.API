@@ -181,13 +181,10 @@
   </section>
 
   <section class="section" *ngIf="is('services')">
-    <div class="stack-list">
-      <a class="stack-item" *ngFor="let service of services(); let i = index" [routerLink]="service.link">
-        <span>{{ i + 1 }}</span>
-        <div>
-          <h2>{{ service.title }}</h2>
-          <p>{{ service.text }}</p>
-        </div>
+    <div class="svc-columns svc-columns--page">
+      <a class="svc-col" *ngFor="let service of services()" [routerLink]="service.link">
+        <h2>{{ service.title }}</h2>
+        <p>{{ service.text }}</p>
       </a>
     </div>
   </section>
