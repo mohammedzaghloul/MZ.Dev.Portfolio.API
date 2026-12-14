@@ -375,7 +375,9 @@
   background: rgba(9, 15, 28, 0.92);
   padding: 22px 20px;
   color: #cbd5e1;
-  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Neither JetBrains Mono nor Fira Code was ever loaded, so the block has always
+     rendered in the system mono face. Naming them only made the stack look busy. */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Sized so the longest line of this snippet fits the card at phone width,
      rather than breaking a lone ";" onto its own line. */
   font-size: clamp(0.62rem, 2.55vw, 0.79rem);
