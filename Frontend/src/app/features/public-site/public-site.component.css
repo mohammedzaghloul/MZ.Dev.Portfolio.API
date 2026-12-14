@@ -211,14 +211,14 @@
 }
 
 .btn-outline {
-  background: transparent;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 .btn-outline:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: var(--surface);
+  border-color: var(--ink);
 }
 
 .btn-secondary {
@@ -242,12 +242,12 @@
 .hero-section {
   width: 100%;
   margin: 0;
-  padding: 80px 0 64px;
-  /* One flat ink panel. The two radial glows here were a teal bloom in one corner
-     and a blue one in the other, which is the house style of every generated
-     landing page. */
-  background: var(--ink);
-  color: #ffffff;
+  padding: 52px 0 44px;
+  /* The page is one paper surface from the nav to the CTA band; the hero is not
+     a dark slab on top of it. Ink panels stay for the CTA band and the footer. */
+  background: var(--bg);
+  color: var(--ink);
+  border-block-end: 1px solid var(--line);
 }
 
 .hero-inner {
@@ -286,7 +286,7 @@
 
 .hero-title {
   margin: 22px 0 0;
-  color: #ffffff;
+  color: var(--ink);
   font-size: clamp(2.7rem, 6vw, 4.4rem);
   line-height: 1.06;
   font-weight: 900;
@@ -295,7 +295,7 @@
 
 .hero-role {
   margin: 14px 0 0;
-  color: var(--accent-bright);
+  color: var(--accent);
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -310,7 +310,7 @@
 .hero-description {
   max-width: 35rem;
   margin: 22px 0 0;
-  color: #a8b3c6;
+  color: var(--muted);
   font-size: 1.05rem;
   line-height: 1.95;
 }
@@ -319,7 +319,7 @@
   /* These were `nowrap` and 800 weight, so on a phone a line could hold only
      one of them and the paragraph broke into wide, uneven gaps. They still
      read as terms, at a calmer weight, and they may wrap. */
-  color: #e2e8f0;
+  color: var(--ink);
   font-weight: 600;
   white-space: normal;
 }
@@ -378,8 +378,8 @@
   margin: 0;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0d1522;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .hero-shot img {
@@ -1685,10 +1685,10 @@
    page name. It frames a real screen instead of imitating an editor. */
 .hero-shot {
   margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
-  background: #0f1b23;
+  background: var(--surface);
 }
 
 .shot-chrome {
@@ -1696,23 +1696,24 @@
   align-items: center;
   gap: 7px;
   padding: 9px 12px;
-  border-block-end: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
+  border-block-end: 1px solid var(--line);
+  background: var(--bg);
 }
 
 .shot-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
+  background: #cfc9be;
 }
 
 .shot-url {
   margin-inline-start: 8px;
   padding: 2px 8px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #9aa8b6;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
   font-size: 0.68rem;
 }
 
@@ -1739,6 +1740,14 @@
 :host-context([dir='rtl']) .svc-col h3 {
   letter-spacing: 0;
   line-height: 1.4;
+}
+
+/* On the Arabic page the Latin lines (the role, a project's stack) sit in a
+   right-to-left column. `dir="ltr"` keeps their word order, and `end` puts them
+   against the column's start edge, where the Arabic text beside them begins. */
+:host-context([dir='rtl']) .hero-role,
+:host-context([dir='rtl']) .work-row-stack {
+  text-align: end;
 }
 
 @media (max-width: 900px) {
