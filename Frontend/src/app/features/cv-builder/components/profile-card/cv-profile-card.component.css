@@ -912,3 +912,20 @@
   }
 }
 
+
+/* ------------------------------------------------------------------
+   Fields that hold Latin data
+
+   The phone number is digits and the site may be running in Arabic, where the
+   inherited direction re-orders the groups ("+0000 000 000 000 0"). These
+   fields are pinned left-to-right so the number, its placeholder and a URL read
+   the way they were typed, while the Arabic labels around them stay RTL.
+   ------------------------------------------------------------------ */
+.pcard .field__input--ltr,
+.pcard input[type='email'],
+.pcard input[type='url'],
+.pcard input[type='tel'] {
+  direction: ltr;
+  text-align: start;
+  unicode-bidi: plaintext;
+}

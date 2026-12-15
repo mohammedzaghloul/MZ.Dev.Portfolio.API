@@ -173,7 +173,7 @@
       <!-- Phone -->
       <label class="field">
         <span class="field__label">{{ strings.phone }}</span>
-        <input class="field__input" type="text" [placeholder]="strings.phonePlaceholder"
+        <input class="field__input field__input--ltr" type="text" [placeholder]="strings.phonePlaceholder"
           [ngModel]="data().phone" (ngModelChange)="patchField('phone', $event)" />
       </label>
 
