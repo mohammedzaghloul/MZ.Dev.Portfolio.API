@@ -1704,31 +1704,11 @@
   background: var(--surface);
 }
 
-.shot-chrome {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border-block-end: 1px solid var(--line);
-  background: var(--bg);
-}
 
-.shot-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #cfc9be;
-}
 
-.shot-url {
-  margin-inline-start: 8px;
-  padding: 2px 8px;
-  border-radius: 5px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.68rem;
-}
+
+
+
 
 .hero-shot img {
   display: block;
