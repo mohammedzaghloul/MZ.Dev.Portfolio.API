@@ -1553,7 +1553,7 @@
 /* Both rows sit on the same 1140px column as the hero and the sections. */
 .tech-bar,
 .row-section {
-  width: min(1140px, calc(100% - 32px));
+  width: min(1160px, calc(100% - 48px));
   margin: 0 auto;
 }
 
@@ -1561,6 +1561,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  direction: ltr;
   gap: 10px 26px;
   padding-block: 18px;
   border-block-end: 1px solid var(--line);
@@ -1658,6 +1659,12 @@
   justify-content: flex-end;
   color: var(--accent);
   font-size: 1rem;
+}
+
+/* An arrow that points out of the row has to point the same way the reading
+   direction goes, so it mirrors in Arabic instead of pointing backwards. */
+[dir='rtl'] .work-row-go site-icon {
+  transform: scaleX(-1);
 }
 
 /* Services: three columns separated by rules, no numbers, no icon chips. */
