@@ -211,6 +211,34 @@ interface SiteCopy {
   footerBuilt2: string;
 }
 
+/**
+ * Latin runs inside an Arabic sentence have to be isolated, or the bidi
+ * algorithm reorders them around the Arabic around them: "Entity Framework
+ * Core و SQL Server" came out as "Entity Framework و SQL Server و Core".
+ * U+2066/U+2069 (left-to-right isolate) keeps each run whole.
+ */
+const LATIN_RUN = /[A-Za-z][A-Za-z0-9.+#&\/'-]*(?:[ \u00a0]+[A-Za-z0-9][A-Za-z0-9.+#&\/'-]*)*/g;
+const NON_TEXT_KEYS = new Set(['link', 'icon', 'href', 'src', 'id']);
+
+function isolateLatin<T>(value: T): T {
+  if (typeof value === 'string') {
+    return (value as string).replace(LATIN_RUN, (run) => `\u2066${run}\u2069`) as unknown as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => isolateLatin(item)) as unknown as T;
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>)) {
+      const raw = (value as Record<string, unknown>)[key];
+      out[key] = NON_TEXT_KEYS.has(key) ? raw : isolateLatin(raw);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+
 const COPY: Record<'en' | 'ar', SiteCopy> = {
   en: {
     navAria: 'Main navigation',
@@ -710,6 +738,8 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
     footerBuilt2: ' و '
   }
 };
+const AR_COPY = isolateLatin(COPY.ar);
+
 
 @Component({
   selector: 'app-public-site',
@@ -729,7 +759,7 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
 
   /** Active interface language and its full copy for this page. */
   readonly lang = this.language.lang;
-  readonly t = computed(() => COPY[this.lang()]);
+  readonly t = computed(() => (this.lang() === 'ar' ? AR_COPY : COPY.en));
 
   readonly services = computed(() => this.t().services);
 
@@ -820,7 +850,8 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
 
   projectText(project: ProjectCard): string {
     if (this.lang() !== 'ar') return project.description;
-    return this.projectArabic[(project.name || '').trim().toLowerCase()]?.text ?? project.description;
+    const arabic = this.projectArabic[(project.name || '').trim().toLowerCase()]?.text ?? project.description;
+    return isolateLatin(arabic);
   }
 
   /** The four words that carry the home page's credibility bar. */
