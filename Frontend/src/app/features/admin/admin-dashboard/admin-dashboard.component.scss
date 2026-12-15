@@ -492,26 +492,16 @@
       justify-content: center;
       font-size: 1rem;
 
-      &.primary {
-  background: rgba(var(--accent-rgb), 0.14);
-  color: var(--accent-ink);
-}
-      &.success {
-  background: rgba(21, 128, 61, 0.098);
-  color: var(--success);
-}
-      &.info    {
-  background: rgba(15, 118, 110, 0.14);
-  color: var(--info);
-}
-      &.amber   {
-  background: rgba(138, 90, 0, 0.098);
-  color: var(--warning);
-}
-      &.rose    {
-  background: rgba(179, 38, 30, 0.098);
-  color: var(--danger);
-}
+      /* One accent for every metric. Five different tints in a row of stat
+         cards read as decoration and competed with the accent. */
+      &.primary,
+      &.success,
+      &.info,
+      &.amber,
+      &.rose {
+        background: var(--surface2);
+        color: var(--accent);
+      }
     }
   }
 
