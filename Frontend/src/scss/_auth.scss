@@ -203,12 +203,14 @@
   transition: color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
-.auth-tab:hover { color: var(--accent3); }
+.auth-tab:hover { color: var(--text); }
 
 .auth-tab.active {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
-  color: #1B1209;
-  box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.28);
+  /* One flat accent fill: the gradient and its coloured shadow were the most
+     "generated" element on the page. */
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: none;
 }
 
 /* ── Header ──────────────────────────────────────────────── */
