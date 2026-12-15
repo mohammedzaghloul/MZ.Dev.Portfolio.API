@@ -885,6 +885,35 @@
       </div>
 
       <div class="appearance-grid">
+        <!-- Site theme. One attribute on <html>; both themes share this markup. -->
+        <div class="appearance-panel site-theme-panel">
+          <div class="appearance-panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon"><i class="fas fa-circle-half-stroke"></i></span>
+              <div>
+                <h3 class="panel-title">Site theme</h3>
+                <p class="panel-subtitle">Same layout in both. Only the colours change.</p>
+              </div>
+            </div>
+          </div>
+          <div class="site-theme-options">
+            <button type="button" class="site-theme-option"
+              [class.selected]="siteTheme.current() === 'light'"
+              (click)="siteTheme.set('light')">
+              <span class="site-theme-swatch site-theme-swatch--light"></span>
+              <span class="site-theme-name">Light</span>
+              <span class="site-theme-note">Cool slate &amp; cobalt</span>
+            </button>
+            <button type="button" class="site-theme-option"
+              [class.selected]="siteTheme.current() === 'dark'"
+              (click)="siteTheme.set('dark')">
+              <span class="site-theme-swatch site-theme-swatch--dark"></span>
+              <span class="site-theme-name">Dark</span>
+              <span class="site-theme-note">Deep blue</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Theme Panel -->
         <div class="appearance-panel theme-picker-panel">
           <div class="appearance-panel-header">

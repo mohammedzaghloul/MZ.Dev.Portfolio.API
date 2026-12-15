@@ -3967,3 +3967,55 @@ a.nav-item {
 }
 .exp-cert-pill .cert-icon,
 .exp-cert-pill .cert-pill-text { color: var(--accent); }
+
+/* ── Site theme picker ───────────────────────────────────────────── */
+.site-theme-panel { margin-bottom: 24px; }
+
+.site-theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px;
+}
+
+.site-theme-option {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-areas: 'swatch name' 'swatch note';
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-theme-option:hover { border-color: var(--border-strong); }
+
+.site-theme-option.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.site-theme-swatch {
+  grid-area: swatch;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.site-theme-swatch--light { background: linear-gradient(135deg, #f8fafc 0 60%, #1d4ed8 60% 100%); }
+.site-theme-swatch--dark  { background: linear-gradient(135deg, #020b16 0 60%, #078bff 60% 100%); }
+
+.site-theme-name { grid-area: name; font-weight: 600; color: var(--text-strong); font-size: 14px; }
+.site-theme-note { grid-area: note; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .site-theme-options { grid-template-columns: 1fr; }
+}

@@ -7,6 +7,7 @@ import { Router, RouterLink } from '@angular/router';
 import { PortfolioService } from '../../core/services/portfolio.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeService, VisibilitySettings } from '../../core/services/theme.service';
+import { SiteThemeService } from '../../core/services/site-theme.service';
 import { ProjectOrderService } from '../../core/services/project-order.service';
 import { CdkDragDrop, moveItemInArray, DragDropModule } from '@angular/cdk/drag-drop';
 import { environment } from '../../../environments/environment';
@@ -33,6 +34,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly aiTokenService = inject(AiTokenService);
   readonly authService = inject(AuthService);
   readonly themeService = inject(ThemeService);
+  /** Site-wide light/dark theme; drives data-site-theme on <html>. */
+  readonly siteTheme = inject(SiteThemeService);
 
   /** Template numbers offered in the appearance editor. */
   readonly themeOptions: string[] = ['1', '2', '3', '5'];

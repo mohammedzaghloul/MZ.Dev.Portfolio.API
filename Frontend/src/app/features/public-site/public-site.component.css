@@ -5,18 +5,19 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :host {
-  /* Warm paper rather than the off-white every generated site ships with, and a
-     deep teal-black for the two dark surfaces instead of navy. */
-  --ink: #12161b;
-  --bg: #f6f4f0;
+  /* Light theme: cool slate surfaces with one cobalt accent. The values mirror
+     the site tokens in styles.css so a page inside the shell and a page outside
+     it are painted from the same palette. */
+  --ink: #0f172a;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --line: #e2ddd4;
-  --muted: #5c6470;
-  --accent: #0f766e;
-  --accent-bright: #2dd4bf;
-  --accent-soft: #e8f1ef;
-  --deep: #0c1a18;
-  --radius: 18px;
+  --line: #e2e8f0;
+  --muted: #64748b;
+  --accent: #1d4ed8;
+  --accent-bright: #3b82f6;
+  --accent-soft: #eff6ff;
+  --deep: #0b1220;
+  --radius: 14px;
 
   display: block;
   min-height: 100vh;
@@ -24,6 +25,20 @@
   color: var(--ink);
   font-family: 'Inter', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
+/* The same page in the second theme: deep blue surfaces, one electric blue
+   accent, no glow and no gradients. Only the colour values change. */
+:host-context([data-site-theme='dark']) {
+  --ink: #e2e8f0;
+  --bg: #020b16;
+  --surface: #071324;
+  --line: #13294b;
+  --muted: #94a3b8;
+  --accent: #078bff;
+  --accent-bright: #4dabff;
+  --accent-soft: #0c1c33;
+  --deep: #010812;
+}
+
 
 /*
  * No `overflow-x: clip` here: combined with the global `html` clip it stopped

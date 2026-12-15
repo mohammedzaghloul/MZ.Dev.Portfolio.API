@@ -5,6 +5,7 @@ import { LoadingBarComponent } from './shared/components/loading-bar/loading-bar
 import { SeoService } from './core/services/seo.service';
 import { ThemeService } from './core/services/theme.service';
 import { LanguageService } from './core/services/language.service';
+import { SiteThemeService } from './core/services/site-theme.service';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +18,10 @@ export class App {
   // pages that never inject ThemeService themselves (login, register) would
   // otherwise fall back to the blue :root accent instead of the user's theme.
   private readonly themeService = inject(ThemeService);
+
+  // Applied here for the same reason: the stored light/dark choice has to reach
+  // <html data-site-theme> on every page, not only where the picker lives.
+  private readonly siteTheme = inject(SiteThemeService);
 
   // Title, description, canonical and the social tags are set per route here,
   // once, instead of by whichever page happens to be open.
