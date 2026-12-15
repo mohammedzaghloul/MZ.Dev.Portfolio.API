@@ -12,7 +12,97 @@
    overrides them through its saved persona theme.
    ============================================================= */
 
+/* The "midnight" persona for the public portfolio page. Untouched by the
+   site-wide theme: that page is styled by the profile's saved persona. */
+/* =============================================================
+   Site tokens — one layer, two themes
+
+   Everything in the app reads these names, so the theme is a single attribute
+   on <html> and nothing else: same markup, same layout, same components, only
+   the colour values change. Light is the base palette; the dark theme is a
+   deep blue with an electric blue accent and carries no glow, gradients or
+   coloured shadows.
+   ============================================================= */
+
 :root,
+[data-site-theme='light'] {
+  --bg:          #f8fafc;
+  --surface:     #ffffff;
+  --surface2:    #f1f5f9;
+  --surface3:    #e2e8f0;
+  --border:      #e2e8f0;
+  --border-hi:   rgba(29, 78, 216, 0.35);
+
+  --accent:      #1d4ed8;
+  --accent-rgb:  29, 78, 216;
+  --accent-glow: transparent;
+  --accent2:     #3b82f6;
+  --accent2-rgb: 59, 130, 246;
+  --accent3:     #93c5fd;
+
+  --text:        #0f172a;
+  --text-strong: #020617;
+  --text-dim:    #334155;
+  --muted:       #64748b;
+
+  --accent-fill:   #1d4ed8;
+  --accent-ink:    #1e40af;
+  --accent-strong: #1e3a8a;
+
+  --success:     #15803d;
+  --success-rgb: 21, 128, 61;
+  --danger:      #b91c1c;
+  --danger-rgb:  185, 28, 28;
+  --warning:     #b45309;
+  --warning-rgb: 180, 83, 9;
+  --info:        #0369a1;
+  --info-rgb:    3, 105, 161;
+  --border-strong: #cbd5e1;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --shadow-glow: none;
+  --focus-ring:  0 0 0 3px rgba(29, 78, 216, 0.35);
+}
+
+[data-site-theme='dark'] {
+  --bg:          #020b16;
+  --surface:     #071324;
+  --surface2:    #0c1c33;
+  --surface3:    #12294a;
+  --border:      #13294b;
+  --border-hi:   rgba(7, 139, 255, 0.35);
+
+  --accent:      #078bff;
+  --accent-rgb:  7, 139, 255;
+  --accent-glow: transparent;
+  --accent2:     #4dabff;
+  --accent2-rgb: 77, 171, 255;
+  --accent3:     #93c5fd;
+
+  --text:        #e2e8f0;
+  --text-strong: #f8fafc;
+  --text-dim:    #94a3b8;
+  --muted:       #94a3b8;
+
+  --accent-fill:   #078bff;
+  --accent-ink:    #4dabff;
+  --accent-strong: #0273d4;
+
+  --success:     #34d399;
+  --success-rgb: 52, 211, 153;
+  --danger:      #f87171;
+  --danger-rgb:  248, 113, 113;
+  --warning:     #fbbf24;
+  --warning-rgb: 251, 191, 36;
+  --info:        #60a5fa;
+  --info-rgb:    96, 165, 250;
+  --border-strong: #1e3a5f;
+
+  --shadow-card: none;
+  --shadow-glow: none;
+  --focus-ring:  0 0 0 3px rgba(7, 139, 255, 0.45);
+}
+
 .portfolio-container[data-theme="midnight"] {
   --bg:          #020B16;
   --surface:     #071827;
