@@ -28,7 +28,7 @@
 /* The same page in the second theme: deep blue surfaces, one electric blue
    accent, no glow and no gradients. Only the colour values change. */
 :host-context([data-site-theme='dark']) {
-  --ink: var(--line);
+  --ink: #e6edf7;
   --bg: #020b16;
   --surface: #071324;
   --line: #13294b;
@@ -67,9 +67,8 @@
   justify-content: space-between;
   gap: 18px;
   padding: 12px max(24px, calc((100% - 1160px) / 2));
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-bottom: 1px solid var(--line);
 }
 
 .brand,
@@ -679,8 +678,8 @@
   margin: 0;
   padding: 30px;
   border-radius: var(--radius);
-  border: 1px dashed rgba(15, 23, 42, 0.18);
-  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed var(--line);
+  background: var(--surface);
   color: var(--muted);
   text-align: center;
 }
