@@ -777,8 +777,13 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
     // screen of the product. It needs a real screenshot before it goes on a card.
   };
 
+  /**
+   * Only a real screenshot of the running product goes on a card. Cover art
+   * uploaded with a project is a mock-up of a screen that does not exist, so a
+   * project without a real screenshot gets a text card instead.
+   */
   coverFor(project: ProjectCard): string {
-    return this.realCovers[(project.name || '').trim().toLowerCase()] ?? project.image;
+    return this.realCovers[(project.name || '').trim().toLowerCase()] ?? '';
   }
 
   readonly liveProjects = signal<ProjectCard[]>([]);

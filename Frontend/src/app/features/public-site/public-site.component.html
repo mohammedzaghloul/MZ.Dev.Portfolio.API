@@ -141,13 +141,13 @@
   <!-- ══════════ PROJECTS PAGE ══════════ -->
   <section class="section" *ngIf="is('projects')">
     <div class="work-grid" *ngIf="liveProjects().length; else projectsEmpty">
-      <article class="work-card" *ngFor="let project of liveProjects(); let i = index">
-        <div class="work-media">
-          <img *ngIf="coverFor(project)" [src]="coverFor(project)" [alt]="project.name" loading="lazy" />
-          <span *ngIf="!coverFor(project)" class="work-media-fallback" aria-hidden="true">{{ project.name.charAt(0) }}</span>
+      <article class="work-card" [class.work-card--text]="!coverFor(project)" *ngFor="let project of liveProjects(); let i = index">
+        <div class="work-media" *ngIf="coverFor(project)">
+          <img [src]="coverFor(project)" [alt]="project.name" loading="lazy" />
           <span class="work-index" aria-hidden="true">0{{ i + 1 }}</span>
         </div>
         <div class="work-body">
+          <span class="work-index work-index--inline" *ngIf="!coverFor(project)" aria-hidden="true">0{{ i + 1 }}</span>
           <p class="work-stack" *ngIf="project.stack" dir="auto">{{ project.stack }}</p>
           <h3 dir="auto">{{ project.name }}</h3>
           <p class="work-text" dir="auto">{{ project.description }}</p>
