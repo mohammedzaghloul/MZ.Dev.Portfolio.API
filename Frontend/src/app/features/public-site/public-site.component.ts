@@ -222,12 +222,15 @@ const NON_TEXT_KEYS = new Set(['link', 'icon', 'href', 'src', 'id']);
 
 function isolateLatin<T>(value: T): T {
   if (typeof value === 'string') {
-    return (value as string).replace(LATIN_RUN, (run) => {
+    return (value as string).replace(LATIN_RUN, (found) => {
+      // A sentence-ending full stop belongs to the Arabic sentence, not the run.
+      const tail = found.endsWith('.') ? '.' : '';
+      const run = tail ? found.slice(0, -1) : found;
       // A short run stays on one line: "Clean Architecture" split across two
       // lines leaves a lone "Architecture" hanging at the edge of an Arabic
       // heading. Long stack lists are still allowed to wrap.
       const glued = run.split(' ').length <= 3 ? run.replace(/ /g, '\u00a0') : run;
-      return `\u2066${glued}\u2069`;
+      return `\u2066${glued}\u2069${tail}`;
     }) as unknown as T;
   }
   if (Array.isArray(value)) {
