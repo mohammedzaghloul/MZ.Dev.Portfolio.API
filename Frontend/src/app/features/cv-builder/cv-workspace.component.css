@@ -1184,11 +1184,14 @@ textarea.field__input {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  /* A zoom stepper reads "- 59% +" in every language: the order of the two
+     buttons is part of the control, not of the sentence around it. */
+  direction: ltr;
   background: var(--cv-surface-sunken);
   border: 1px solid var(--cv-border);
   border-radius: 8px;
   padding: 2px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .ws__zoom-btn {
@@ -3562,9 +3565,9 @@ textarea.field__input {
    Arabic still reads right to left. Done once here for every field in the
    editor rather than per input.
    ------------------------------------------------------------------ */
-.cv-workspace input,
-.cv-workspace textarea,
-.cv-workspace select,
+.ws input,
+.ws textarea,
+.ws select,
 .ws__doc-title,
 .ws__doc-slug {
   unicode-bidi: plaintext;
@@ -3573,9 +3576,9 @@ textarea.field__input {
 
 /* A URL or an address is Latin by nature: keep it left-to-right and let it
    ellipsize instead of pushing the field's edges apart. */
-.cv-workspace input[type='url'],
-.cv-workspace input[type='email'],
-.cv-workspace input[type='tel'] {
+.ws input[type='url'],
+.ws input[type='email'],
+.ws input[type='tel'] {
   direction: ltr;
   text-align: start;
 }

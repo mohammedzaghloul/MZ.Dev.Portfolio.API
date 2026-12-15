@@ -330,3 +330,13 @@
     }
   }
 }
+
+/* Geometry stays left-to-right even when the app is in Arabic.
+   The sheet is scaled from its top-left corner, and under `direction: rtl`
+   the browser lays the fixed 794px box out from the right edge, so the scaled
+   page landed outside the canvas and the text was clipped. Anchoring the wrap
+   keeps the sheet centred in both languages; the CV's own text still follows
+   its own characters. */
+.page-wrap {
+  direction: ltr;
+}
