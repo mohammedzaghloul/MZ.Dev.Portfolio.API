@@ -66,7 +66,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 12px max(16px, calc((100% - 1140px) / 2));
+  padding: 12px max(24px, calc((100% - 1160px) / 2));
   background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(18px);
   border-bottom: 1px solid rgba(15, 23, 42, 0.07);
@@ -255,7 +255,7 @@
 }
 
 .hero-inner {
-  width: min(1140px, calc(100% - 32px));
+  width: min(1160px, calc(100% - 48px));
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -291,18 +291,18 @@
 .hero-title {
   margin: 22px 0 0;
   color: var(--ink);
-  font-size: clamp(2.7rem, 6vw, 4.4rem);
-  line-height: 1.06;
-  font-weight: 900;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .hero-role {
   margin: 14px 0 0;
   color: var(--accent);
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 /* The global sheet appends a decorative '.' after .hero-role; here the role is a
@@ -315,8 +315,8 @@
   max-width: 35rem;
   margin: 22px 0 0;
   color: var(--muted);
-  font-size: 1.05rem;
-  line-height: 1.95;
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
 .hero-description bdi {
