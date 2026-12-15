@@ -182,8 +182,8 @@
   gap: 4px;
   padding: 4px;
   margin-bottom: 1.6rem;
-  background: rgba(0, 0, 0, 0.30);
-  border: 1px solid rgba(var(--accent-rgb), 0.14);
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 12px;
 }
 
