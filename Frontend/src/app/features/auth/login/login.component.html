@@ -1,10 +1,10 @@
-<div class="auth-wrapper" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
+<div class="auth-wrapper" dir="ltr">
 
   <!-- ══ FORM COLUMN ══ -->
   <div class="auth-left">
     <!-- The form column is the page's primary content. The brand column below is
          decorative (aria-hidden), so <main> belongs here and nowhere else. -->
-    <main class="auth-card" id="main-content">
+    <main class="auth-card" id="main-content" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
       <button type="button" class="auth-lang" (click)="l.toggle()" [attr.aria-label]="l.pick('Switch to English', 'التبديل إلى العربية')">{{ l.pick('EN', 'AR') }}</button>
 
       <!-- These are page links, not in-page tab panels, so role="tablist" was
@@ -150,7 +150,7 @@
        and it is the house style of every generated sign-in page, so it is now
        the mark and one line. -->
   <div class="auth-right" aria-hidden="true">
-    <div class="auth-right-content">
+    <div class="auth-right-content" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
       <span class="auth-mark"><span class="auth-rule"></span>{{ l.pick('محمد زغلول', 'Mohammed Zaghloul') }}</span>
       <p class="auth-line">{{ l.pick('المشاريع والخبرات واستوديو السيرة الذاتية في مكان واحد.', 'Projects, experience and a CV studio, in one place.') }}</p>
       <!-- Same three lines as the register column: one brand panel, one set of

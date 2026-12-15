@@ -1,10 +1,10 @@
-<div class="auth-wrapper" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
+<div class="auth-wrapper" dir="ltr">
   <div class="auth-glow"></div>
   <div class="auth-glow auth-glow-2"></div>
 
   <div class="auth-left">
     <!-- Primary content of the page: <main> lives on the status card. -->
-    <main class="auth-card" id="main-content">
+    <main class="auth-card" id="main-content" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
       <button type="button" class="auth-lang" (click)="l.toggle()" [attr.aria-label]="l.pick('Switch to English', 'التبديل إلى العربية')">{{ l.pick('EN', 'AR') }}</button>
       <div class="auth-header">
         <div class="auth-mark"><span class="auth-rule"></span>{{ l.pick('محمد زغلول', 'Mohammed Zaghloul') }}</div>

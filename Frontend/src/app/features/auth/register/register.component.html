@@ -1,4 +1,4 @@
-<div class="auth-wrapper" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
+<div class="auth-wrapper" dir="ltr">
   <div class="auth-glow"></div>
   <div class="auth-glow auth-glow-2"></div>
 
@@ -6,7 +6,7 @@
   <div class="auth-left">
     <!-- The form column is the page's primary content. The brand column below is
          decorative (aria-hidden), so <main> belongs here and nowhere else. -->
-    <main class="auth-card" id="main-content">
+    <main class="auth-card" id="main-content" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
       <button type="button" class="auth-lang" (click)="l.toggle()" [attr.aria-label]="l.pick('Switch to English', 'التبديل إلى العربية')">{{ l.pick('EN', 'AR') }}</button>
 
       <!-- Page links, not tab panels: role="tablist" would require role="tab"
@@ -184,7 +184,7 @@
   <!-- ══ BRAND COLUMN ══ -->
   <div class="auth-right" aria-hidden="true">
     <div class="auth-right-glow"></div>
-    <div class="auth-right-content">
+    <div class="auth-right-content" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
       <div class="brand-showcase">
         <span class="brand-badge">{{ l.pick('مجاني للبدء', 'Free to start') }}</span>
         <h2 class="brand-heading">{{ l.pick('أعمالك،', 'Your work,') }}<br />{{ l.pick('معروضة كما تستحق.', 'presented properly.') }}</h2>
