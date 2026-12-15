@@ -9,9 +9,9 @@
      the site tokens in styles.css so a page inside the shell and a page outside
      it are painted from the same palette. */
   --ink: #0f172a;
-  --bg: #f8fafc;
+  --bg: var(--bg);
   --surface: #ffffff;
-  --line: #e2e8f0;
+  --line: var(--line);
   --muted: #64748b;
   --accent: #1d4ed8;
   --accent-bright: #3b82f6;
@@ -28,7 +28,7 @@
 /* The same page in the second theme: deep blue surfaces, one electric blue
    accent, no glow and no gradients. Only the colour values change. */
 :host-context([data-site-theme='dark']) {
-  --ink: #e2e8f0;
+  --ink: var(--line);
   --bg: #020b16;
   --surface: #071324;
   --line: #13294b;
@@ -177,7 +177,7 @@
 .lang-sep {
   /* #c3cbd8 on white measured 1.6:1: the separator was invisible, so "EN AR"
      read as one word. */
-  color: #6b7688;
+  color: var(--muted);
 }
 
 /* ── Buttons ──────────────────────────────────────────────────── */
@@ -226,13 +226,13 @@
 }
 
 .btn-secondary {
-  background: #ffffff;
+  background: var(--surface);
   color: #172033;
   border-color: var(--line);
 }
 
 .btn-secondary:hover {
-  border-color: rgba(15, 118, 110, 0.4);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--accent);
 }
 
@@ -273,8 +273,8 @@
   gap: 9px;
   padding: 7px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(45, 212, 191, 0.32);
-  background: rgba(45, 212, 191, 0.12);
+  border: 1px solid color-mix(in srgb, var(--accent-bright) 35%, transparent);
+  background: color-mix(in srgb, var(--accent-bright) 35%, transparent);
   color: #9ff5e8;
   font-size: 0.8rem;
   font-weight: 800;
@@ -285,7 +285,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--accent-bright);
-  box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.18);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-bright) 35%, transparent);
 }
 
 .hero-title {
@@ -355,7 +355,7 @@
 }
 
 .hero-stats dt {
-  color: #8b97ab;
+  color: var(--muted);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -399,7 +399,7 @@
   width: 100%;
   margin: 0;
   padding: 0;
-  background: #ffffff;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
@@ -431,8 +431,8 @@
   padding: 7px 14px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #f8fafc;
-  color: #334155;
+  background: var(--bg);
+  color: var(--ink);
   font-size: 0.82rem;
   font-weight: 800;
   white-space: nowrap;
@@ -444,7 +444,7 @@
 .page-hero,
 .split-section,
 .article-page {
-  width: min(1140px, calc(100% - 32px));
+  width: min(1160px, calc(100% - 48px));
   margin: 0 auto;
 }
 
@@ -454,7 +454,16 @@
  * wipe out — that is what pushed the service cards to the screen edges on phones.
  */
 .section {
-  padding-block: 84px;
+  /* Reference rhythm: ~112px between sections on desktop, 64px on phones. */
+  padding-block: 112px;
+}
+
+@media (max-width: 900px) {
+  .section { padding-block: 72px; }
+}
+
+@media (max-width: 600px) {
+  .section { padding-block: 56px; }
 }
 
 /* Legacy global divider under every <section>; this layout draws its own borders. */
@@ -529,15 +538,15 @@
   min-width: 0;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   overflow: hidden;
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .work-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(15, 118, 110, 0.35);
-  box-shadow: 0 28px 50px -30px rgba(11, 18, 32, 0.6);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.35);
 }
 
 .work-media {
@@ -546,7 +555,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0d1522;
+  background: var(--surface2);
   overflow: hidden;
 }
 
@@ -581,7 +590,7 @@
   border-radius: 7px;
   background: rgba(11, 18, 32, 0.72);
   backdrop-filter: blur(6px);
-  color: #e2e8f0;
+  color: var(--line);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -662,14 +671,14 @@
   border-radius: var(--radius);
   border: 1px dashed rgba(15, 23, 42, 0.18);
   background: rgba(255, 255, 255, 0.6);
-  color: #6b7688;
+  color: var(--muted);
   text-align: center;
 }
 
 /* ── Services ─────────────────────────────────────────────────── */
 
 .services-section {
-  background: #ffffff;
+  background: var(--surface);
   border-block: 1px solid var(--line);
   width: 100%;
   max-width: none;
@@ -690,7 +699,7 @@
   padding: 24px 22px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
   overflow-wrap: break-word;
@@ -699,7 +708,7 @@
 
 .service-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(15, 118, 110, 0.45);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   box-shadow: 0 26px 44px -32px rgba(11, 18, 32, 0.7);
 }
 
@@ -771,7 +780,7 @@
   position: relative;
   padding: 28px 24px;
   border-radius: var(--radius);
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
 }
 
@@ -824,7 +833,7 @@
   padding: 26px 24px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
   overflow-wrap: break-word;
@@ -833,7 +842,7 @@
 
 .article-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(15, 118, 110, 0.45);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   box-shadow: 0 26px 44px -32px rgba(11, 18, 32, 0.7);
 }
 
@@ -911,7 +920,7 @@
 .cta-band p {
   margin: 0;
   max-width: 32rem;
-  color: #a8b3c6;
+  color: var(--muted);
   line-height: 1.85;
 }
 
@@ -940,12 +949,12 @@
   position: relative;
   margin: 34px auto 0;
   padding: 46px 42px;
-  border: 1px solid rgba(15, 118, 110, 0.16);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: 24px;
   overflow: hidden;
   /* A plain panel with a hairline. The tinted bloom in the corner and the
      white-to-mint wash made every inner page look the same. */
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .page-hero h1,
@@ -998,7 +1007,7 @@
   padding: 26px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .split-section h2 {
@@ -1033,7 +1042,7 @@
   padding: 22px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -1041,7 +1050,7 @@
 
 .stack-item:hover {
   transform: translateY(-3px);
-  border-color: rgba(15, 118, 110, 0.4);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   box-shadow: 0 26px 44px -32px rgba(11, 18, 32, 0.7);
 }
 
@@ -1110,7 +1119,7 @@
   /* A long address is one unbreakable token: without this it forced the pill
      past the card edge on a 390px screen. */
   overflow-wrap: anywhere;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
   font-weight: 900;
@@ -1118,7 +1127,7 @@
 }
 
 .contact-links a:hover {
-  border-color: rgba(15, 118, 110, 0.45);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--accent);
 }
 
@@ -1142,9 +1151,9 @@
   gap: 10px;
   border-radius: 12px;
   padding: 10px 12px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  color: #334155;
+  color: var(--ink);
   font-size: 0.88rem;
   font-weight: 800;
   line-height: 1.5;
@@ -1204,7 +1213,7 @@
 .footer-brand p {
   margin: 14px 0 0;
   max-width: 26rem;
-  color: #8b97ab;
+  color: var(--muted);
   font-size: 0.92rem;
   line-height: 1.9;
 }
@@ -1232,7 +1241,7 @@
 
 .footer-links a {
   width: fit-content;
-  color: #cbd5e1;
+  color: var(--line);
   font-weight: 800;
   font-size: 0.92rem;
   text-decoration: none;
@@ -1252,7 +1261,7 @@
 }
 
 .footer-mail {
-  color: #cbd5e1;
+  color: var(--line);
   font-weight: 800;
   font-size: 0.92rem;
   text-decoration: none;
@@ -1294,7 +1303,7 @@
 }
 
 .footer-built bdi {
-  color: #a8b3c6;
+  color: var(--muted);
   font-weight: 800;
 }
 
@@ -1470,14 +1479,14 @@
   height: 40px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ink);
   font-size: 1rem;
   cursor: pointer;
 }
 
 .nav-menu-btn:hover {
-  border-color: rgba(15, 118, 110, 0.4);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 @media (max-width: 900px) {
@@ -1504,7 +1513,7 @@
     gap: 2px;
     width: 100%;
     padding: 8px 16px 14px;
-    background: #ffffff;
+    background: var(--surface);
     border-bottom: 1px solid rgba(15, 23, 42, 0.07);
     box-shadow: 0 20px 34px -26px rgba(11, 18, 32, 0.55);
   }
@@ -1675,10 +1684,10 @@
 }
 
 .svc-col p {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 0.89rem;
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .svc-col:hover h3 {
