@@ -9,9 +9,9 @@
      the site tokens in styles.css so a page inside the shell and a page outside
      it are painted from the same palette. */
   --ink: #0f172a;
-  --bg: var(--bg);
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --line: var(--line);
+  --line: #e2e8f0;
   --muted: #64748b;
   --accent: #1d4ed8;
   --accent-bright: #3b82f6;
@@ -1185,7 +1185,7 @@
 /* ── Footer (dark) ────────────────────────────────────────────── */
 
 .site-footer {
-  background: var(--ink);
+  background: var(--deep);
   color: #ffffff;
   /* The global sheet centres every `footer`; this one is a four-column grid
      whose other columns are left-aligned, so the brand block was the only
@@ -1250,7 +1250,7 @@
 
 .footer-links a {
   width: fit-content;
-  color: var(--line);
+  color: #dbe3ee;
   font-weight: 800;
   font-size: 0.92rem;
   text-decoration: none;
@@ -1270,7 +1270,7 @@
 }
 
 .footer-mail {
-  color: var(--line);
+  color: #dbe3ee;
   font-weight: 800;
   font-size: 0.92rem;
   text-decoration: none;
