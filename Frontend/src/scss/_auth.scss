@@ -241,8 +241,9 @@
 .auth-title {
   font-family: 'Outfit', 'Space Grotesk', sans-serif;
   font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--accent3);
+  font-weight: 700;
+  /* Ink, not an accent tint: a pale blue heading on white was unreadable. */
+  color: var(--text-strong, var(--text));
   letter-spacing: -0.02em;
 }
 
@@ -278,8 +279,8 @@
 .field-group select {
   width: 100%;
   padding: 0.72rem 1rem;
-  background: rgba(0, 0, 0, 0.26);
-  border: 1px solid rgba(var(--accent-rgb), 0.18);
+  background: var(--surface);
+  border: 1px solid var(--border-strong, var(--border));
   border-radius: 12px;
   color: var(--text);
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -389,8 +390,10 @@
   /* Left padding clears the leading icon; the right side stays plain unless the
      field carries a trailing control. */
   padding: 0 1rem 0 2.6rem;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(var(--accent-rgb), 0.20);
+  /* The field is a surface, not a hole: a translucent black fill was drawn for
+     a dark page and turned mid-grey on the light one. */
+  background: var(--surface);
+  border: 1px solid var(--border-strong, var(--border));
   border-radius: 12px;
   color: var(--text);
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -443,13 +446,13 @@
 }
 
 .input-wrapper input:hover:not(:focus) {
-  border-color: rgba(var(--accent-rgb), 0.34);
+  border-color: var(--accent);
 }
 
 .input-wrapper input:focus {
   border-color: var(--accent);
-  background: rgba(0, 0, 0, 0.36);
-  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14);
+  background: var(--surface);
+  box-shadow: var(--focus-ring, 0 0 0 3px rgba(var(--accent-rgb), 0.35));
 }
 
 /* Autofill paints its own opaque background in Chrome and covers the field's
