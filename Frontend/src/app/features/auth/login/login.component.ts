@@ -1,3 +1,4 @@
+import { LanguageService } from '../../../core/services/language.service';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,6 +18,7 @@ import { extractApiError } from '../../../core/utils/api-error';
 })
 export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  readonly l = inject(LanguageService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -98,23 +100,23 @@ export class LoginComponent implements OnInit {
         // response, so there is no emailed code to wait for.
         if (res && res.token) {
           this.authService.saveToken(res.token, this.rememberMe());
-          this.toast.success(res.message || 'Signed in successfully. Welcome back!');
+          this.toast.success(res.message || this.l.pick('تم تسجيل الدخول. أهلًا بعودتك!', 'Signed in successfully. Welcome back!'));
           this.navigateAfterLogin();
           return;
         }
 
-        this.toast.error('Sign-in failed. Please try again.');
+        this.toast.error(this.l.pick('فشل تسجيل الدخول. حاول مرة أخرى.', 'Sign-in failed. Please try again.'));
       },
       error: (err) => {
         this.isLoading.set(false);
-        const message = extractApiError(err, 'Invalid email or password. Please try again.');
+        const message = extractApiError(err, this.l.pick('البريد أو كلمة المرور غير صحيحة. حاول مرة أخرى.', 'Invalid email or password. Please try again.'));
         this.toast.error(message);
         if (/verify your email/i.test(message)) {
           this.needsEmailVerification.set(true);
         }
         // A locked-out account needs a different next step than a typo.
         if (/temporarily locked/i.test(message)) {
-          this.toast.warning('Wait a few minutes before trying again.');
+          this.toast.warning(this.l.pick('انتظر بضع دقائق قبل المحاولة مرة أخرى.', 'Wait a few minutes before trying again.'));
         }
       }
     });
@@ -128,12 +130,12 @@ export class LoginComponent implements OnInit {
     this.authService.sendVerificationEmail(this.loginForm.controls.email.value).subscribe({
       next: (res) => {
         this.isResending.set(false);
-        const message = res?.message || 'Verification email sent. Check your inbox.';
+        const message = res?.message || this.l.pick('أُرسلت رسالة التأكيد. تحقق من بريدك.', 'Verification email sent. Check your inbox.');
         this.toast.success(message);
       },
       error: (err) => {
         this.isResending.set(false);
-        const message = extractApiError(err, 'Could not send the verification email. Try again later.');
+        const message = extractApiError(err, this.l.pick('تعذر إرسال رسالة التأكيد. حاول لاحقًا.', 'Could not send the verification email. Try again later.'));
         this.toast.error(message);
       }
     });
@@ -153,11 +155,11 @@ export class LoginComponent implements OnInit {
     this.authService.forgotPassword(email).subscribe({
       next: (res) => {
         this.isLoading.set(false);
-        this.toast.success('Password reset email sent if the account exists.');
+        this.toast.success(this.l.pick('إن كان الحساب موجودًا فقد أرسلنا رسالة إعادة التعيين.', 'Password reset email sent if the account exists.'));
       },
       error: (err) => {
         this.isLoading.set(false);
-        const message = extractApiError(err, 'Could not send the reset email. Try again later.');
+        const message = extractApiError(err, this.l.pick('تعذر إرسال رسالة إعادة التعيين. حاول لاحقًا.', 'Could not send the reset email. Try again later.'));
         this.toast.error(message);
       }
     });

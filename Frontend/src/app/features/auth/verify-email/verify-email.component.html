@@ -1,14 +1,15 @@
-<div class="auth-wrapper" dir="ltr">
+<div class="auth-wrapper" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
   <div class="auth-glow"></div>
   <div class="auth-glow auth-glow-2"></div>
 
   <div class="auth-left">
     <!-- Primary content of the page: <main> lives on the status card. -->
     <main class="auth-card" id="main-content">
+      <button type="button" class="auth-lang" (click)="l.toggle()" [attr.aria-label]="l.pick('Switch to English', 'التبديل إلى العربية')">{{ l.pick('EN', 'AR') }}</button>
       <div class="auth-header">
-        <div class="auth-mark"><span class="auth-rule"></span>Mohammed Zaghloul</div>
-        <h1 class="auth-title">Email verification</h1>
-        <p class="auth-subtitle">Checking the link you clicked.</p>
+        <div class="auth-mark"><span class="auth-rule"></span>{{ l.pick('محمد زغلول', 'Mohammed Zaghloul') }}</div>
+        <h1 class="auth-title">{{ l.pick('تأكيد البريد الإلكتروني', 'Email verification') }}</h1>
+        <p class="auth-subtitle">{{ l.pick('نتحقق من الرابط الذي ضغطت عليه.', 'Checking the link you clicked.') }}</p>
       </div>
 
       <!-- Loading gets a spinner rather than a success-tinted panel: the panel is
@@ -30,7 +31,7 @@
       </div>
 
       <a routerLink="/login" class="btn-auth btn-primary btn-block" style="margin-top: 1.25rem;">
-        <span class="btn-label">Back to sign in <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+        <span class="btn-label">{{ l.pick('العودة إلى تسجيل الدخول', 'Back to sign in') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
       </a>
     </main>
   </div>

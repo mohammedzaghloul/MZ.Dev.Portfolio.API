@@ -1,3 +1,4 @@
+import { LanguageService } from '../../../core/services/language.service';
 import { Component, OnInit, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,6 +15,7 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 })
 export class VerifyEmailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  readonly l = inject(LanguageService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
@@ -22,9 +24,10 @@ export class VerifyEmailComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly status = signal<'loading' | 'success' | 'error'>('loading');
-  readonly message = signal('Verifying your email...');
+  readonly message = signal('');
 
   ngOnInit(): void {
+    this.message.set(this.l.pick('نتحقق من بريدك الإلكتروني...', 'Verifying your email...'));
     // See LoginComponent: <html>'s dir/lang belong to the app shell (index.html
     // declares rtl/ar). Forcing ltr/en here flipped the whole document on open
     // and never restored it; the template's own dir="ltr" keeps this English
@@ -36,19 +39,19 @@ export class VerifyEmailComponent implements OnInit {
 
       if (!userId || !token) {
         this.status.set('error');
-        this.message.set('The verification link is invalid or expired.');
+        this.message.set(this.l.pick('رابط التأكيد غير صالح أو منتهي.', 'The verification link is invalid or expired.'));
         return;
       }
 
       this.authService.verifyEmail(userId, token).subscribe({
         next: (res) => {
           this.status.set('success');
-          this.message.set(res?.message || 'Your email has been verified successfully.');
+          this.message.set(res?.message || this.l.pick('تم تأكيد بريدك الإلكتروني.', 'Your email has been verified successfully.'));
           setTimeout(() => this.router.navigate(['/login']), 2000);
         },
         error: (err) => {
           this.status.set('error');
-          this.message.set(extractApiError(err, 'Unable to verify your email. Please request a new link.'));
+          this.message.set(extractApiError(err, this.l.pick('تعذر تأكيد بريدك الإلكتروني. اطلب رابطًا جديدًا.', 'Unable to verify your email. Please request a new link.')));
         }
       });
     });

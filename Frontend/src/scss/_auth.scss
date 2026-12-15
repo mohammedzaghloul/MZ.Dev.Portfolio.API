@@ -1013,3 +1013,25 @@
   .auth-card { padding: 1.75rem 1.25rem 1.5rem; border-radius: 20px; }
   .brand-heading { font-size: 1.9rem; }
 }
+
+/* Language switch: the auth pages follow the site language. */
+.auth-lang {
+  display: block;
+  margin-inline-start: auto;
+  margin-bottom: 0.9rem;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.auth-lang:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}

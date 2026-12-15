@@ -1,3 +1,4 @@
+import { LanguageService } from '../../../core/services/language.service';
 import { Component, OnInit, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DOCUMENT } from '@angular/common';
@@ -21,6 +22,7 @@ const PASSWORD_RULES = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 })
 export class ResetPasswordComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  readonly l = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -53,28 +55,29 @@ export class ResetPasswordComponent implements OnInit {
 
   /** Same rules as the register form, so the meter reads identically on both pages. */
   private readonly passwordChecks = [
-    { label: 'Use at least 8 characters.', test: (v: string) => v.length >= 8 },
-    { label: 'Add an uppercase letter.', test: (v: string) => /[A-Z]/.test(v) },
-    { label: 'Add a number.', test: (v: string) => /\d/.test(v) },
-    { label: 'Add a symbol.', test: (v: string) => /[^A-Za-z0-9]/.test(v) }
+    { label: 'Use at least 8 characters.', ar: 'استخدم 8 أحرف على الأقل.', test: (v: string) => v.length >= 8 },
+    { label: 'Add an uppercase letter.', ar: 'أضف حرفًا كبيرًا.', test: (v: string) => /[A-Z]/.test(v) },
+    { label: 'Add a number.', ar: 'أضف رقمًا.', test: (v: string) => /\d/.test(v) },
+    { label: 'Add a symbol.', ar: 'أضف رمزًا.', test: (v: string) => /[^A-Za-z0-9]/.test(v) }
   ];
 
   readonly strength = computed(() => {
     const value = this.passwordValue();
 
     if (!value) {
-      return { level: 0, label: 'At least 8 characters, an uppercase letter, a number and a symbol.' };
+      return { level: 0, label: this.l.pick('8 أحرف على الأقل، وحرف كبير، ورقم، ورمز.', 'At least 8 characters, an uppercase letter, a number and a symbol.') };
     }
 
-    const unmet = this.passwordChecks.find((check) => !check.test(value))?.label;
+    const failed = this.passwordChecks.find((check) => !check.test(value));
+    const unmet = failed ? this.l.pick(failed.ar, failed.label) : undefined;
 
     if (!unmet) {
-      return { level: 4, label: 'Strong password.' };
+      return { level: 4, label: this.l.pick('كلمة مرور قوية.', 'Strong password.') };
     }
 
     const passed = this.passwordChecks.filter((c) => c.test(value)).length;
 
-    if (passed <= 1) return { level: 1, label: `Weak — ${unmet.toLowerCase()}` };
+    if (passed <= 1) return { level: 1, label: this.l.lang() === 'ar' ? `ضعيفة — ${unmet}` : `Weak — ${unmet.toLowerCase()}` };
 
     return { level: passed === 2 ? 2 : 3, label: unmet };
   });
@@ -101,7 +104,7 @@ export class ResetPasswordComponent implements OnInit {
       this.token.set(token);
 
       if (!email || !token) {
-        this.errorMsg.set('This reset link is incomplete. Request a new one from the sign-in page.');
+        this.errorMsg.set(this.l.pick('رابط إعادة التعيين غير مكتمل. اطلب رابطًا جديدًا من صفحة تسجيل الدخول.', 'This reset link is incomplete. Request a new one from the sign-in page.'));
       }
     });
   }
@@ -132,12 +135,12 @@ export class ResetPasswordComponent implements OnInit {
     }).subscribe({
       next: (res) => {
         this.isLoading.set(false);
-        this.successMsg.set(res?.message || 'Password updated. Taking you to sign in…');
+        this.successMsg.set(res?.message || this.l.pick('تم تحديث كلمة المرور. ننقلك إلى تسجيل الدخول…', 'Password updated. Taking you to sign in…'));
         setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMsg.set(extractApiError(err, 'We could not reset your password. Request a new link.'));
+        this.errorMsg.set(extractApiError(err, this.l.pick('تعذر تعيين كلمة المرور. اطلب رابطًا جديدًا.', 'We could not reset your password. Request a new link.')));
       }
     });
   }

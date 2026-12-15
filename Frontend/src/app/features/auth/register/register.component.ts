@@ -1,3 +1,4 @@
+import { LanguageService } from '../../../core/services/language.service';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,6 +25,7 @@ const PASSWORD_RULES = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 })
 export class RegisterComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  readonly l = inject(LanguageService);
   private readonly authService = inject(AuthService);
   private readonly siteSettings = inject(SiteSettingsService);
   private readonly router = inject(Router);
@@ -55,10 +57,10 @@ export class RegisterComponent implements OnInit {
    * is still missing instead of showing a vague "weak".
    */
   private readonly passwordChecks = [
-    { label: 'Use at least 8 characters.', test: (v: string) => v.length >= 8 },
-    { label: 'Add an uppercase letter.', test: (v: string) => /[A-Z]/.test(v) },
-    { label: 'Add a number.', test: (v: string) => /\d/.test(v) },
-    { label: 'Add a symbol.', test: (v: string) => /[^A-Za-z0-9]/.test(v) }
+    { label: 'Use at least 8 characters.', ar: 'استخدم 8 أحرف على الأقل.', test: (v: string) => v.length >= 8 },
+    { label: 'Add an uppercase letter.', ar: 'أضف حرفًا كبيرًا.', test: (v: string) => /[A-Z]/.test(v) },
+    { label: 'Add a number.', ar: 'أضف رقمًا.', test: (v: string) => /\d/.test(v) },
+    { label: 'Add a symbol.', ar: 'أضف رمزًا.', test: (v: string) => /[^A-Za-z0-9]/.test(v) }
   ];
 
   /**
@@ -70,26 +72,26 @@ export class RegisterComponent implements OnInit {
     const value = this.passwordValue();
 
     if (!value) {
-      return { level: 0, label: 'At least 8 characters, an uppercase letter, a number and a symbol.' };
+      return { level: 0, label: this.l.pick('8 أحرف على الأقل، وحرف كبير، ورقم، ورمز.', 'At least 8 characters, an uppercase letter, a number and a symbol.') };
     }
 
     let unmet: string | null = null;
 
     for (const check of this.passwordChecks) {
       if (!check.test(value)) {
-        unmet = check.label;
+        unmet = this.l.pick(check.ar, check.label);
         break;
       }
     }
 
     if (!unmet) {
-      return { level: 4, label: 'Strong password.' };
+      return { level: 4, label: this.l.pick('كلمة مرور قوية.', 'Strong password.') };
     }
 
     const passed = this.passwordChecks.filter((c) => c.test(value)).length;
 
     // 1 of 4 rules met reads as "very weak" (danger), 3 of 4 as "almost there".
-    if (passed <= 1) return { level: 1, label: `Weak — ${unmet.toLowerCase()}` };
+    if (passed <= 1) return { level: 1, label: this.l.lang() === 'ar' ? `ضعيفة — ${unmet}` : `Weak — ${unmet.toLowerCase()}` };
 
     return { level: passed === 2 ? 2 : 3, label: unmet };
   });
@@ -149,20 +151,20 @@ export class RegisterComponent implements OnInit {
         // configured (degraded flow): the account is already active.
         if (res && res.token) {
           this.authService.saveToken(res.token, true);
-          this.toast.success(res.message || 'Your account is ready. Welcome aboard!');
+          this.toast.success(res.message || this.l.pick('حسابك جاهز. أهلًا بك!', 'Your account is ready. Welcome aboard!'));
           this.router.navigate(['/dashboard']);
           return;
         }
 
         // The only remaining step is the emailed confirmation link.
         this.pendingVerification.set('email');
-        this.toast.info(res.message || 'Account created! Check your inbox to activate it.');
+        this.toast.info(res.message || this.l.pick('تم إنشاء الحساب. تحقق من بريدك لتفعيله.', 'Account created! Check your inbox to activate it.'));
       },
       error: (err) => {
         this.isLoading.set(false);
         // Identity errors arrive as a list ("Username 'x' is already taken",
         // "Passwords must have at least one digit") — surface them all.
-        const message = extractApiError(err, 'Registration failed. Please review your details and try again.');
+        const message = extractApiError(err, this.l.pick('فشل التسجيل. راجع بياناتك وحاول مرة أخرى.', 'Registration failed. Please review your details and try again.'));
         this.toast.error(message);
       }
     });
@@ -180,12 +182,12 @@ export class RegisterComponent implements OnInit {
     this.authService.sendVerificationEmail(this.registerForm.controls.email.value).subscribe({
       next: (res) => {
         this.isResending.set(false);
-        const message = res?.message || 'Verification email sent. Check your inbox.';
+        const message = res?.message || this.l.pick('أُرسلت رسالة التأكيد. تحقق من بريدك.', 'Verification email sent. Check your inbox.');
         this.toast.success(message);
       },
       error: (err) => {
         this.isResending.set(false);
-        const message = extractApiError(err, 'Could not send the verification email. Try again later.');
+        const message = extractApiError(err, this.l.pick('تعذر إرسال رسالة التأكيد. حاول لاحقًا.', 'Could not send the verification email. Try again later.'));
         this.toast.error(message);
       }
     });

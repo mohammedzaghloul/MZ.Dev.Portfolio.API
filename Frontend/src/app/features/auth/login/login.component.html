@@ -1,32 +1,33 @@
-<div class="auth-wrapper" dir="ltr">
+<div class="auth-wrapper" [attr.dir]="l.lang() === 'ar' ? 'rtl' : 'ltr'">
 
   <!-- ══ FORM COLUMN ══ -->
   <div class="auth-left">
     <!-- The form column is the page's primary content. The brand column below is
          decorative (aria-hidden), so <main> belongs here and nowhere else. -->
     <main class="auth-card" id="main-content">
+      <button type="button" class="auth-lang" (click)="l.toggle()" [attr.aria-label]="l.pick('Switch to English', 'التبديل إلى العربية')">{{ l.pick('EN', 'AR') }}</button>
 
       <!-- These are page links, not in-page tab panels, so role="tablist" was
            wrong: it requires role="tab" children plus a matching tabpanel, and
            Lighthouse flagged aria-required-children. A nav with aria-current on
            the active link expresses the same state correctly. -->
-      <nav class="auth-tabs" aria-label="Authentication">
-        <a class="auth-tab active" routerLink="/login" aria-current="page">Sign In</a>
-        <a class="auth-tab" routerLink="/register">Register</a>
+      <nav class="auth-tabs" [attr.aria-label]="l.pick('المصادقة', 'Authentication')">
+        <a class="auth-tab active" routerLink="/login" aria-current="page">{{ l.pick('تسجيل الدخول', 'Sign In') }}</a>
+        <a class="auth-tab" routerLink="/register">{{ l.pick('إنشاء حساب', 'Register') }}</a>
       </nav>
 
       <!-- ─────────────── CREDENTIALS ─────────────── -->
       <form *ngIf="view() === 'login'" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
 
         <div class="auth-header">
-          <div class="auth-mark"><span class="auth-rule"></span>Mohammed Zaghloul</div>
-          <h1 class="auth-title">Sign in</h1>
-          <p class="auth-subtitle">Manage your portfolio.</p>
+          <div class="auth-mark"><span class="auth-rule"></span>{{ l.pick('محمد زغلول', 'Mohammed Zaghloul') }}</div>
+          <h1 class="auth-title">{{ l.pick('تسجيل الدخول', 'Sign in') }}</h1>
+          <p class="auth-subtitle">{{ l.pick('أدِر البورتفوليو الخاص بك.', 'Manage your portfolio.') }}</p>
         </div>
 
         <div class="form-group"
              [class.invalid]="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
-          <label for="login-email">Email address</label>
+          <label for="login-email">{{ l.pick('البريد الإلكتروني', 'Email address') }}</label>
           <div class="input-wrapper">
             <input type="email" id="login-email" formControlName="email" placeholder="you@example.com"
                    autocomplete="email" required />
@@ -36,19 +37,19 @@
         <p class="field-error" role="alert"
            *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
           <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-          <span *ngIf="loginForm.get('email')?.errors?.['required']">Email is required.</span>
-          <span *ngIf="loginForm.get('email')?.errors?.['email']">Enter a valid email address.</span>
+          <span *ngIf="loginForm.get('email')?.errors?.['required']">{{ l.pick('البريد الإلكتروني مطلوب.', 'Email is required.') }}</span>
+          <span *ngIf="loginForm.get('email')?.errors?.['email']">{{ l.pick('اكتب بريدًا إلكترونيًا صحيحًا.', 'Enter a valid email address.') }}</span>
         </p>
 
         <div class="form-group"
              [class.invalid]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
-          <label for="login-password">Password</label>
+          <label for="login-password">{{ l.pick('كلمة المرور', 'Password') }}</label>
           <div class="input-wrapper has-trailing">
             <input [type]="showPassword() ? 'text' : 'password'" id="login-password" formControlName="password"
-                   placeholder="Your password" autocomplete="current-password" required />
+                   [placeholder]="l.pick('كلمة مرورك', 'Your password')" autocomplete="current-password" required />
             <i class="fas fa-lock field-icon" aria-hidden="true"></i>
             <button type="button" class="password-toggle" (click)="togglePasswordVisibility()"
-                    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                    [attr.aria-label]="showPassword() ? l.pick('إخفاء كلمة المرور', 'Hide password') : l.pick('إظهار كلمة المرور', 'Show password')"
                     [attr.aria-pressed]="showPassword()">
               <i class="fas" [class.fa-eye]="!showPassword()" [class.fa-eye-slash]="showPassword()" aria-hidden="true"></i>
             </button>
@@ -57,27 +58,27 @@
         <p class="field-error" role="alert"
            *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
           <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-          <span *ngIf="loginForm.get('password')?.errors?.['required']">Password is required.</span>
+          <span *ngIf="loginForm.get('password')?.errors?.['required']">{{ l.pick('كلمة المرور مطلوبة.', 'Password is required.') }}</span>
         </p>
 
         <div class="auth-row">
           <label class="checkbox-label" for="login-remember">
             <input type="checkbox" id="login-remember" [checked]="rememberMe()"
                    (change)="rememberMe.set($any($event.target).checked)" />
-            Remember me
+            {{ l.pick('تذكرني', 'Remember me') }}
           </label>
           <button type="button" class="auth-link" (click)="openForgotPassword()">
-            Forgot password?
+            {{ l.pick('نسيت كلمة المرور؟', 'Forgot password?') }}
           </button>
         </div>
 
         <button type="submit" class="btn-auth btn-primary btn-block" [disabled]="isLoading()">
           <ng-container *ngIf="!isLoading(); else loginSpinner">
-            <span class="btn-label">Sign In <i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i></span>
+            <span class="btn-label">{{ l.pick('تسجيل الدخول', 'Sign In') }} <i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i></span>
           </ng-container>
           <ng-template #loginSpinner>
             <app-spinner [size]="18" />
-            <span>Signing in…</span>
+            <span>{{ l.pick('جارٍ تسجيل الدخول…', 'Signing in…') }}</span>
           </ng-template>
         </button>
 
@@ -91,11 +92,11 @@
                 style="margin-top: 0.9rem;">
           <i class="fas" [class.fa-envelope-open-text]="!isResending()" [class.fa-spinner]="isResending()"
              [class.fa-spin]="isResending()" aria-hidden="true"></i>
-          {{ isResending() ? 'Sending…' : 'Resend verification email' }}
+          {{ isResending() ? l.pick('جارٍ الإرسال…', 'Sending…') : l.pick('أعد إرسال رسالة التأكيد', 'Resend verification email') }}
         </button>
 
         <p class="auth-footnote">
-          No account yet? <a class="auth-link" routerLink="/register">Create one free</a>
+          {{ l.pick('ليس لديك حساب؟', 'No account yet?') }} <a class="auth-link" routerLink="/register">{{ l.pick('أنشئ حسابًا مجانًا', 'Create one free') }}</a>
         </p>
       </form>
 
@@ -103,14 +104,14 @@
       <form *ngIf="view() === 'forgot'" [formGroup]="forgotForm" (ngSubmit)="onForgotPassword()" class="auth-form" novalidate>
 
         <div class="auth-header">
-          <div class="auth-mark"><span class="auth-rule"></span>Mohammed Zaghloul</div>
-          <h1 class="auth-title">Reset your password</h1>
-          <p class="auth-subtitle">We'll email you a link to set a new one.</p>
+          <div class="auth-mark"><span class="auth-rule"></span>{{ l.pick('محمد زغلول', 'Mohammed Zaghloul') }}</div>
+          <h1 class="auth-title">{{ l.pick('إعادة تعيين كلمة المرور', 'Reset your password') }}</h1>
+          <p class="auth-subtitle">{{ l.pick('سنرسل لك رابطًا لتعيين كلمة مرور جديدة.', 'We\'ll email you a link to set a new one.') }}</p>
         </div>
 
         <div class="form-group"
              [class.invalid]="forgotForm.get('email')?.touched && forgotForm.get('email')?.invalid">
-          <label for="forgot-email">Email address</label>
+          <label for="forgot-email">{{ l.pick('البريد الإلكتروني', 'Email address') }}</label>
           <div class="input-wrapper">
             <input type="email" id="forgot-email" formControlName="email" placeholder="you@example.com"
                    autocomplete="email" required />
@@ -120,23 +121,23 @@
         <p class="field-error" role="alert"
            *ngIf="forgotForm.get('email')?.touched && forgotForm.get('email')?.invalid">
           <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-          <span *ngIf="forgotForm.get('email')?.errors?.['required']">Email is required.</span>
-          <span *ngIf="forgotForm.get('email')?.errors?.['email']">Enter a valid email address.</span>
+          <span *ngIf="forgotForm.get('email')?.errors?.['required']">{{ l.pick('البريد الإلكتروني مطلوب.', 'Email is required.') }}</span>
+          <span *ngIf="forgotForm.get('email')?.errors?.['email']">{{ l.pick('اكتب بريدًا إلكترونيًا صحيحًا.', 'Enter a valid email address.') }}</span>
         </p>
 
         <button type="submit" class="btn-auth btn-primary btn-block" [disabled]="isLoading()">
           <ng-container *ngIf="!isLoading(); else forgotSpinner">
-            <span class="btn-label">Send reset link <i class="fas fa-paper-plane" aria-hidden="true"></i></span>
+            <span class="btn-label">{{ l.pick('أرسل رابط إعادة التعيين', 'Send reset link') }} <i class="fas fa-paper-plane" aria-hidden="true"></i></span>
           </ng-container>
           <ng-template #forgotSpinner>
             <app-spinner [size]="18" />
-            <span>Sending…</span>
+            <span>{{ l.pick('جارٍ الإرسال…', 'Sending…') }}</span>
           </ng-template>
         </button>
 
         <p class="auth-footnote">
           <button type="button" class="auth-link" (click)="backToLogin()">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to sign in
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ l.pick('العودة إلى تسجيل الدخول', 'Back to sign in') }}
           </button>
         </p>
       </form>
@@ -150,14 +151,14 @@
        the mark and one line. -->
   <div class="auth-right" aria-hidden="true">
     <div class="auth-right-content">
-      <span class="auth-mark"><span class="auth-rule"></span>Mohammed Zaghloul</span>
-      <p class="auth-line">Projects, experience and a CV studio, in one place.</p>
+      <span class="auth-mark"><span class="auth-rule"></span>{{ l.pick('محمد زغلول', 'Mohammed Zaghloul') }}</span>
+      <p class="auth-line">{{ l.pick('المشاريع والخبرات واستوديو السيرة الذاتية في مكان واحد.', 'Projects, experience and a CV studio, in one place.') }}</p>
       <!-- Same three lines as the register column: one brand panel, one set of
            words, so the two pages do not describe the product differently. -->
       <ul class="brand-points">
-        <li><i class="fas fa-bolt" aria-hidden="true"></i> Publish in one click — no code needed</li>
-        <li><i class="fas fa-palette" aria-hidden="true"></i> Switch themes without touching the layout</li>
-        <li><i class="fas fa-share-nodes" aria-hidden="true"></i> Share one link anywhere</li>
+        <li><i class="fas fa-bolt" aria-hidden="true"></i> {{ l.pick('انشر بنقرة واحدة، من غير كتابة كود', 'Publish in one click — no code needed') }}</li>
+        <li><i class="fas fa-palette" aria-hidden="true"></i> {{ l.pick('بدّل الثيم من غير أن يتغير التخطيط', 'Switch themes without touching the layout') }}</li>
+        <li><i class="fas fa-share-nodes" aria-hidden="true"></i> {{ l.pick('شارك رابطًا واحدًا في أي مكان', 'Share one link anywhere') }}</li>
       </ul>
     </div>
   </div>
