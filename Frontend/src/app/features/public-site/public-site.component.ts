@@ -421,13 +421,13 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'A clear site that shows your services and leads visitors to get in touch, with indexable pages and basic SEO.',
     bizCta: 'Request a business website',
 
-    portfolioEyebrow: 'بورتفوليو',
+    portfolioEyebrow: 'Portfolio',
     portfolioTitle: 'Professional portfolio websites for developers and designers',
     portfolioText:
       'An organised personal page that presents skills, projects, experience and contact links in a way that builds trust and helps you show up in search.',
     portfolioCta: 'Request a portfolio',
 
-    blogEyebrow: 'المدونة',
+    blogEyebrow: 'Blog',
     blogTitle: 'Articles on ASP.NET Core and Clean Architecture',
     blogText:
       'Practical articles that help clients and developers see the value of an organised backend in modern projects.',
@@ -460,7 +460,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'Project and article management can be split into services and repositories while the controllers stay thin and readable. That is how you build an API that can scale.',
     article2Cta: 'See the backend API service',
 
-    contactEyebrow: 'تواصل',
+    contactEyebrow: 'Contact',
     contactTitle: 'Get in touch about your project',
     contactText:
       'If you need a backend API, a dashboard, a portfolio or a business website, send me the project details and I will reply with a clear plan.',
@@ -669,13 +669,13 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'موقع واضح يعرض خدماتك ويقود العميل للتواصل، مع صفحات عامة قابلة للفهرسة وتحسين SEO أساسي.',
     bizCta: 'اطلب موقع تعريفي',
 
-    portfolioEyebrow: 'Portfolio',
+    portfolioEyebrow: 'بورتفوليو',
     portfolioTitle: 'تصميم Portfolio احترافي للمطورين والمصممين',
     portfolioText:
       'صفحة شخصية منظمة تعرض المهارات والمشاريع والخبرات وروابط التواصل بطريقة تساعد على الثقة والظهور في البحث.',
     portfolioCta: 'اطلب Portfolio',
 
-    blogEyebrow: 'Blog',
+    blogEyebrow: 'المدونة',
     blogTitle: 'مقالات عن ASP.NET Core و Clean Architecture',
     blogText:
       'مقالات عملية تساعد العميل والمطور على فهم قيمة Backend المنظم في المشاريع الحديثة.',
@@ -708,7 +708,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'إدارة المشاريع والمقالات يمكن فصلها في Services وRepositories، بينما تظل Controllers خفيفة وواضحة. هذا يساعد على بناء API قابل للتوسع.',
     article2Cta: 'اعرف خدمة Backend API',
 
-    contactEyebrow: 'Contact',
+    contactEyebrow: 'تواصل',
     contactTitle: 'تواصل معي لتنفيذ مشروعك',
     contactText:
       'لو تحتاج Backend API أو Dashboard أو Portfolio أو موقع تعريفي، أرسل تفاصيل المشروع وسأرد عليك بخطة تنفيذ واضحة.',
