@@ -222,7 +222,13 @@ const NON_TEXT_KEYS = new Set(['link', 'icon', 'href', 'src', 'id']);
 
 function isolateLatin<T>(value: T): T {
   if (typeof value === 'string') {
-    return (value as string).replace(LATIN_RUN, (run) => `\u2066${run}\u2069`) as unknown as T;
+    return (value as string).replace(LATIN_RUN, (run) => {
+      // A short run stays on one line: "Clean Architecture" split across two
+      // lines leaves a lone "Architecture" hanging at the edge of an Arabic
+      // heading. Long stack lists are still allowed to wrap.
+      const glued = run.split(' ').length <= 3 ? run.replace(/ /g, '\u00a0') : run;
+      return `\u2066${glued}\u2069`;
+    }) as unknown as T;
   }
   if (Array.isArray(value)) {
     return value.map((item) => isolateLatin(item)) as unknown as T;

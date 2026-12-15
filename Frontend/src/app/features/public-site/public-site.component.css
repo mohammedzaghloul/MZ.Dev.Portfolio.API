@@ -134,8 +134,8 @@
 }
 
 .nav-links a.active-link {
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 /* Sign in is a link like the rest of the nav. A bordered white box next to plain
@@ -1675,6 +1675,7 @@
    direction goes, so it mirrors in Arabic instead of pointing backwards. */
 [dir='rtl'] .work-row-go site-icon,
 [dir='rtl'] .work-actions site-icon {
+  display: inline-block;
   transform: scaleX(-1);
 }
 
