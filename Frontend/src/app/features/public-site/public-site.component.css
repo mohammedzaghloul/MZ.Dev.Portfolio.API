@@ -572,13 +572,7 @@
   transform: scale(1.03);
 }
 
-.work-index--inline {
-  position: static;
-  inset: auto;
-  align-self: flex-start;
-  background: var(--surface2);
-  color: var(--muted);
-}
+
 
 .work-index {
   position: absolute;
@@ -596,6 +590,15 @@
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.06em;
+}
+
+/* A text card has no image to sit on, so the number joins the text flow. */
+.work-index.work-index--inline {
+  position: static;
+  inset: auto;
+  align-self: flex-start;
+  background: var(--surface2);
+  color: var(--muted);
 }
 
 /* A project with no real screenshot gets a text card: same frame, no image. */
