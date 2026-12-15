@@ -46,6 +46,12 @@ namespace Link.Dev.Profolie.Api.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("readable text"))
+            {
+                // The upload itself was fine, the document just has nothing to read.
+                // The user needs that reason, not a generic server error.
+                return BadRequest(new { message = ex.Message });
+            }
             catch (Exception ex)
             {
                 //  This bypassed ExceptionMiddleware's sanitisation by catching here, and
