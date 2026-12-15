@@ -1673,7 +1673,8 @@
 
 /* An arrow that points out of the row has to point the same way the reading
    direction goes, so it mirrors in Arabic instead of pointing backwards. */
-[dir='rtl'] .work-row-go site-icon {
+[dir='rtl'] .work-row-go site-icon,
+[dir='rtl'] .work-actions site-icon {
   transform: scaleX(-1);
 }
 

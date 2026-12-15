@@ -412,13 +412,13 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'A clear site that shows your services and leads visitors to get in touch, with indexable pages and basic SEO.',
     bizCta: 'Request a business website',
 
-    portfolioEyebrow: 'Portfolio',
+    portfolioEyebrow: 'بورتفوليو',
     portfolioTitle: 'Professional portfolio websites for developers and designers',
     portfolioText:
       'An organised personal page that presents skills, projects, experience and contact links in a way that builds trust and helps you show up in search.',
     portfolioCta: 'Request a portfolio',
 
-    blogEyebrow: 'Blog',
+    blogEyebrow: 'المدونة',
     blogTitle: 'Articles on ASP.NET Core and Clean Architecture',
     blogText:
       'Practical articles that help clients and developers see the value of an organised backend in modern projects.',
@@ -451,7 +451,7 @@ const COPY: Record<'en' | 'ar', SiteCopy> = {
       'Project and article management can be split into services and repositories while the controllers stay thin and readable. That is how you build an API that can scale.',
     article2Cta: 'See the backend API service',
 
-    contactEyebrow: 'Contact',
+    contactEyebrow: 'تواصل',
     contactTitle: 'Get in touch about your project',
     contactText:
       'If you need a backend API, a dashboard, a portfolio or a business website, send me the project details and I will reply with a clear plan.',
@@ -840,6 +840,14 @@ export class PublicSiteComponent implements OnInit, OnDestroy {
     'school management system': {
       name: 'نظام إدارة المدارس',
       text: 'الطلاب والمدرسون وأولياء الأمور في نظام واحد: الحضور والواجبات والامتحانات والإشعارات.',
+    },
+    'talabat api': {
+      name: 'Talabat API',
+      text: 'واجهة ASP.NET Core مقسّمة إلى طبقات API و Domain و Services و Repository.',
+    },
+    'real estate management system': {
+      name: 'نظام إدارة عقارات',
+      text: 'نظام إدارة عقارات مبني بـASP.NET، مقسّم إلى طبقات API و BLL و DAL.',
     },
   };
 
