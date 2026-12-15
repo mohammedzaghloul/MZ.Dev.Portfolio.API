@@ -1,8 +1,9 @@
 /**
  * Design tokens for the CV Builder.
  *
- * The builder now carries the same palette as the public site: warm paper
- * (#f6f4f0), white surfaces, ink text (#12161b) and one teal accent (#0f766e).
+ * The builder reads the site tokens (scss/_variables.scss) instead of carrying
+ * its own palette, so it follows the light and dark themes like every other
+ * page. Warm paper was removed: it was the palette the user rejected by name.
  * The dark blue SaaS palette it used before was the single loudest "made by a
  * generator" signal in the app, and it made the CV studio feel like a
  * different product from the site it belongs to.
@@ -24,70 +25,70 @@
 
 .cv-builder-root {
   /* ---- Surfaces: straight from the site ---- */
-  --cv-bg:             #f6f4f0;
-  --cv-surface:        #ffffff;
-  --cv-surface-sunken: #f2efe9;
-  --cv-surface-hover:  #fbfaf7;
+  --cv-bg:             var(--bg);
+  --cv-surface:        var(--surface);
+  --cv-surface-sunken: var(--surface2);
+  --cv-surface-hover:  var(--surface2);
 
-  --cv-panel: #ffffff;
+  --cv-panel: var(--surface);
 
   /* Dimming layer behind a modal or a tile's hover overlay. */
   --cv-scrim: rgb(18 22 27 / 0.35);
 
   /* Kept as a name because the top bar and the download button both ask for a
      "deep fill". On a dark page that is a raised surface, not a darker one. */
-  --cv-topbar-bg:     #ffffff;
-  --cv-topbar-border: #e2ddd4;
-  --cv-topbar-text:   #12161b;
-  --cv-topbar-muted:  #5c6470;
+  --cv-topbar-bg:     var(--surface);
+  --cv-topbar-border: var(--border);
+  --cv-topbar-text:   var(--text);
+  --cv-topbar-muted:  var(--muted);
 
   /* The sheet sits on a neutral desk a shade above the page so the white paper
      reads as paper. Kept deliberately desaturated: any tint here competes with
      the resume's own accent. */
-  --cv-canvas:      #efece5;
+  --cv-canvas:      var(--surface2);
   --cv-canvas-dot:  rgb(18 22 27 / 0.05);
 
   /* The blank-draft placeholder stands in for a rendered page, so it has to be
      a page tone. It was a dark card, which made the one empty resume in a grid
      of white pages look like a different kind of thing entirely. Dimmed enough
      that it still cannot be mistaken for real content. */
-  --cv-paper:         #ffffff;
-  --cv-paper-line:    #cfc9be;
-  --cv-paper-line-2:  #e2ddd4;
-  --cv-paper-text:    #5c6470;
+  --cv-paper:         var(--surface);
+  --cv-paper-line:    var(--border-strong);
+  --cv-paper-line-2:  var(--border);
+  --cv-paper-text:    var(--muted);
 
   /* ---- Lines ---- */
-  --cv-border:        #e2ddd4;
-  --cv-border-strong: #cfc9be;
+  --cv-border:        var(--border);
+  --cv-border-strong: var(--border-strong);
 
   /* ---- Text ---- */
-  --cv-text:          #12161b;
-  --cv-text-muted:    #5c6470;
-  --cv-text-dim:      #8a9099;
-  --cv-text-inverse:  #ffffff;
+  --cv-text:          var(--text);
+  --cv-text-muted:    var(--muted);
+  --cv-text-dim:      var(--text-dim);
+  --cv-text-inverse:  var(--surface);
 
   /* ---- Accent ----
      --cv-primary is the site accent, used for text, icons, focus and tints.
      --cv-primary-solid is the darker variant that passes AA under white text,
      used only as a button/control fill. */
-  --cv-primary:          #0f766e;
-  --cv-primary-hover:    #0c635c;
+  --cv-primary:          var(--accent);
+  --cv-primary-hover:    var(--accent-strong);
   --cv-primary-soft:     rgb(15 118 110 / 0.10);
-  --cv-primary-contrast: #FFFFFF;
+  --cv-primary-contrast: var(--surface);
   --cv-primary-tint:     rgb(15 118 110 / 0.10);
   --cv-primary-ring:     rgb(15 118 110 / 0.35);
   --cv-primary-glow:     rgb(15 118 110 / 0.14);
-  --cv-primary-hi:       #2dd4bf;
+  --cv-primary-hi:       var(--accent2);
 
-  --cv-primary-solid:      #0f766e;
-  --cv-primary-solid-hover: #0c635c;
+  --cv-primary-solid:      var(--accent-fill);
+  --cv-primary-solid-hover: var(--accent-strong);
 
   /* ---- Status ---- */
-  --cv-danger:       #b42318;
+  --cv-danger:       var(--danger);
   --cv-danger-soft:  rgb(180 35 24 / 0.10);
-  --cv-success:      #0f766e;
+  --cv-success:      var(--success);
   --cv-success-soft: rgb(15 118 110 / 0.10);
-  --cv-warning:      #8a6d3b;
+  --cv-warning:      var(--warning);
   --cv-warning-soft: rgb(138 109 59 / 0.10);
 
   /* ---- Radii: the site's own ---- */

@@ -1,31 +1,10 @@
 :host {
-  /* paper palette — matches the public site */
-  --bg: #f6f4f0;
-  --surface: #ffffff;
-  --surface2: #faf8f4;
-  --surface3: #f1ede6;
-  --border: #e4dfd6;
-  --border-hi: rgba(15, 118, 110, 0.45);
-  --accent: #0f766e;
-  --accent-rgb: 15, 118, 110;
-  --accent-glow: rgba(15, 118, 110, 0.12);
-  --accent2: #115e59;
-  --accent2-rgb: 17, 94, 89;
-  --accent3: #ccfbf1;
-  --text: #12161b;
-  --text-dim: #4c5661;
-  --muted: #6b7480;
-  --success: #15803d;
-  --success-rgb: 21, 128, 61;
-  --danger: #b3261e;
-  --danger-rgb: 179, 38, 30;
-  --warning: #8a5a00;
-  --warning-rgb: 138, 90, 0;
+  /* Colours come from the site tokens in scss/_variables.scss. This page used to
+     redeclare the whole paper palette here, which is why the theme could not
+     reach it. Only the local geometry stays. */
   --radius: 12px;
   --radius-sm: 10px;
   --radius-xs: 6px;
-  --shadow-card: 0 1px 2px rgba(18, 22, 27, 0.05), 0 6px 20px rgba(18, 22, 27, 0.05);
-  --shadow-glow: none;
 }
 
     /* Empty States */
