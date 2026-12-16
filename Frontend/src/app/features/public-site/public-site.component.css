@@ -525,27 +525,40 @@
   padding-top: 76px;
 }
 
+/*
+ * Three across, and a short last row is centred instead of leaving a hole at
+ * the start of the row. Flex rather than grid because the row count depends on
+ * how many projects the API returns: five projects used to sit 3 + 2 with an
+ * empty column beside them.
+ */
 .work-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 24px;
 }
 
 .work-card {
   display: flex;
+  flex: 0 0 calc((100% - 48px) / 3);
+  max-width: calc((100% - 48px) / 3);
   flex-direction: column;
   min-width: 0;
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--surface);
   overflow: hidden;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  transition: border-color 0.22s ease;
 }
 
+/* A card does not lift or cast a shadow on hover: the hairline takes the
+   accent and the title follows it. */
 .work-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.35);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.work-card:hover h3 {
+  color: var(--accent);
 }
 
 .work-media {
@@ -591,18 +604,23 @@
   letter-spacing: 0.06em;
 }
 
-/* A text card has no image to sit on, so the number joins the text flow. */
-.work-index.work-index--inline {
-  position: static;
-  inset: auto;
-  align-self: flex-start;
+/*
+ * A project with no real screenshot gets the same frame with its number set
+ * large. It keeps one card height across the row instead of a box with half a
+ * page of empty space in it, and it does not pretend to be a screen.
+ */
+.work-media--type {
   background: var(--surface2);
-  color: var(--muted);
+  border-block-end: 1px solid var(--line);
 }
 
-/* A project with no real screenshot gets a text card: same frame, no image. */
-.work-card--text .work-body {
-  min-height: 232px;
+.work-type-num {
+  color: var(--muted);
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
 }
 
 .work-body {
@@ -618,9 +636,11 @@
   /* Two lines reserved whether the stack needs one or two, so the three
      project titles start on the same baseline instead of stepping down. */
   min-height: calc(1.65em * 2);
-  color: var(--accent);
-  font-size: 0.74rem;
-  font-weight: 800;
+  /* The stack is metadata, not a second link: it stays muted so the one accent
+     in the card is the Code / Visit link at the bottom. */
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
   line-height: 1.65;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -640,7 +660,7 @@
   margin: 0;
   color: var(--muted);
   font-size: 0.92rem;
-  line-height: 1.8;
+  line-height: 1.65;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -828,63 +848,64 @@
 
 /* ── Articles ─────────────────────────────────────────────────── */
 
-.article-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.article-card {
+/*
+ * Articles as a list, one per row, separated by hairlines: a two-column card
+ * grid put two short summaries in two very tall boxes and left the bottom half
+ * of each card empty.
+ */
+.article-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 26px 24px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: inherit;
-  text-decoration: none;
-  overflow-wrap: break-word;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  border-block-start: 1px solid var(--line);
 }
 
-.article-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  box-shadow: 0 26px 44px -32px rgba(11, 18, 32, 0.7);
+.article-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  padding: 30px 0;
+  border-block-end: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
 }
 
 .article-index {
   color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 900;
+  font-size: 0.82rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
 }
 
-.article-card h2 {
+.article-row h2 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(1.05rem, 2vw, 1.22rem);
-  line-height: 1.55;
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  line-height: 1.5;
+  font-weight: 700;
+  transition: color 0.2s ease;
 }
 
-.article-card p {
-  margin: 0;
-  flex: 1;
+.article-row:hover h2 {
+  color: var(--accent);
+}
+
+.article-row p {
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.8;
+  font-size: 0.94rem;
+  line-height: 1.7;
 }
 
 .article-more {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
   color: var(--accent);
   font-size: 0.86rem;
-  font-weight: 900;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .article-more i {
@@ -929,7 +950,9 @@
 .cta-band p {
   margin: 0;
   max-width: 32rem;
-  color: var(--muted);
+  /* Fixed light grey, not --muted: the band is dark in both themes, and the
+     light theme's muted slate on it was too faint to read comfortably. */
+  color: #cbd5e1;
   line-height: 1.85;
 }
 
@@ -950,20 +973,18 @@
 /* ── Inner page hero ──────────────────────────────────────────── */
 
 /*
- * Every inner page opens with the same light panel: it gives الخدمات/المقالات/
- * السيرة الذاتية a visible header instead of loose text floating on the page
- * background, and it fills the width that used to read as empty space.
+ * Every inner page opens with a plain header: eyebrow, title, one paragraph,
+ * one or two actions, sitting straight on the page. It used to be a bordered
+ * card 1160px wide around text that only filled half of it, which read as a
+ * box drawn for its own sake and left a hole beside every title.
  */
 .page-hero {
   position: relative;
-  margin: 34px auto 0;
-  padding: 46px 42px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  border-radius: 24px;
-  overflow: hidden;
-  /* A plain panel with a hairline. The tinted bloom in the corner and the
-     white-to-mint wash made every inner page look the same. */
-  background: var(--surface);
+  margin: 0 auto;
+  padding: 56px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .page-hero h1,
@@ -972,7 +993,13 @@
   color: var(--ink);
   font-size: clamp(1.85rem, 3.4vw, 2.65rem);
   line-height: 1.32;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+
+/* Arabic is not tracked tight: the letterforms connect. */
+:host-context([dir='rtl']) .page-hero h1,
+:host-context([dir='rtl']) .article-page h1 {
+  letter-spacing: 0;
 }
 
 .page-hero p,
@@ -990,11 +1017,11 @@
 
 /* A page that ends on its hero panel (contact) still needs air above the footer. */
 .page-hero + .site-footer {
-  margin-top: 64px;
+  margin-top: 88px;
 }
 
 .cv-builder-steps {
-  padding-block: 28px 84px;
+  padding-block: 40px 84px;
 }
 
 .actions {
@@ -1341,15 +1368,21 @@
     padding-block: 62px;
   }
 
-  .work-grid,
-  .stack-list {
+  .stack-list,
+  .steps-grid,
+  .split-section {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .steps-grid,
-  .article-grid,
-  .split-section {
-    grid-template-columns: minmax(0, 1fr);
+  /* Two across on a tablet; three only when there is room for three. */
+  .work-card {
+    flex-basis: calc((100% - 24px) / 2);
+    max-width: calc((100% - 24px) / 2);
+  }
+
+  .article-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 18px;
   }
 
   .footer-inner {
@@ -1420,7 +1453,6 @@
   }
 
   .card-grid,
-  .article-grid,
   .cv-flow {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1441,8 +1473,8 @@
   }
 
   .page-hero {
-    padding: 32px 20px;
-    border-radius: 18px;
+    padding: 32px 0 0;
+    border-radius: 0;
   }
 
   .footer-inner {
@@ -1693,13 +1725,12 @@
   background: var(--surface);
   color: inherit;
   text-decoration: none;
-  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+  transition: border-color 0.22s ease;
 }
 
+/* No lift and no shadow: the hairline takes the accent and the title follows. */
 .svc-col:hover {
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.35);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .svc-col h3 {
@@ -1749,7 +1780,8 @@
 :host-context([dir='rtl']) .hero-description,
 :host-context([dir='rtl']) .work-row p,
 :host-context([dir='rtl']) .svc-col p,
-:host-context([dir='rtl']) .article-card p,
+:host-context([dir='rtl']) .article-row p,
+:host-context([dir='rtl']) .article-row h2,
 :host-context([dir='rtl']) .footer-brand p {
   line-height: 1.85;
 }
@@ -1859,4 +1891,22 @@
   color: var(--muted);
   font-size: 0.94rem;
   line-height: 1.8;
+}
+
+/* One card per row on a phone, and the article list drops to a single column. */
+@media (max-width: 620px) {
+  .work-card {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+
+  .article-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 22px 0;
+  }
+
+  .article-more {
+    margin-top: 10px;
+  }
 }

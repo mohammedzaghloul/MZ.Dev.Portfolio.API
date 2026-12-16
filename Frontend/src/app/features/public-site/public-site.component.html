@@ -141,13 +141,17 @@
   <!-- ══════════ PROJECTS PAGE ══════════ -->
   <section class="section" *ngIf="is('projects')">
     <div class="work-grid" *ngIf="liveProjects().length; else projectsEmpty">
-      <article class="work-card" [class.work-card--text]="!coverFor(project)" *ngFor="let project of liveProjects(); let i = index">
+      <article class="work-card" *ngFor="let project of liveProjects(); let i = index">
         <div class="work-media" *ngIf="coverFor(project)">
           <img [src]="coverFor(project)" [alt]="project.name" loading="lazy" />
           <span class="work-index" aria-hidden="true">0{{ i + 1 }}</span>
         </div>
+        <!-- No real screenshot: the same frame with the number set large, so the
+             row keeps one card height and nothing imitates a screen. -->
+        <div class="work-media work-media--type" *ngIf="!coverFor(project)" aria-hidden="true">
+          <span class="work-type-num">0{{ i + 1 }}</span>
+        </div>
         <div class="work-body">
-          <span class="work-index work-index--inline" *ngIf="!coverFor(project)" aria-hidden="true">0{{ i + 1 }}</span>
           <p class="work-stack" *ngIf="project.stack" dir="auto">{{ project.stack }}</p>
           <h3 dir="auto">{{ projectTitle(project) }}</h3>
           <p class="work-text" dir="auto">{{ projectText(project) }}</p>
@@ -180,6 +184,20 @@
         <p>{{ service.text }}</p>
       </a>
     </div>
+  </section>
+
+  <!-- The services page used to stop on three cards and drop straight into the
+       footer. Same closing band as the home page, same words. -->
+  <section class="cta-band" *ngIf="is('services')">
+    <div class="cta-copy">
+      <p class="cta-eyebrow">{{ t().ctaEyebrow }}</p>
+      <h2>{{ t().ctaTitle }}</h2>
+      <p>{{ t().ctaText }}</p>
+    </div>
+    <a routerLink="/contact" class="btn-primary">
+      {{ t().ctaButton }}
+      <site-icon name="arrow" [flip]="rtl()" />
+    </a>
   </section>
 
   <section class="page-hero" *ngIf="is('backendApi')">
@@ -247,11 +265,13 @@
   </section>
 
   <section class="section" *ngIf="is('blog')">
-    <div class="article-grid">
-      <a class="article-card" *ngFor="let article of articles(); let i = index" [routerLink]="article.link">
+    <div class="article-list">
+      <a class="article-row" *ngFor="let article of articles(); let i = index" [routerLink]="article.link">
         <span class="article-index" aria-hidden="true">0{{ i + 1 }}</span>
-        <h2>{{ article.title }}</h2>
-        <p>{{ article.summary }}</p>
+        <div class="article-main">
+          <h2>{{ article.title }}</h2>
+          <p>{{ article.summary }}</p>
+        </div>
         <span class="article-more">{{ t().articleRead }} <site-icon name="arrow" [flip]="rtl()" /></span>
       </a>
     </div>
